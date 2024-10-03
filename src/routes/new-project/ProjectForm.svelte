@@ -1,4 +1,6 @@
 <script lang="ts">
+	// TODO: Use shadcn-svelte for nicer design and validation
+
     // TODO: orm
     type Project = {
         name: string;

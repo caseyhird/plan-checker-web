@@ -1,11 +1,15 @@
 <script>
 	import '../app.css';
+	import Sidebar from './Sidebar.svelte';
 </script>
 
 <div class="app">
+	<div class="bg-muted/40 flex min-h-screen w-full flex-col">
+		<Sidebar />
 	<main>
 		<slot></slot>
 	</main>
+	</div>
 </div>
 
 

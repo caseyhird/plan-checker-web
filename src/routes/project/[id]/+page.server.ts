@@ -1,9 +1,10 @@
 import * as db from '$lib/server/database.js';
+import type { PageServerLoad } from './$types.d.ts';
 
-export function load({ params, cookies }) {
+export const load: PageServerLoad = async ({ params, cookies }) => {
 	let userid = 1;// cookies.get('userid');
 
-    let project = db.getProject(userid, params.id);
+    let project = db.getProject(userid, parseInt(params.id));
     if (!project) {
         return {
             status: 404,
@@ -11,7 +12,5 @@ export function load({ params, cookies }) {
         }
     }
 
-	return {
-		project
-	};
+	return { project };
 }
