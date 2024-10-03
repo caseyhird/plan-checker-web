@@ -2,17 +2,22 @@
 	import Sidebar from "./Sidebar.svelte";
 	import Header from "./Header.svelte";
 	import ActionButtons from './ActionButtons.svelte';
-	import ProductsTable from './ProductsTable.svelte';
+	import ProjectsTable from './ProjectsTable.svelte';
 	import * as Card from "$lib/components/ui/card/index.js";
-	import svelteLogo from "../lib/images/svelte-logo.svg";
 
 	import * as Tabs from "$lib/components/ui/tabs/index.js";
   
-	// TODO: Replace with actual data
-	let products = [
-	  { name: "Laser Lemonade Machine", status: "Draft", price: "$499.99", sales: 25, createdAt: "2023-07-12", image: svelteLogo },
-	  { name: "Hypernova Headphones", status: "Active", price: "$129.99", sales: 100, createdAt: "2023-10-18", image: svelteLogo },
-	];
+	// TODO: orm
+	type Project = {
+		name: string;
+		description: string;
+		status: string;
+		price: number;
+		sales: number;
+		createdAt: string;
+	}
+	export let data: { projects: Project[] };
+	let projects: Project[] = data.projects;
   </script>
   
   <div class="bg-muted/40 flex min-h-screen w-full flex-col">
@@ -43,7 +48,7 @@
 					  </Card.Description>
 					</Card.Header>
 					<Card.Content>
-					  <ProductsTable {products} />
+					  <ProjectsTable projects={projects} />
 					</Card.Content>
 					<Card.Footer>
 					  <div class="text-muted-foreground text-xs">
