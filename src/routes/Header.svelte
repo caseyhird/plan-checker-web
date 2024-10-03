@@ -1,129 +1,64 @@
-<script>
-	import { page } from '$app/stores';
-	import logo from '$lib/images/svelte-logo.svg';
-	import github from '$lib/images/github.svg';
+<script lang="ts">
+	import PanelLeft from "lucide-svelte/icons/panel-left";
+	import Search from "lucide-svelte/icons/search";
+	import * as Sheet from "$lib/components/ui/sheet/index.js";
+	import { Input } from "$lib/components/ui/input/index.js";
+	import * as DropdownMenu from "$lib/components/ui/dropdown-menu/index.js";
+	import { Button } from "$lib/components/ui/button/index.js";
+  
+
+	import House from "lucide-svelte/icons/house";
+	import ShoppingCart from "lucide-svelte/icons/shopping-cart";
+	import Package from "lucide-svelte/icons/package";
+	import UsersRound from "lucide-svelte/icons/users-round";
+	import Rabbit from "lucide-svelte/icons/rabbit";
+
+	import svelteLogo from "../lib/images/svelte-logo.svg";
+
+	const menuItems = [
+	  { href: "##", icon: House, label: "Dashboard" },
+	  { href: "##", icon: ShoppingCart, label: "Orders" },
+	  { href: "##", icon: Package, label: "Products" },
+	  { href: "##", icon: UsersRound, label: "Customers" },
+	  { href: "##", icon: Rabbit, label: "Settings" }
+	];
 </script>
 
-<header>
-	<div class="corner">
-		<a href="https://kit.svelte.dev">
-			<img src={logo} alt="SvelteKit" />
-		</a>
+<header class="bg-background sticky top-0 z-30 flex h-14 items-center gap-4 border-b px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
+	<Sheet.Root>
+	  <Sheet.Trigger asChild let:builder>
+		<Button builders={[builder]} size="icon" variant="outline" class="sm:hidden">
+		  <PanelLeft class="h-5 w-5" />
+		  <span class="sr-only">Toggle Menu</span>
+		</Button>
+	  </Sheet.Trigger>
+	  <Sheet.Content side="left" class="sm:max-w-xs">
+		<nav class="grid gap-6 text-lg font-medium">
+		  {#each menuItems as { href, icon, label }}
+			<a href={href} class="text-muted-foreground hover:text-foreground flex items-center gap-4 px-2.5">
+			  <svelte:component this={icon} class="h-5 w-5" /> {label}
+			</a>
+		  {/each}
+		</nav>
+	  </Sheet.Content>
+	</Sheet.Root>
+	<div class="relative ml-auto flex-1 md:grow-0">
+	  <Search class="text-muted-foreground absolute left-2.5 top-2.5 h-4 w-4" />
+	  <Input type="search" placeholder="Search..." class="bg-background w-full rounded-lg pl-8 md:w-[200px] lg:w-[336px]" />
 	</div>
-
-	<nav>
-		<svg viewBox="0 0 2 3" aria-hidden="true">
-			<path d="M0,0 L1,2 C1.5,3 1.5,3 2,3 L2,0 Z" />
-		</svg>
-		<ul>
-			<li aria-current={$page.url.pathname === '/' ? 'page' : undefined}>
-				<a href="/">Home</a>
-			</li>
-			<li aria-current={$page.url.pathname === '/about' ? 'page' : undefined}>
-				<a href="/about">About</a>
-			</li>
-			<li aria-current={$page.url.pathname.startsWith('/sverdle') ? 'page' : undefined}>
-				<a href="/sverdle">Sverdle</a>
-			</li>
-		</ul>
-		<svg viewBox="0 0 2 3" aria-hidden="true">
-			<path d="M0,0 L0,3 C0.5,3 0.5,3 1,2 L2,0 Z" />
-		</svg>
-	</nav>
-
-	<div class="corner">
-		<a href="https://github.com/sveltejs/kit">
-			<img src={github} alt="GitHub" />
-		</a>
-	</div>
-</header>
-
-<style>
-	header {
-		display: flex;
-		justify-content: space-between;
-	}
-
-	.corner {
-		width: 3em;
-		height: 3em;
-	}
-
-	.corner a {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 100%;
-		height: 100%;
-	}
-
-	.corner img {
-		width: 2em;
-		height: 2em;
-		object-fit: contain;
-	}
-
-	nav {
-		display: flex;
-		justify-content: center;
-		--background: rgba(255, 255, 255, 0.7);
-	}
-
-	svg {
-		width: 2em;
-		height: 3em;
-		display: block;
-	}
-
-	path {
-		fill: var(--background);
-	}
-
-	ul {
-		position: relative;
-		padding: 0;
-		margin: 0;
-		height: 3em;
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		list-style: none;
-		background: var(--background);
-		background-size: contain;
-	}
-
-	li {
-		position: relative;
-		height: 100%;
-	}
-
-	li[aria-current='page']::before {
-		--size: 6px;
-		content: '';
-		width: 0;
-		height: 0;
-		position: absolute;
-		top: 0;
-		left: calc(50% - var(--size));
-		border: var(--size) solid transparent;
-		border-top: var(--size) solid var(--color-theme-1);
-	}
-
-	nav a {
-		display: flex;
-		height: 100%;
-		align-items: center;
-		padding: 0 0.5rem;
-		color: var(--color-text);
-		font-weight: 700;
-		font-size: 0.8rem;
-		text-transform: uppercase;
-		letter-spacing: 0.1em;
-		text-decoration: none;
-		transition: color 0.2s linear;
-	}
-
-	a:hover {
-		color: var(--color-theme-1);
-	}
-</style>
+	<DropdownMenu.Root>
+	  <DropdownMenu.Trigger asChild let:builder>
+		<Button builders={[builder]} variant="outline" size="icon" class="overflow-hidden rounded-full">
+		  <img src={svelteLogo} width={36} height={36} alt="Avatar" class="overflow-hidden rounded-full" />
+		</Button>
+	  </DropdownMenu.Trigger>
+	  <DropdownMenu.Content align="end">
+		<DropdownMenu.Label>My Account</DropdownMenu.Label>
+		<DropdownMenu.Separator />
+		<DropdownMenu.Item>Settings</DropdownMenu.Item>
+		<DropdownMenu.Item>Support</DropdownMenu.Item>
+		<DropdownMenu.Separator />
+		<DropdownMenu.Item>Logout</DropdownMenu.Item>
+	  </DropdownMenu.Content>
+	</DropdownMenu.Root>
+  </header>
