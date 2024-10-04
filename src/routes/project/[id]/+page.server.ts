@@ -1,10 +1,13 @@
 import * as db from '$lib/server/database.js';
 import type { PageServerLoad } from './$types.d.ts';
+import { superValidate } from 'sveltekit-superforms';
+import { zod } from 'sveltekit-superforms/adapters';
+import { projectSchema } from '$lib/shared/schema.js';
 
-export const load: PageServerLoad = async ({ params, cookies }) => {
-	let userid = 1;// cookies.get('userid');
+export const load: PageServerLoad = async ({ params }) => {
+    let db_project = db.getProject(params.id);
+    let project = await superValidate(db_project, zod(projectSchema));
 
-    let project = db.getProject(userid, parseInt(params.id));
     if (!project) {
         return {
             status: 404,
@@ -12,5 +15,7 @@ export const load: PageServerLoad = async ({ params, cookies }) => {
         }
     }
 
-	return { project };
+	return { 
+        project: project.data
+    };
 }

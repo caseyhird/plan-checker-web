@@ -9,8 +9,13 @@
 		"skipLibCheck": true,
 		"sourceMap": true,
 		"strict": true,
-		"moduleResolution": "node16", // fixes lucide-svelte module resolution
+		"moduleResolution": "Node16", // fixes lucide-svelte module resolution
 		"module": "Node16",
-		"types": ["svelte", "vite/client"] // Add these types for svelte and vite
+		"types": ["svelte", "vite/client"], // Add these types for svelte and vite
+		// "preserveSymlinks": true
+		// "paths": {
+		// 	"*": ["node_modules/*"]
+		// }
+		// "traceResolution": true
 	}
 }

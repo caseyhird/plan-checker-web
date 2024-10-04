@@ -3,14 +3,13 @@
 	import ActionButtons from './ActionButtons.svelte';
 	import ProjectsTable from './ProjectsTable.svelte';
 	import * as Card from "$lib/components/ui/card/index.js";
-	import type { Project } from '$lib/server/database.ts';
+	import { projectSchema } from '$lib/shared/schema.js';
 	import * as Tabs from "$lib/components/ui/tabs/index.js";
-	import NewProjectCard from "./NewProjectCard.svelte";
+	import NewProjectModal from "./NewProjectModal.svelte";
 
-	export let data: { projects: Project[] };
-	let projects = data.projects;
-
-	let newProjectCardOpen = false;
+	export let data;
+	let projects = data.projects.map((project: any) => projectSchema.parse(project));
+	let newProjectModalOpen = false;
 </script>
   
 <div class="flex flex-col sm:gap-4 sm:py-4 sm:pl-14">
@@ -26,7 +25,7 @@
 					Archived
 				</Tabs.Trigger>
 				</Tabs.List>
-				<ActionButtons bind:newProjectCardOpen />
+				<ActionButtons bind:newProjectModalOpen />
 			</div>
 			
 			<!-- TODO: Replace with actual data -->
@@ -60,5 +59,5 @@
 		</Tabs.Root>
 	</main>
 
-	<NewProjectCard isOpen={newProjectCardOpen} onClose={() => newProjectCardOpen = false} />
+	<NewProjectModal isOpen={newProjectModalOpen} onClose={() => newProjectModalOpen = false} data={data.newProjectForm} />
 </div>

@@ -4,7 +4,7 @@
     import { Button } from "$lib/components/ui/button/index.js";
     import * as DropdownMenu from "$lib/components/ui/dropdown-menu/index.js";
 
-    export let newProjectCardOpen;
+    export let newProjectModalOpen;
 </script>
   
 <div class="ml-auto flex items-center gap-2">
@@ -25,7 +25,7 @@
       <DropdownMenu.CheckboxItem>Archived</DropdownMenu.CheckboxItem>
     </DropdownMenu.Content>
   </DropdownMenu.Root>
-  <Button size="sm" class="h-8 gap-1" on:click={() => newProjectCardOpen = true}>
+  <Button size="sm" class="h-8 gap-1" on:click={() => newProjectModalOpen = true}>
     <CirclePlus class="h-3.5 w-3.5" />
     <span class="sr-only sm:not-sr-only sm:whitespace-nowrap">
       New Project

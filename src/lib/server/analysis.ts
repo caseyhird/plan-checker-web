@@ -1,4 +1,5 @@
-import { Project, updateProjectAnalysis } from "./database";
+import { updateProjectAnalysis } from "./database.js";
+import { type Project } from '../shared/schema.js';
 
 export async function getAnalysis(userid: number, project: Project) {
     // TODO: add real model API
