@@ -1,48 +1,50 @@
 <script lang="ts">
-	import Sidebar from "./Sidebar.svelte";
 	import Header from "./Header.svelte";
 	import ActionButtons from './ActionButtons.svelte';
 	import ProjectsTable from './ProjectsTable.svelte';
 	import * as Card from "$lib/components/ui/card/index.js";
 	import type { Project } from '$lib/server/database.ts';
 	import * as Tabs from "$lib/components/ui/tabs/index.js";
-  
+	import NewProjectCard from "./NewProjectCard.svelte";
+
 	export let data: { projects: Project[] };
 	let projects = data.projects;
-  </script>
+
+	let newProjectCardOpen = false;
+</script>
   
-	<div class="flex flex-col sm:gap-4 sm:py-4 sm:pl-14">
-	  <Header />
-	  <main class="grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8">
+<div class="flex flex-col sm:gap-4 sm:py-4 sm:pl-14">
+	<Header />
+	<main class="grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8">
 		<Tabs.Root value="all">
 			<div class="flex items-center">
-			  <Tabs.List>
+				<Tabs.List>
 				<Tabs.Trigger value="all">All</Tabs.Trigger>
 				<Tabs.Trigger value="active">Active</Tabs.Trigger>
 				<Tabs.Trigger value="draft">Draft</Tabs.Trigger>
 				<Tabs.Trigger value="archived" class="hidden sm:flex">
-				  Archived
+					Archived
 				</Tabs.Trigger>
-			  </Tabs.List>
-			  <ActionButtons />
+				</Tabs.List>
+				<ActionButtons bind:newProjectCardOpen />
 			</div>
 			
 			<!-- TODO: Replace with actual data -->
 			<Tabs.Content value="all">
 				<Card.Root >
 					<Card.Header>
-					  <Card.Title>Projects</Card.Title>
-					  <Card.Description>
+						<Card.Title>Projects</Card.Title>
+						<Card.Description>
 						Manage your projects and view their status.
-					  </Card.Description>
+						</Card.Description>
 					</Card.Header>
 					<Card.Content>
-					  <ProjectsTable projects={projects} />
+						<ProjectsTable projects={projects} />
 					</Card.Content>
 					<Card.Footer>
-					  <div class="text-muted-foreground text-xs">
+						<div class="text-muted-foreground text-xs">
 						Showing <strong>1-10</strong> of <strong>32</strong> products
-					  </div>
+						</div>
 					</Card.Footer>
 				</Card.Root>
 			</Tabs.Content>
@@ -53,9 +55,10 @@
 				<p>Draft</p>
 			</Tabs.Content>
 			<Tabs.Content value="archived">
-			  <p>Archived</p>
+				<p>Archived</p>
 			</Tabs.Content>
 		</Tabs.Root>
-	  </main>
-	</div>
-  
+	</main>
+
+	<NewProjectCard isOpen={newProjectCardOpen} onClose={() => newProjectCardOpen = false} />
+</div>

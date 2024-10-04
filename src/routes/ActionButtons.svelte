@@ -3,6 +3,8 @@
     import CirclePlus from "lucide-svelte/icons/circle-plus";
     import { Button } from "$lib/components/ui/button/index.js";
     import * as DropdownMenu from "$lib/components/ui/dropdown-menu/index.js";
+
+    export let newProjectCardOpen;
 </script>
   
 <div class="ml-auto flex items-center gap-2">
@@ -23,10 +25,10 @@
       <DropdownMenu.CheckboxItem>Archived</DropdownMenu.CheckboxItem>
     </DropdownMenu.Content>
   </DropdownMenu.Root>
-  <Button size="sm" class="h-8 gap-1">
+  <Button size="sm" class="h-8 gap-1" on:click={() => newProjectCardOpen = true}>
     <CirclePlus class="h-3.5 w-3.5" />
     <span class="sr-only sm:not-sr-only sm:whitespace-nowrap">
-      Add Project
+      New Project
     </span>
   </Button>
 </div>

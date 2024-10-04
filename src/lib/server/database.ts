@@ -95,3 +95,14 @@ export function deleteProject(userid: number, projectid: number) {
 
 	db.set(userid, projects);
 }
+
+export function updateProjectAnalysis(userid: number, projectid: number, analysis: string) {
+	const projects = db.get(userid);
+	const index = projects.findIndex((project: Project) => project.id === projectid);
+
+	if (index !== -1) {
+		projects[index].analysis = analysis;
+	}
+
+	db.set(userid, projects);
+}
