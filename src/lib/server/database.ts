@@ -17,7 +17,7 @@ db.add({
     sales: 25,
     createdAt: new Date("2023-07-12"),
     analysis: "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.",
-    images: [svelteLogo, svelteWelcome, githubLogo],
+    images: [],
 });
 db.add({
     id: '2',
@@ -29,7 +29,7 @@ db.add({
     sales: 100,
     createdAt: new Date("2023-10-18"),
     analysis: "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.",
-    images: [svelteLogo, svelteWelcome, githubLogo],
+    images: [],
 });
 db.add({
     id: '3',
@@ -41,7 +41,7 @@ db.add({
     sales: 100,
     createdAt: new Date("2023-10-18"),
     analysis: "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.",
-    images: [svelteLogo, svelteWelcome, githubLogo],
+    images: [],
 });
 
 export function getProjects(userid: number) {
@@ -64,7 +64,7 @@ export function createProject(userid: number, name: string, description: string)
         sales: 0,
         createdAt: new Date(),
         analysis: "",
-        images: [svelteLogo, svelteWelcome, githubLogo],
+        images: [],
     });
 
     return getProject(id);

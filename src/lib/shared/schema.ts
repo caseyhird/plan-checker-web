@@ -12,7 +12,7 @@ export const projectSchema = z.object({
     sales: z.number().optional(),
     createdAt: z.date().optional(),
     analysis: z.string().optional(),
-    images: z.array(z.string()).optional(),
+    images: z.array(z.any()), // TODO: get actual files
 });
 
 export type Project = typeof projectSchema;
