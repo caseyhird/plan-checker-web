@@ -52,6 +52,8 @@
 		</Tabs.Root>
 	</main>
 	{#if newProjectModalOpen}
-		<NewProjectModalV2 isOpen={newProjectModalOpen} onClose={handleModalClose} data={data.newProjectForm} />
+		<div class="fixed inset-0 flex h-screen items-center justify-center bg-black bg-opacity-50 z-50">
+			<NewProjectModalV2 onClose={handleModalClose} />
+		</div>
 	{/if}
 </div>
