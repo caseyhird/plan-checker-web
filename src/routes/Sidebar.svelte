@@ -1,19 +1,13 @@
 <script lang="ts">
     import Package2 from "lucide-svelte/icons/package-2";
     import House from "lucide-svelte/icons/house";
-    import ShoppingCart from "lucide-svelte/icons/shopping-cart";
-    import Package from "lucide-svelte/icons/package";
     import UsersRound from "lucide-svelte/icons/users-round";
-    import Rabbit from "lucide-svelte/icons/rabbit";
     import Settings from "lucide-svelte/icons/settings";
     import * as Tooltip from "$lib/components/ui/tooltip/index.js";
   
     const sidebarItems = [
       { href: "##", icon: House, label: "Dashboard" },
-      { href: "##", icon: ShoppingCart, label: "Orders" },
-      { href: "##", icon: Package, label: "Products" },
       { href: "##", icon: UsersRound, label: "Customers" },
-      { href: "##", icon: Rabbit, label: "Analytics" },
       { href: "##", icon: Settings, label: "Settings" }
     ];
   </script>

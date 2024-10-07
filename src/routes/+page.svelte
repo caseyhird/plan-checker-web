@@ -9,6 +9,8 @@
 	
 	export let data;
 	let newProjectModalOpen = false;
+
+	const numProjects = data.projects.length;
 </script>
   
 <div class="relative flex h-screen flex-col sm:gap-4 sm:py-4 sm:pl-14 overflow-hidden">
@@ -36,7 +38,7 @@
 					</Card.Content>
 					<Card.Footer>
 						<div class="text-muted-foreground text-xs">
-							Showing <strong>1-10</strong> of <strong>32</strong> products
+							Showing <strong>1-{numProjects}</strong> of <strong>{numProjects}</strong> projects
 						</div>
 					</Card.Footer>
 				</Card.Root>
