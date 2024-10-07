@@ -20,7 +20,7 @@ export async function load() {
 export const actions = {
     createProject: async ({ request }) => {
 		// TODO: remove dummy 3 sec timeout
-		await new Promise(resolve => setTimeout(resolve, 3000));
+		await new Promise(resolve => setTimeout(resolve, 1500));
 
 
 		const formData = await request.formData();
