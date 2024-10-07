@@ -13,11 +13,11 @@
 	const numProjects = data.projects.length;
 </script>
   
-<div class="relative flex h-screen flex-col sm:gap-4 sm:py-4 sm:pl-14 overflow-hidden">
+<div class="relative flex h-screen flex-col overflow-hidden">
 	<Header />
-	<main class="grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8">
+	<main class="grid flex-1 items-start gap-4 pt-4 sm:px-6 sm:py-0 md:gap-8">
 		<Tabs.Root value="all">
-			<div class="flex items-center">
+			<div class="flex items-center justify-between max-w-full">
 				<Tabs.List>
 					<Tabs.Trigger value="all">All</Tabs.Trigger>
 					<Tabs.Trigger value="active">Active</Tabs.Trigger>
@@ -27,14 +27,16 @@
 				<ActionButtons bind:newProjectModalOpen />
 			</div>
 
-			<Tabs.Content value="all">
+			<Tabs.Content value="all" class="max-w-full p-0">
 				<Card.Root>
 					<Card.Header>
 						<Card.Title>Projects</Card.Title>
 						<Card.Description>Manage your projects and view their status.</Card.Description>
 					</Card.Header>
 					<Card.Content>
-						<ProjectsTable projects={data.projects} />
+						<div class="responsive-table overflow-x-auto max-w-full">
+							<ProjectsTable projects={data.projects} />
+						</div>
 					</Card.Content>
 					<Card.Footer>
 						<div class="text-muted-foreground text-xs">

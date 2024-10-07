@@ -7,7 +7,7 @@
   
     const sidebarItems = [
       { href: "##", icon: House, label: "Dashboard" },
-      { href: "##", icon: UsersRound, label: "Customers" },
+      { href: "##", icon: UsersRound, label: "Account" },
       { href: "##", icon: Settings, label: "Settings" }
     ];
   </script>

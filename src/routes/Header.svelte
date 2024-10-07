@@ -5,26 +5,18 @@
 	import { Input } from "$lib/components/ui/input/index.js";
 	import * as DropdownMenu from "$lib/components/ui/dropdown-menu/index.js";
 	import { Button } from "$lib/components/ui/button/index.js";
-  
-
 	import House from "lucide-svelte/icons/house";
-	import ShoppingCart from "lucide-svelte/icons/shopping-cart";
-	import Package from "lucide-svelte/icons/package";
 	import UsersRound from "lucide-svelte/icons/users-round";
-	import Rabbit from "lucide-svelte/icons/rabbit";
-
-	import svelteLogo from "../lib/images/svelte-logo.svg";
+	import Settings from "lucide-svelte/icons/settings";
 
 	const menuItems = [
 	  { href: "##", icon: House, label: "Dashboard" },
-	  { href: "##", icon: ShoppingCart, label: "Orders" },
-	  { href: "##", icon: Package, label: "Products" },
-	  { href: "##", icon: UsersRound, label: "Customers" },
-	  { href: "##", icon: Rabbit, label: "Settings" }
+	  { href: "##", icon: UsersRound, label: "Account" },
+	  { href: "##", icon: Settings, label: "Settings" }
 	];
 </script>
 
-<header class="bg-background sticky top-0 z-30 flex h-14 items-center gap-4 border-b px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
+<header class="bg-background sticky top-0 z-30 flex h-14 items-center gap-4 border-b p-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
 	<Sheet.Root>
 	  <Sheet.Trigger asChild let:builder>
 		<Button builders={[builder]} size="icon" variant="outline" class="sm:hidden">
