@@ -1,0 +1,82 @@
+<script lang="ts">
+    import * as Card from "$lib/components/ui/card/index.js";
+    import * as Form from "$lib/components/ui/form/index.js";
+    import { Input } from "$lib/components/ui/input/index.js";
+    import { Textarea } from "$lib/components/ui/textarea/index.js";
+    import { newProjectSchema } from "$lib/shared/schema.js";
+    import {
+        type SuperValidated,
+        type Infer,
+        superForm,
+    } from "sveltekit-superforms";
+    import { zodClient } from "sveltekit-superforms/adapters";
+
+    export let data: SuperValidated<Infer<typeof newProjectSchema>>;
+
+    const form = superForm(data, {
+        validators: zodClient(newProjectSchema),
+    });
+    const { form: formData, enhance } = form;
+
+    // Convert FileList to list of files since zod can't handle FileList
+    const handleImageChange = (event: Event) => {
+        const files = (event.target as HTMLInputElement).files;
+        if (files) {
+            $formData.images = [...$formData.images, ...files];
+        }
+    };
+</script>
+
+<Card.Root>
+    <Card.Header>
+        <Card.Title class="text-lg font-semibold">New Project</Card.Title>
+        <Card.Description class="text-sm text-gray-500">Fill out the details to create a new project.</Card.Description>
+    </Card.Header>
+    <Card.Content>
+        <form action="?/createProject" method="POST" enctype="multipart/form-data" use:enhance>
+            <Form.Field {form} name="name">
+                <Form.Control let:attrs>
+                    <Form.Label>Project Name</Form.Label>
+                    <Input {...attrs} bind:value={$formData.name} class="border rounded w-full p-2" />
+                </Form.Control>
+                <Form.FieldErrors />
+            </Form.Field>
+            
+            <Form.Field {form} name="description">
+                <Form.Control let:attrs>
+                    <Form.Label>Project Description</Form.Label>
+                    <Textarea {...attrs} bind:value={$formData.description} class="border rounded w-full p-2" />
+                </Form.Control>
+                <Form.FieldErrors />
+            </Form.Field>
+
+            <Form.Field {form} name="images">
+                <Form.Control let:attrs>
+                    <Form.Label>Images</Form.Label>
+                    <Input type="file" multiple accept="image/*" {...attrs} on:change={handleImageChange} class="border rounded w-full p-2" />
+                </Form.Control>
+                <Form.FieldErrors />
+            </Form.Field>
+
+            <!-- Display Uploaded Images -->
+            {#if $formData.images.length > 0}
+                <div class="mt-4 space-y-2">
+                    <p class="font-semibold text-sm">Images Preview:</p>
+                    <div class="grid grid-cols-3 gap-4">
+                        {#each $formData.images as image (image)}
+                            <div class="relative w-full h-24 rounded overflow-hidden border">
+                                <img src={URL.createObjectURL(image)} alt="Preview" class="object-cover w-full h-full" />
+                            </div>
+                        {/each}
+                    </div>
+                </div>
+            {/if}
+
+            <Form.Button class="mt-6 w-full bg-blue-600 text-white p-2 rounded">Submit</Form.Button>
+        </form>
+    </Card.Content>
+</Card.Root>
+
+<style>
+/* Add any additional styles for your modal here if needed */
+</style>

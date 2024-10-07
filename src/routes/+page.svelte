@@ -3,17 +3,12 @@
 	import ActionButtons from './ActionButtons.svelte';
 	import ProjectsTable from './ProjectsTable.svelte';
 	import * as Card from "$lib/components/ui/card/index.js";
-	import { projectSchema } from '$lib/shared/schema.js';
 	import * as Tabs from "$lib/components/ui/tabs/index.js";
-	import NewProjectModalV2 from "./NewProjectModalV2.svelte";
+	import Modal from "./Modal.svelte";
+    import NewProjectForm from "./NewProjectForm.svelte";
 	
 	export let data;
-	let projects = data.projects.map((project: any) => projectSchema.parse(project));
 	let newProjectModalOpen = false;
-
-	function handleModalClose() {
-		newProjectModalOpen = false;
-	}
 </script>
   
 <div class="relative flex h-screen flex-col sm:gap-4 sm:py-4 sm:pl-14 overflow-hidden">
@@ -37,7 +32,7 @@
 						<Card.Description>Manage your projects and view their status.</Card.Description>
 					</Card.Header>
 					<Card.Content>
-						<ProjectsTable projects={projects} />
+						<ProjectsTable projects={data.projects} />
 					</Card.Content>
 					<Card.Footer>
 						<div class="text-muted-foreground text-xs">
@@ -50,10 +45,9 @@
 			<Tabs.Content value="draft"><p>Draft</p></Tabs.Content>
 			<Tabs.Content value="archived"><p>Archived</p></Tabs.Content>
 		</Tabs.Root>
+
+		<Modal open={newProjectModalOpen} onClose={() => newProjectModalOpen = false}>
+			<NewProjectForm data={data.newProjectForm} />
+		</Modal>
 	</main>
-	{#if newProjectModalOpen}
-		<div class="fixed inset-0 flex h-screen items-center justify-center bg-black bg-opacity-50 z-50">
-			<NewProjectModalV2 onClose={handleModalClose} />
-		</div>
-	{/if}
 </div>

@@ -1,10 +1,9 @@
 <script lang="ts">
   import { Button } from "$lib/components/ui/button/index.js";
   import * as Card from "$lib/components/ui/card/index.js";
-  import { projectSchema } from '$lib/shared/schema.js';
-
+  import { type ProjectType } from '$lib/shared/schema.js';
   export let data;
-  let project = projectSchema.parse(data.project);
+  let project: ProjectType = data.project;
   let currentIndex = 0;
 
   const prevImage = () => {
@@ -27,8 +26,6 @@
     </Card.Header>
     <Card.Content>
       <p>Status: {project.status}</p>
-      <p>Price: {project.price}</p>
-      <p>Sales: {project.sales}</p>  
       <p>Created At: {project.createdAt}</p>
     </Card.Content>
   </Card.Root>

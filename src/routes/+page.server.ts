@@ -1,14 +1,15 @@
 import * as db from '$lib/server/database.js';
-import { superValidate } from 'sveltekit-superforms';
+import { superValidate, type SuperValidated } from 'sveltekit-superforms';
 import { zod } from 'sveltekit-superforms/adapters';
-import { projectSchema } from '$lib/shared/schema.js';
+import { newProjectSchema, type ProjectType } from '$lib/shared/schema.js';
 import { fail } from '@sveltejs/kit';
+import { saveTempFiles } from '$lib/server/temp_files.js';
 
 export async function load() {
 	let userid = 1;// cookies.get('userid');
 
-	const projects = db.getProjects(userid);
-	const newProjectForm = await superValidate(zod(projectSchema));
+	const projects: ProjectType[] = db.getProjects(userid);
+	const newProjectForm = await superValidate(zod(newProjectSchema));
 
 	return {
 		projects,
@@ -19,19 +20,20 @@ export async function load() {
 export const actions = {
     createProject: async ({ request }) => {
 		const formData = await request.formData();
-		console.log(formData);
-		const images = formData.getAll('images');
-		//console.log(images);
-        const form = await superValidate(request, zod(projectSchema));
-		//console.log(form.valid);
+		const form = await superValidate(formData, zod(newProjectSchema));
+
 		if (!form.valid) {
-			return fail(400, {
-				form,
-			});
+			return fail(400, { form });
 		}
-		throw new Error('Not implemented');
-		const userid = 1; // TODO: get userid from cookies
-		db.createProject(userid, form.data.name, form.data.description);
-        return { form };
+
+		const imageURLs = await saveTempFiles(form.data.images);
+
+		let project: ProjectType = {
+			...form.data,
+			userId: 1, // TODO: get userid from cookies
+			images: imageURLs,
+		};
+		db.createProject(project);
+        // TODO: return something?
     }
 };
