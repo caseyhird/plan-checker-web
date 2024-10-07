@@ -4,40 +4,40 @@
   import { type ProjectType } from '$lib/shared/schema.js';
 
   export let data;
-  let project: ProjectType = data.project as ProjectType;
+  let project: ProjectType = data.project;
   let currentIndex = 0;
+  let isGalleryOpen = false;
 
-  const prevImage = () => {
-    if (currentIndex > 0) currentIndex--;
+  const openGallery = (index: number) => {
+    currentIndex = index;
+    isGalleryOpen = true;
+  };
+
+  const closeGallery = () => {
+    isGalleryOpen = false;
   };
 
   const nextImage = () => {
     if (currentIndex < project.images.length - 1) currentIndex++;
   };
 
-  const openImageGallery = (index: number) => {
-    currentIndex = index;
-    // You might want to implement a modal or fullscreen gallery view here
+  const prevImage = () => {
+    if (currentIndex > 0) currentIndex--;
   };
 </script>
 
 <div class="container mx-auto p-4">
-  <!-- Image Gallery -->
+  <!-- Main Image Gallery -->
   <div class="relative mb-6">
     <div class="grid grid-cols-4 gap-2">
       {#each project.images.slice(0, 4) as image, index}
-        <button
-          type="button"
-          class="aspect-w-16 aspect-h-9"
-          on:click={() => openImageGallery(index)}
-          on:keydown={(e) => e.key === 'Enter' && openImageGallery(index)}
-        >
+        <div class="aspect-w-16 aspect-h-9 cursor-pointer" on:click={() => openGallery(index)}>
           <img src={image} alt={`Project image ${index + 1}`} class="object-cover w-full h-full" />
-        </button>
+        </div>
       {/each}
     </div>
     {#if project.images.length > 4}
-      <Button class="absolute bottom-2 right-2" on:click={() => openImageGallery(4)}>
+      <Button class="absolute bottom-2 right-2" on:click={() => openGallery(4)}>
         See all {project.images.length} photos
       </Button>
     {/if}
@@ -63,6 +63,25 @@
     </Card.Content>
   </Card.Root>
 </div>
+
+<!-- Expanded Gallery Modal -->
+{#if isGalleryOpen}
+  <div class="fixed inset-0 bg-black bg-opacity-75 z-50 flex items-center justify-center">
+    <div class="relative w-full h-full">
+      <img 
+        src={project.images[currentIndex]} 
+        alt={`Full size image ${currentIndex + 1}`} 
+        class="object-contain w-full h-full"
+      />
+      <Button class="absolute top-4 right-4" on:click={closeGallery}>Close</Button>
+      <Button class="absolute top-1/2 left-4 transform -translate-y-1/2" on:click={prevImage} disabled={currentIndex === 0}>Previous</Button>
+      <Button class="absolute top-1/2 right-4 transform -translate-y-1/2" on:click={nextImage} disabled={currentIndex === project.images.length - 1}>Next</Button>
+      <p class="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-white">
+        {currentIndex + 1} / {project.images.length}
+      </p>
+    </div>
+  </div>
+{/if}
 
 <style>
   /* Add any additional styles here */
