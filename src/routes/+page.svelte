@@ -47,7 +47,7 @@
 		</Tabs.Root>
 
 		<Modal open={newProjectModalOpen} onClose={() => newProjectModalOpen = false}>
-			<NewProjectForm data={data.newProjectForm} />
+			<NewProjectForm data={data.newProjectForm} onSubmit={() => newProjectModalOpen = false} />
 		</Modal>
 	</main>
 </div>

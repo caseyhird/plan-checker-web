@@ -2,7 +2,7 @@ import * as db from '$lib/server/database.js';
 import { superValidate, type SuperValidated } from 'sveltekit-superforms';
 import { zod } from 'sveltekit-superforms/adapters';
 import { newProjectSchema, type ProjectType } from '$lib/shared/schema.js';
-import { fail } from '@sveltejs/kit';
+import { fail, redirect } from '@sveltejs/kit';
 import { saveTempFiles } from '$lib/server/temp_files.js';
 
 export async function load() {
@@ -19,6 +19,10 @@ export async function load() {
 
 export const actions = {
     createProject: async ({ request }) => {
+		// TODO: remove dummy 3 sec timeout
+		await new Promise(resolve => setTimeout(resolve, 3000));
+
+
 		const formData = await request.formData();
 		const form = await superValidate(formData, zod(newProjectSchema));
 
@@ -33,7 +37,10 @@ export const actions = {
 			userId: 1, // TODO: get userid from cookies
 			images: imageURLs,
 		};
-		db.createProject(project);
+		const new_project = db.createProject(project);
+		if (new_project) {
+			throw redirect(303, `/project/${new_project.id}`);
+		}
         // TODO: return something?
     }
 };

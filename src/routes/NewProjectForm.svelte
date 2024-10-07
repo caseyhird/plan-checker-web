@@ -1,4 +1,5 @@
 <script lang="ts">
+    import LoaderCircle from "lucide-svelte/icons/loader-circle";
     import * as Card from "$lib/components/ui/card/index.js";
     import * as Form from "$lib/components/ui/form/index.js";
     import { Input } from "$lib/components/ui/input/index.js";
@@ -10,13 +11,16 @@
         superForm,
     } from "sveltekit-superforms";
     import { zodClient } from "sveltekit-superforms/adapters";
+    import { enhance } from '$app/forms';
 
     export let data: SuperValidated<Infer<typeof newProjectSchema>>;
+    export let onSubmit: () => void;
+    let isLoading = false;
 
     const form = superForm(data, {
         validators: zodClient(newProjectSchema),
     });
-    const { form: formData, enhance } = form;
+    const { form: formData } = form; // TODO: use enhance from here
 
     // Convert FileList to list of files since zod can't handle FileList
     const handleImageChange = (event: Event) => {
@@ -33,7 +37,19 @@
         <Card.Description class="text-sm text-gray-500">Fill out the details to create a new project.</Card.Description>
     </Card.Header>
     <Card.Content>
-        <form action="?/createProject" method="POST" enctype="multipart/form-data" use:enhance>
+        <form 
+            action="?/createProject" 
+            method="POST" 
+            enctype="multipart/form-data" 
+            use:enhance={() => {
+                isLoading = true;
+                return async ({ update }) => {
+                    await update();
+                    isLoading = false;
+                    onSubmit();
+                };
+            }}
+        >
             <Form.Field {form} name="name">
                 <Form.Control let:attrs>
                     <Form.Label>Project Name</Form.Label>
@@ -72,7 +88,12 @@
                 </div>
             {/if}
 
-            <Form.Button class="mt-6 w-full bg-blue-600 text-white p-2 rounded">Submit</Form.Button>
+            <Form.Button class="mt-6 w-full bg-blue-600 text-white p-2 rounded" disabled={isLoading}>
+                {#if isLoading}
+                <LoaderCircle class="mr-2 h-4 w-4 animate-spin" />
+                {/if}
+                Submit
+            </Form.Button>
         </form>
     </Card.Content>
 </Card.Root>
