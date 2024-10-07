@@ -8,6 +8,15 @@
   let currentIndex = 0;
   let isGalleryOpen = false;
 
+  // TODO: only for demo since we are referencing temp files from local storage
+  const images = project.images.map(image => {
+    if (image.startsWith("http")) {
+      return image;
+    } else {
+      return `../${image}`;
+    }
+  });
+
   const openGallery = (index: number) => {
     currentIndex = index;
     isGalleryOpen = true;
@@ -18,7 +27,7 @@
   };
 
   const nextImage = () => {
-    if (currentIndex < project.images.length - 1) currentIndex++;
+    if (currentIndex < images.length - 1) currentIndex++;
   };
 
   const prevImage = () => {
@@ -30,15 +39,15 @@
   <!-- Main Image Gallery -->
   <div class="relative mb-6">
     <div class="grid grid-cols-4 gap-2">
-      {#each project.images.slice(0, 4) as image, index}
+      {#each images.slice(0, 4) as image, index}
         <div class="aspect-w-16 aspect-h-9 cursor-pointer" on:click={() => openGallery(index)}>
           <img src={image} alt={`Project image ${index + 1}`} class="object-cover w-full h-full" />
         </div>
       {/each}
     </div>
-    {#if project.images.length > 4}
+    {#if images.length > 4}
       <Button class="absolute bottom-2 right-2" on:click={() => openGallery(4)}>
-        See all {project.images.length} photos
+        See all {images.length} photos
       </Button>
     {/if}
   </div>
@@ -69,15 +78,15 @@
   <div class="fixed inset-0 bg-black bg-opacity-75 z-50 flex items-center justify-center">
     <div class="relative w-full h-full">
       <img 
-        src={project.images[currentIndex]} 
+        src={images[currentIndex]} 
         alt={`Full size image ${currentIndex + 1}`} 
         class="object-contain w-full h-full"
       />
       <Button class="absolute top-4 right-4" on:click={closeGallery}>Close</Button>
       <Button class="absolute top-1/2 left-4 transform -translate-y-1/2" on:click={prevImage} disabled={currentIndex === 0}>Previous</Button>
-      <Button class="absolute top-1/2 right-4 transform -translate-y-1/2" on:click={nextImage} disabled={currentIndex === project.images.length - 1}>Next</Button>
+      <Button class="absolute top-1/2 right-4 transform -translate-y-1/2" on:click={nextImage} disabled={currentIndex === images.length - 1}>Next</Button>
       <p class="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-white">
-        {currentIndex + 1} / {project.images.length}
+        {currentIndex + 1} / {images.length}
       </p>
     </div>
   </div>
