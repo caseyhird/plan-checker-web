@@ -4,7 +4,7 @@
   import { type ProjectType } from '$lib/shared/schema.js';
 
   export let data;
-  let project: ProjectType = data.project;
+  let project: ProjectType = data.project as ProjectType;
   let currentIndex = 0;
   let isGalleryOpen = false;
 
@@ -40,9 +40,13 @@
   <div class="relative mb-6">
     <div class="grid grid-cols-4 gap-2">
       {#each images.slice(0, 4) as image, index}
-        <div class="aspect-w-16 aspect-h-9 cursor-pointer" on:click={() => openGallery(index)}>
+        <button
+          class="aspect-w-16 aspect-h-9 w-full h-full p-0 border-0"
+          on:click={() => openGallery(index)}
+          on:keydown={(e) => e.key === 'Enter' && openGallery(index)}
+        >
           <img src={image} alt={`Project image ${index + 1}`} class="object-cover w-full h-full" />
-        </div>
+        </button>
       {/each}
     </div>
     {#if images.length > 4}
