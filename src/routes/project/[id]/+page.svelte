@@ -13,7 +13,7 @@
     if (image.startsWith("http")) {
       return image;
     } else {
-      return `../${image}`;
+      return `/api/files/${image}`;
     }
   });
 

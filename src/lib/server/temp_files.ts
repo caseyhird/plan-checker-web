@@ -1,19 +1,17 @@
-import { mkdirSync, writeFileSync } from 'fs';
-import { resolve } from 'path';
-
-const TEMP_DIR_PATH = resolve('static/temp');
-
-// Ensure the temp directory exists
-mkdirSync(TEMP_DIR_PATH, { recursive: true });
+const inMemoryFileStorage: { [key: string]: Buffer } = {};
 
 export const saveTempFiles = async (files: File[]): Promise<string[]> => {
 
     const savedFiles = await Promise.all(files.map(async (file) => {
         const buffer = await file.arrayBuffer();
         const filename = crypto.randomUUID();
-        await writeFileSync(`${TEMP_DIR_PATH}/${filename}`, Buffer.from(buffer));
-        return `temp/${filename}`;
+        inMemoryFileStorage[filename] = Buffer.from(buffer);
+        return filename;
     }));
 
     return savedFiles;
+};
+
+export const getTempFile = (filename: string): Buffer | undefined => {
+    return inMemoryFileStorage[filename];
 };

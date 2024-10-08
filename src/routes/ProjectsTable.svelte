@@ -7,6 +7,14 @@
     import { goto } from "$app/navigation";
   
     export let projects: any[] = [];
+
+    const getImageUrl = (filename: string) => {
+      if (filename.startsWith("http")) {
+        return filename;
+      } else {
+        return `/api/files/${filename}`;
+      }
+    }
   </script>
   
   <Table.Root>
@@ -24,7 +32,7 @@
       {#each projects as project}
         <Table.Row on:click={() => goto(`/project/${project.id}`)}>
           <Table.Cell class="hidden sm:table-cell">
-            <img alt="Product" class="aspect-square rounded-md object-cover" height="64" src={project.images[0]} width="64" />
+            <img alt="Product" class="aspect-square rounded-md object-cover" height="64" src={getImageUrl(project.images[0])} width="64" />
           </Table.Cell>
           <Table.Cell class="font-medium">{project.name}</Table.Cell>
           <Table.Cell><Badge variant="outline">{project.status}</Badge></Table.Cell>
