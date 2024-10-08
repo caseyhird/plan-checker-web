@@ -15,6 +15,11 @@
         return `/api/files/${filename}`;
       }
     }
+
+    const deleteProject = async (id: string) => {
+      projects = projects.filter(project => project.id !== id);
+      await fetch(`/project/${id}`, { method: 'DELETE' });
+    }
   </script>
   
   <Table.Root>
@@ -67,7 +72,7 @@
               <DropdownMenu.Content align="end">
                 <DropdownMenu.Label>Actions</DropdownMenu.Label>
                 <DropdownMenu.Item>Edit</DropdownMenu.Item>
-                <DropdownMenu.Item>Delete</DropdownMenu.Item>
+                <DropdownMenu.Item on:click={() => deleteProject(project.id)}>Delete</DropdownMenu.Item>
               </DropdownMenu.Content>
             </DropdownMenu.Root>
           </Table.Cell>

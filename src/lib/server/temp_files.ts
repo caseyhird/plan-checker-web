@@ -15,3 +15,7 @@ export const saveTempFiles = async (files: File[]): Promise<string[]> => {
 export const getTempFile = (filename: string): Buffer | undefined => {
     return inMemoryFileStorage[filename];
 };
+
+export const deleteTempFile = (filename: string): void => {
+    delete inMemoryFileStorage[filename];
+};

@@ -1,4 +1,5 @@
 import { type ProjectType } from "$lib/shared/schema.js";
+import { deleteTempFile } from "./temp_files.js";
 
 const db: Set<ProjectType> = new Set();
 
@@ -90,17 +91,27 @@ export function createProject(project: ProjectType): ProjectType | undefined {
     return getProject(id);
 }
 
-export function deleteProject(userid: number, projectid: string): void {
+export function deleteProject(projectid: string): boolean {
     const project = Array.from(db).find((project: ProjectType) => project.id === projectid);
     if (project) {
         db.delete(project);
+        return true;
     }
+    return false;
 }
 
 export function updateProjectAnalysis(userid: number, projectid: string, analysis: string): ProjectType | undefined {
 	const project = getProject(projectid);
 	if (project) {
 		project.analysis = analysis;
+
+        // Delete in memory files
+        project.images.forEach((image: string) => {
+            if (image.startsWith("http")) {
+                return;
+            }
+            deleteTempFile(image);
+        });
 	}
     return project;
 }
