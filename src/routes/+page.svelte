@@ -12,12 +12,12 @@
 
 	const numProjects = data.projects.length;
 </script>
-  
-<div class="relative flex h-screen flex-col overflow-hidden">
+
+<div class="flex flex-col h-full">
 	<Header />
-	<main class="grid flex-1 items-start gap-4 pt-4 sm:px-6 sm:py-0 md:gap-8">
-		<Tabs.Root value="all">
-			<div class="flex items-center justify-between max-w-full">
+	<div class="flex-1 overflow-hidden p-4">
+		<Tabs.Root value="all" class="h-full flex flex-col">
+			<div class="flex items-center justify-between max-w-full mb-4">
 				<Tabs.List>
 					<Tabs.Trigger value="all">All</Tabs.Trigger>
 					<Tabs.Trigger value="active">Active</Tabs.Trigger>
@@ -27,14 +27,14 @@
 				<ActionButtons bind:newProjectModalOpen />
 			</div>
 
-			<Tabs.Content value="all" class="max-w-full p-0">
-				<Card.Root>
+			<Tabs.Content value="all" class="flex-1 overflow-hidden">
+				<Card.Root class="h-full flex flex-col">
 					<Card.Header>
 						<Card.Title>Projects</Card.Title>
 						<Card.Description>Manage your projects and view their status.</Card.Description>
 					</Card.Header>
-					<Card.Content>
-						<div class="responsive-table overflow-x-auto max-w-full">
+					<Card.Content class="flex-1 overflow-hidden">
+						<div class="h-full overflow-auto">
 							<ProjectsTable projects={data.projects} />
 						</div>
 					</Card.Content>
@@ -49,9 +49,9 @@
 			<Tabs.Content value="draft"><p>Draft</p></Tabs.Content>
 			<Tabs.Content value="archived"><p>Archived</p></Tabs.Content>
 		</Tabs.Root>
+	</div>
 
-		<Modal open={newProjectModalOpen} onClose={() => newProjectModalOpen = false}>
-			<NewProjectForm data={data.newProjectForm} onSubmit={() => newProjectModalOpen = false} />
-		</Modal>
-	</main>
+	<Modal open={newProjectModalOpen} onClose={() => newProjectModalOpen = false}>
+		<NewProjectForm data={data.newProjectForm} onSubmit={() => newProjectModalOpen = false} />
+	</Modal>
 </div>

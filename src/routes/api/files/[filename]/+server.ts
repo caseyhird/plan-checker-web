@@ -8,10 +8,6 @@ export async function GET({ params }) {
     if (!file) {
         throw error(404, 'File not found' );
     }
-
-    return new Response(file, {
-        headers: {
-            'Content-Type': `image/${filename.split('.').pop()}`,
-        },
-    });
+    
+    return new Response(file);
 }
