@@ -26,7 +26,7 @@ export const actions = {
 			return fail(400, { error: form.errors });
 		}
 
-		// make concurrent
+		// TODO: make concurrent
 		const analysis = await generateAnalysis(form.data.images);
 		const imageURLs = await saveTempFiles(form.data.images);
 

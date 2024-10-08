@@ -12,15 +12,18 @@
     } from "sveltekit-superforms";
     import { zodClient } from "sveltekit-superforms/adapters";
     import { enhance } from '$app/forms';
+    import { page } from '$app/stores';
+
 
     export let data: SuperValidated<Infer<typeof newProjectSchema>>;
     export let onSubmit: () => void;
-    let isLoading = false;
+    let isLoading: boolean = false;
+    let submitError: string | null = null;
 
-    const form = superForm(data, {
+    const formInfo = superForm(data, {
         validators: zodClient(newProjectSchema),
     });
-    const { form: formData } = form; // TODO: use enhance from here
+    const { form: formData } = formInfo; // TODO: use enhance from here
 
     // Convert FileList to list of files since zod can't handle FileList
     const handleImageChange = (event: Event) => {
@@ -46,12 +49,16 @@
                 return async ({ update }) => {
                     await update();
                     isLoading = false;
-                    onSubmit();
-                    // TODO: handle error response at await update
+
+                    if ($page.status !== 200) {
+                        submitError = $page.form.error;
+                    } else {
+                        onSubmit();
+                    }
                 };
             }}
         >
-            <Form.Field {form} name="name">
+            <Form.Field form={formInfo} name="name">
                 <Form.Control let:attrs>
                     <Form.Label>Project Name</Form.Label>
                     <Input {...attrs} bind:value={$formData.name} class="border rounded w-full p-2" />
@@ -59,7 +66,7 @@
                 <Form.FieldErrors />
             </Form.Field>
             
-            <Form.Field {form} name="description">
+            <Form.Field form={formInfo} name="description">
                 <Form.Control let:attrs>
                     <Form.Label>Project Description</Form.Label>
                     <Textarea {...attrs} bind:value={$formData.description} class="border rounded w-full p-2" />
@@ -67,7 +74,7 @@
                 <Form.FieldErrors />
             </Form.Field>
 
-            <Form.Field {form} name="images">
+            <Form.Field form={formInfo} name="images">
                 <Form.Control let:attrs>
                     <Form.Label>Images</Form.Label>
                     <Input type="file" multiple accept="image/*" {...attrs} on:change={handleImageChange} class="border rounded w-full p-2" />
@@ -95,6 +102,9 @@
                 {/if}
                 Submit
             </Form.Button>
+            {#if submitError}
+                <p class="mt-4 text-red-500">Error: {submitError}</p>
+            {/if}
         </form>
     </Card.Content>
 </Card.Root>
