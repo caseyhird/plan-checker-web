@@ -19,15 +19,11 @@ export async function load() {
 
 export const actions = {
     createProject: async ({ request }) => {
-		// TODO: remove dummy 3 sec timeout
-		await new Promise(resolve => setTimeout(resolve, 1500));
-
-
 		const formData = await request.formData();
 		const form = await superValidate(formData, zod(newProjectSchema));
 
 		if (!form.valid) {
-			return fail(400, { form });
+			return fail(400, { error: form.errors });
 		}
 
 		// make concurrent
@@ -35,7 +31,7 @@ export const actions = {
 		const imageURLs = await saveTempFiles(form.data.images);
 
 		if (analysis?.error) {
-			return fail(500, { form, error: analysis.error });
+			return fail(500, { error: analysis.error });
 		}
 
 		let project: ProjectType = {
