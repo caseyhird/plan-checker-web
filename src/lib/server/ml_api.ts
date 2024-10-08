@@ -9,6 +9,10 @@ export async function generateAnalysis(images: File[]) {
         // Send files to FastAPI service
         // TODO: environment variable
         const url = import.meta.env.VITE_ML_API_URL;
+        if (!url) {
+            return { error: 'ML API URL not set' };
+        }
+
         const response = await fetch(url, {
             method: 'POST',
             body: form,
