@@ -1,10 +1,10 @@
 import * as db from '$lib/server/database.js';
-import { superValidate, type SuperValidated } from 'sveltekit-superforms';
+import { superValidate } from 'sveltekit-superforms';
 import { zod } from 'sveltekit-superforms/adapters';
 import { newProjectSchema, type ProjectType } from '$lib/shared/schema.js';
 import { fail, redirect } from '@sveltejs/kit';
 import { saveTempFiles } from '$lib/server/temp_files.js';
-
+import { generateAnalysis } from '$lib/server/ml_api.js';
 export async function load() {
 	let userid = 1;// cookies.get('userid');
 
@@ -12,7 +12,7 @@ export async function load() {
 	const newProjectForm = await superValidate(zod(newProjectSchema));
 
 	return {
-		projects,
+		projects,	
 		newProjectForm
 	};
 }
@@ -30,11 +30,18 @@ export const actions = {
 			return fail(400, { form });
 		}
 
+		// make concurrent
+		const analysis = await generateAnalysis(form.data.images);
 		const imageURLs = await saveTempFiles(form.data.images);
+
+		if (analysis?.error) {
+			return fail(500, { form, error: analysis.error });
+		}
 
 		let project: ProjectType = {
 			...form.data,
 			userId: 1, // TODO: get userid from cookies
+			analysis: analysis.response,
 			images: imageURLs,
 		};
 		const new_project = db.createProject(project);

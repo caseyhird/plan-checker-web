@@ -86,8 +86,6 @@ export function getProject(projectid: string): ProjectType | undefined {
 export function createProject(project: ProjectType): ProjectType | undefined {
     const id = crypto.randomUUID();
     project.id = id;
-    // TODO: get real analysis
-    project.analysis = DUMMY_ANALYSIS;
 	db.add(project);
     return getProject(id);
 }
