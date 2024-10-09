@@ -5,8 +5,9 @@
     import { Button } from "$lib/components/ui/button/index.js";
     import Ellipsis from "lucide-svelte/icons/ellipsis";
     import { goto } from "$app/navigation";
+    import { type ProjectType } from "$lib/shared/schema.js";
   
-    export let projects: any[] = [];
+    export let projects: ProjectType[] = [];
 
     const getImageUrl = (filename: string) => {
       if (filename.startsWith("http")) {
@@ -37,13 +38,13 @@
       {#each projects as project}
         <Table.Row on:click={() => goto(`/project/${project.id}`)}>
           <Table.Cell class="hidden sm:table-cell">
-            <img alt="Product" class="aspect-square rounded-md object-cover" height="64" src={getImageUrl(project.images[0])} width="64" />
+            <img alt="Product" class="aspect-square rounded-md object-cover" height="64" src={getImageUrl(project.image_urls[0])} width="64" />
           </Table.Cell>
           <Table.Cell class="font-medium">{project.name}</Table.Cell>
           <Table.Cell><Badge variant="outline">{project.status}</Badge></Table.Cell>
           <Table.Cell class="hidden md:table-cell">
             {
-              new Date(project.createdAt).toLocaleString('en-US', {
+              new Date(project.creation_time).toLocaleString('en-US', {
                 month: 'short',
                 day: 'numeric',
                 year: 'numeric'
@@ -52,7 +53,7 @@
           </Table.Cell>
           <Table.Cell class="hidden md:table-cell">
             {
-              new Date(project.createdAt).toLocaleString('en-US', {
+              new Date(project.creation_time).toLocaleString('en-US', {
                 month: 'short',
                 day: 'numeric',
                 year: 'numeric'
@@ -72,7 +73,7 @@
               <DropdownMenu.Content align="end">
                 <DropdownMenu.Label>Actions</DropdownMenu.Label>
                 <DropdownMenu.Item>Edit</DropdownMenu.Item>
-                <DropdownMenu.Item on:click={() => deleteProject(project.id)}>Delete</DropdownMenu.Item>
+                <DropdownMenu.Item on:click={() => deleteProject(project.id ?? '')}>Delete</DropdownMenu.Item>
               </DropdownMenu.Content>
             </DropdownMenu.Root>
           </Table.Cell>

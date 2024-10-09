@@ -1,6 +1,7 @@
-import * as db from '$lib/server/database.js';
+import * as db from '$lib/server/in_mem_database.js';
+import { type RequestEvent } from '@sveltejs/kit';
 
-export async function DELETE({ params }) {
-	await db.deleteProject(params.id);
+export async function DELETE({ params }: RequestEvent) {
+	db.deleteProject(params.id ?? '');
 	return new Response(null, { status: 204 });
 }

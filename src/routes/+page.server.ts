@@ -1,14 +1,15 @@
-import * as db from '$lib/server/database.js';
+import * as inMemDb from '$lib/server/in_mem_database.js';
+import * as supabaseDb from '$lib/server/supabase_database.js';
 import { superValidate } from 'sveltekit-superforms';
 import { zod } from 'sveltekit-superforms/adapters';
 import { newProjectSchema, type ProjectType } from '$lib/shared/schema.js';
-import { fail, redirect } from '@sveltejs/kit';
-import { saveTempFiles } from '$lib/server/temp_files.js';
+import { fail, redirect, type RequestEvent } from '@sveltejs/kit';
+import { saveTempFiles } from '$lib/server/in_mem_file_storage.js';
 import { generateAnalysis } from '$lib/server/ml_api.js';
 export async function load() {
 	let userid = 1;// cookies.get('userid');
 
-	const projects: ProjectType[] = db.getProjects(userid);
+	const projects: ProjectType[] = await supabaseDb.getProjects();
 	const newProjectForm = await superValidate(zod(newProjectSchema));
 
 	return {
@@ -18,7 +19,7 @@ export async function load() {
 }
 
 export const actions = {
-    createProject: async ({ request }) => {
+    createProject: async ({ request }: RequestEvent) => {
 		const formData = await request.formData();
 		const form = await superValidate(formData, zod(newProjectSchema));
 
@@ -38,9 +39,10 @@ export const actions = {
 			...form.data,
 			userId: 1, // TODO: get userid from cookies
 			analysis: analysis.response,
-			images: imageURLs,
+			creation_time: new Date(),
+			image_urls: imageURLs,
 		};
-		const new_project = db.createProject(project);
+		const new_project = inMemDb.createProject(project);
 		if (new_project) {
 			throw redirect(303, `/project/${new_project.id}`);
 		}

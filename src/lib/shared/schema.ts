@@ -22,7 +22,7 @@ export type ProjectType = {
     name: string;
     description: string;
     status: string;
-    createdAt: Date;
+    creation_time: Date;
     analysis?: string;
-    images: string[];
+    image_urls: string[];
 };

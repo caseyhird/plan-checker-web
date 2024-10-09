@@ -5,15 +5,16 @@
 
   export let data;
   let project: ProjectType = data.project as ProjectType;
+  console.log(project);
   let currentIndex = 0;
   let isGalleryOpen = false;
 
   // TODO: only for demo since we are referencing temp files from local storage
-  const images = project.images.map(image => {
-    if (image.startsWith("http")) {
-      return image;
+  const images = project.image_urls.map(image_url => {
+    if (image_url.startsWith("http")) {
+      return image_url;
     } else {
-      return `/api/files/${image}`;
+      return `/api/files/${image_url}`;
     }
   });
 
@@ -62,7 +63,7 @@
     <p class="text-xl mb-2">{project.description}</p>
     <div class="flex gap-4 text-lg">
       <p><strong>Status:</strong> {project.status}</p>
-      <p><strong>Created:</strong> {new Date(project.createdAt).toLocaleDateString()}</p>
+      <p><strong>Created:</strong> {new Date(project.creation_time).toLocaleDateString()}</p>
     </div>
   </div>
 
