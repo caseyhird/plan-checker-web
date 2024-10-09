@@ -10,7 +10,7 @@
   let isGalleryOpen = false;
 
   // TODO: only for demo since we are referencing temp files from local storage
-  const images = project.images.map(image => {
+  const images = project.image_urls.map(image => {
     if (image.startsWith("http")) {
       return image;
     } else {
@@ -87,7 +87,7 @@
      <p class="text-xl mb-2">{project.description}</p>
      <div class="flex gap-4 text-lg">
        <p><strong>Status:</strong> {project.status}</p>
-       <p><strong>Created:</strong> {new Date(project.createdAt).toLocaleDateString()}</p>
+       <p><strong>Created:</strong> {new Date(project.creation_time).toLocaleDateString()}</p>
      </div>
    </div>
  
