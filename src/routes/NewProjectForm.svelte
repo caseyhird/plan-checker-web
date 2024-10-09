@@ -108,7 +108,3 @@
         </form>
     </Card.Content>
 </Card.Root>
-
-<style>
-/* Add any additional styles for your modal here if needed */
-</style>
