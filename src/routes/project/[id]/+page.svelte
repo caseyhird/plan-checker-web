@@ -2,7 +2,7 @@
   import { Button } from "$lib/components/ui/button/index.js";
   import * as Card from "$lib/components/ui/card/index.js";
   import * as Accordion from "$lib/components/ui/accordion/index.js";
-  import { type ProjectType } from '$lib/shared/schema.js';
+  import { type ProjectType } from '$lib/shared/zod_schema.js';
  
   export let data;
   let project: ProjectType = data.project as ProjectType;

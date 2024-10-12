@@ -5,7 +5,7 @@
     import { Button } from "$lib/components/ui/button/index.js";
     import Ellipsis from "lucide-svelte/icons/ellipsis";
     import { goto } from "$app/navigation";
-    import { type ProjectType } from "$lib/shared/schema.js";
+    import { type ProjectType } from "$lib/shared/zod_schema.js";
   
     export let projects: ProjectType[] = [];
 

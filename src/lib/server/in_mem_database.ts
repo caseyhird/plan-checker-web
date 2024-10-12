@@ -1,4 +1,4 @@
-import { type ProjectType } from "$lib/shared/schema.js";
+import { type ProjectType } from "$lib/shared/zod_schema.js";
 import { deleteTempFile } from "./in_mem_file_storage.js";
 
 const db: Set<ProjectType> = new Set();
@@ -70,11 +70,6 @@ db.add({
     image_urls: ["https://picsum.photos/200/300"],
 });
 
-// Name and input will be typed in during demo
-// Analysis will be "generated" so this dummy one is attached in the demo
-const DUMMY_NAME = "Willow Creek Estates";
-const DUMMY_DESCRIPTION = "20-unit single-family residential development with detached homes ranging from 1,500 to 2,500 sq. ft. Features include private driveways, garages, and backyard patios.";
-const DUMMY_ANALYSIS = "Insufficient Accessible Units: Only 2 units (10%) meet ADA accessibility standards, whereas 20% are required. Inadequate Curb Ramps: Curb ramps at unit entrances lack required slope (1:12) and width (36\"). No Visual Alarms: No visual alarms provided for smoke detectors and doorbells. Inaccessible Patios: Patio entrances lack ramps or lift systems. Insufficient Clear Floor Space: Some units lack clear floor space (min 60\" diameter) in bedrooms and bathrooms.";
 
 export function getProjects(userid: number): ProjectType[] {
 	return Array.from(db).filter((project: ProjectType) => project.userId === userid);

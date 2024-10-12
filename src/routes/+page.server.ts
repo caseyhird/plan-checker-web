@@ -2,10 +2,11 @@ import * as inMemDb from '$lib/server/in_mem_database.js';
 import * as supabaseDb from '$lib/server/supabase_database.js';
 import { superValidate } from 'sveltekit-superforms';
 import { zod } from 'sveltekit-superforms/adapters';
-import { newProjectSchema, type ProjectType } from '$lib/shared/schema.js';
+import { newProjectSchema, type ProjectType } from '$lib/shared/zod_schema.js';
 import { fail, redirect, type RequestEvent } from '@sveltejs/kit';
 import { saveTempFiles } from '$lib/server/in_mem_file_storage.js';
 import { generateAnalysis } from '$lib/server/ml_api.js';
+
 export async function load() {
 	let userid = 1;// cookies.get('userid');
 
