@@ -1,11 +1,10 @@
 <script lang="ts">
     import * as Table from "$lib/components/ui/table/index.js";
-    import { Badge } from "$lib/components/ui/badge/index.js";
     import * as DropdownMenu from "$lib/components/ui/dropdown-menu/index.js";
     import { Button } from "$lib/components/ui/button/index.js";
     import Ellipsis from "lucide-svelte/icons/ellipsis";
     import { goto } from "$app/navigation";
-    import { type ProjectType } from "$lib/shared/schema.js";
+    import { type ProjectType } from "$lib/shared/drizzle_schema.js";
   
     export let projects: ProjectType[] = [];
 
@@ -38,26 +37,25 @@
       {#each projects as project}
         <Table.Row on:click={() => goto(`/project/${project.id}`)}>
           <Table.Cell class="hidden sm:table-cell">
-            <img alt="Product" class="aspect-square rounded-md object-cover" height="64" src={getImageUrl(project.image_urls[0])} width="64" />
+            <img alt="Product" class="aspect-square rounded-md object-cover" height="64" src={project.image_urls ? getImageUrl(project.image_urls[0]) : ''} width="64" />
           </Table.Cell>
           <Table.Cell class="font-medium">{project.name}</Table.Cell>
-          <Table.Cell><Badge variant="outline">{project.status}</Badge></Table.Cell>
           <Table.Cell class="hidden md:table-cell">
             {
-              new Date(project.creation_time).toLocaleString('en-US', {
+              project.creation_time ? new Date(project.creation_time).toLocaleString('en-US', {
                 month: 'short',
                 day: 'numeric',
                 year: 'numeric'
-              })
+              }) : 'N/A'
             }
           </Table.Cell>
           <Table.Cell class="hidden md:table-cell">
             {
-              new Date(project.creation_time).toLocaleString('en-US', {
+              project.creation_time ? new Date(project.creation_time).toLocaleString('en-US', {
                 month: 'short',
                 day: 'numeric',
                 year: 'numeric'
-              })
+              }) : 'N/A'
             }
           </Table.Cell>
           <Table.Cell>

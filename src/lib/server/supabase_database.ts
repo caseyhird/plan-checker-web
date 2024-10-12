@@ -1,4 +1,4 @@
-import type { ProjectType } from '$lib/shared/schema.js';
+import type { NewProjectType, ProjectType } from '$lib/shared/drizzle_schema.js';
 import { createClient } from '@supabase/supabase-js'
 
 const supabase = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_API_KEY);
@@ -30,7 +30,7 @@ export const getProject = async (id: string): Promise<ProjectType | null> => {
 };
 
 // TODO: add user id to project
-export const createProject = async (project: ProjectType): Promise<ProjectType | null> => {
+export const createProject = async (project: NewProjectType): Promise<ProjectType | null> => {
     const { data, error } = await supabase.from('projects').insert(project).select();
     if (error) {
         // TODO: handle error

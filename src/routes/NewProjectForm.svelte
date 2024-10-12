@@ -4,7 +4,6 @@
     import * as Form from "$lib/components/ui/form/index.js";
     import { Input } from "$lib/components/ui/input/index.js";
     import { Textarea } from "$lib/components/ui/textarea/index.js";
-    import { newProjectSchema } from "$lib/shared/schema.js";
     import {
         type SuperValidated,
         type Infer,
@@ -13,7 +12,7 @@
     import { zodClient } from "sveltekit-superforms/adapters";
     import { enhance } from '$app/forms';
     import { page } from '$app/stores';
-
+    import { newProjectSchema } from '$lib/shared/zod_schema.js';
 
     export let data: SuperValidated<Infer<typeof newProjectSchema>>;
     export let onSubmit: () => void;

@@ -2,7 +2,7 @@
   import { Button } from "$lib/components/ui/button/index.js";
   import * as Card from "$lib/components/ui/card/index.js";
   import * as Accordion from "$lib/components/ui/accordion/index.js";
-  import { type ProjectType } from '$lib/shared/schema.js';
+  import { type ProjectType } from '$lib/shared/drizzle_schema.js';
  
   export let data;
   let project: ProjectType = data.project as ProjectType;
@@ -10,13 +10,13 @@
   let isGalleryOpen = false;
 
   // TODO: only for demo since we are referencing temp files from local storage
-  const images = project.image_urls.map(image => {
+  const images = project.image_urls?.map(image => {
     if (image.startsWith("http")) {
       return image;
     } else {
       return `/api/files/${image}`;
     }
-  });
+  }) ?? [];
 
   const openGallery = (index: number) => {
     currentIndex = index;
@@ -44,7 +44,7 @@
     return { notUpToCode, upToCode };
   };
  
-  const { notUpToCode, upToCode } = parseAnalysis(project.analysis ?? '');
+  const { notUpToCode, upToCode } = parseAnalysis(JSON.stringify(project.analysis ?? '{}'));
   console.log("Not Up to Code:", notUpToCode);
   console.log("Up to Code:", upToCode);
  
@@ -86,8 +86,7 @@
      <h1 class="text-3xl font-bold mb-2">{project.name}</h1>
      <p class="text-xl mb-2">{project.description}</p>
      <div class="flex gap-4 text-lg">
-       <p><strong>Status:</strong> {project.status}</p>
-       <p><strong>Created:</strong> {new Date(project.creation_time).toLocaleDateString()}</p>
+       <p><strong>Created:</strong> {project.creation_time ? new Date(project.creation_time).toLocaleDateString() : 'N/A'}</p>
      </div>
    </div>
  
