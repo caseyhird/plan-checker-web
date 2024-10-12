@@ -1,4 +1,3 @@
-import * as inMemDb from '$lib/server/in_mem_database.js';
 import * as supabaseDb from '$lib/server/supabase_database.js';
 import { superValidate } from 'sveltekit-superforms';
 import { zod } from 'sveltekit-superforms/adapters';
@@ -36,13 +35,13 @@ export const actions = {
 		}
 
 		let project: ProjectType = {
-			...form.data,
-			userId: 1, // TODO: get userid from cookies
+			name: form.data.name,
+			description: form.data.description,
 			analysis: analysis.response,
 			creation_time: new Date(),
 			image_urls: imageURLs,
 		};
-		const new_project = inMemDb.createProject(project);
+		const new_project = await supabaseDb.createProject(project);
 		if (new_project) {
 			throw redirect(303, `/project/${new_project.id}`);
 		}

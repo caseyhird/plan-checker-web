@@ -8,7 +8,7 @@ export const newProjectSchema = z.object({
     name: z.string(),
     description: z.string(),
     status: z.string().default("Active"),
-    createdAt: z.date().default(new Date()),
+    creation_time: z.date().default(new Date()),
     analysis: z.string().optional(),
     images: z.array(z.instanceof(File)),
 });
@@ -21,7 +21,6 @@ export type ProjectType = {
     userId?: number;
     name: string;
     description: string;
-    status: string;
     creation_time: Date;
     analysis?: string;
     image_urls: string[];
