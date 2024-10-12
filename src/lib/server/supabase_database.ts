@@ -1,4 +1,4 @@
-import type { ProjectType } from '$lib/shared/zod_schema.js';
+import type { ProjectType } from '$lib/shared/drizzle_schema.js';
 import { createClient } from '@supabase/supabase-js'
 
 const supabase = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_API_KEY);

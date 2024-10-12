@@ -2,7 +2,8 @@ import * as inMemDb from '$lib/server/in_mem_database.js';
 import * as supabaseDb from '$lib/server/supabase_database.js';
 import { superValidate } from 'sveltekit-superforms';
 import { zod } from 'sveltekit-superforms/adapters';
-import { newProjectSchema, type ProjectType } from '$lib/shared/zod_schema.js';
+import { newProjectSchema } from '$lib/shared/zod_schema.js';
+import { type NewProjectType, type ProjectType } from '$lib/shared/drizzle_schema.js';
 import { fail, redirect, type RequestEvent } from '@sveltejs/kit';
 import { saveTempFiles } from '$lib/server/in_mem_file_storage.js';
 import { generateAnalysis } from '$lib/server/ml_api.js';
@@ -36,9 +37,10 @@ export const actions = {
 			return fail(500, { error: analysis.error });
 		}
 
-		let project: ProjectType = {
-			...form.data,
-			userId: 1, // TODO: get userid from cookies
+		let project: NewProjectType = {
+			id: crypto.randomUUID(),
+			name: form.data.name,
+			description: form.data.description,
 			analysis: analysis.response,
 			creation_time: new Date(),
 			image_urls: imageURLs,

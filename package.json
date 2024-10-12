@@ -19,6 +19,7 @@
 		"@types/eslint": "^9.6.0",
 		"@types/node": "^22.7.4",
 		"autoprefixer": "^10.4.20",
+		"drizzle-kit": "^0.25.0",
 		"eslint": "^9.0.0",
 		"eslint-plugin-svelte": "^2.36.0",
 		"flowbite": "^2.5.2",
@@ -40,9 +41,11 @@
 		"@supabase/supabase-js": "^2.45.4",
 		"bits-ui": "^0.21.16",
 		"clsx": "^2.1.1",
+		"drizzle-orm": "^0.34.1",
 		"formsnap": "^1.0.1",
 		"fs": "0.0.1-security",
 		"lucide-svelte": "^0.447.0",
+		"postgres": "^3.4.4",
 		"tailwind-merge": "^2.5.2",
 		"tailwind-variants": "^0.2.1"
 	}
