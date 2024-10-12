@@ -45,19 +45,6 @@
   };
  
   const { notUpToCode, upToCode } = parseAnalysis(JSON.stringify(project.analysis ?? '{}'));
-  console.log("Not Up to Code:", notUpToCode);
-  console.log("Up to Code:", upToCode);
- 
-  // let openItemsNotUpToCode = new Set();
-  // let openItemsUpToCode = new Set();
- 
-  // const onChangeNotUpToCode = (event: CustomEvent<string[]>) => {
-  //   openItemsNotUpToCode = new Set(event.detail);
-  // };
- 
-  // const onChangeUpToCode = (event: CustomEvent<string[]>) => {
-  //   openItemsUpToCode = new Set(event.detail);
-  // };
  </script>
  
  <div class="container mx-auto p-4">
