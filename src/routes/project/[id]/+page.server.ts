@@ -1,8 +1,8 @@
-import * as db from '$lib/server/supabase_database.js';
+import { getProject } from '$lib/ent/projects/read_api.server.js';
 import type { PageServerLoad, RequestEvent } from './$types.d.ts';
 
 export const load: PageServerLoad = async ({ params }: RequestEvent) => {
-    let project = await db.getProject(params.id ?? '');
+    let project = await getProject(params.id ?? '');
 
     if (!project) {
         return {

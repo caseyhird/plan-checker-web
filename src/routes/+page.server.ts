@@ -1,16 +1,15 @@
-import * as supabaseDb from '$lib/server/supabase_database.js';
+import { getProjects } from '$lib/ent/projects/read_api.server.js';
+import { createProject } from '$lib/ent/projects/write_api.server.js';
 import { superValidate } from 'sveltekit-superforms';
 import { zod } from 'sveltekit-superforms/adapters';
 import { newProjectSchema } from '$lib/shared/zod_schema.js';
-import { type NewProjectType, type ProjectType } from '$lib/shared/drizzle_schema.js';
+import { type NewProjectType, type ProjectType } from '$lib/ent/projects/schema.js';
 import { fail, redirect, type RequestEvent } from '@sveltejs/kit';
 import { saveTempFiles } from '$lib/server/in_mem_file_storage.js';
 import { generateAnalysis } from '$lib/server/ml_api.js';
 
 export async function load() {
-	let userid = 1;// cookies.get('userid');
-
-	const projects: ProjectType[] = await supabaseDb.getProjects();
+	const projects: ProjectType[] = await getProjects();
 	const newProjectForm = await superValidate(zod(newProjectSchema));
 
 	return {
@@ -42,7 +41,7 @@ export const actions = {
 			analysis: analysis.response,
 			image_urls: imageURLs,
 		};
-		const new_project = await supabaseDb.createProject(project);
+		const new_project = await createProject(project);
 		if (new_project) {
 			throw redirect(303, `/project/${new_project.id}`);
 		}
