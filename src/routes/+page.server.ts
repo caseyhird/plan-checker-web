@@ -2,7 +2,7 @@ import { getProjects } from '$lib/ent/projects/read_api.server.js';
 import { createProject } from '$lib/ent/projects/write_api.server.js';
 import { superValidate } from 'sveltekit-superforms';
 import { zod } from 'sveltekit-superforms/adapters';
-import { newProjectSchema } from '$lib/shared/zod_schema.js';
+import { newProjectZodSchema } from '$lib/ent/projects/schema.js';
 import { type NewProjectType, type ProjectType } from '$lib/ent/projects/schema.js';
 import { fail, redirect, type RequestEvent } from '@sveltejs/kit';
 import { saveTempFiles } from '$lib/server/in_mem_file_storage.js';
@@ -10,7 +10,7 @@ import { generateAnalysis } from '$lib/server/ml_api.js';
 
 export async function load() {
 	const projects: ProjectType[] = await getProjects();
-	const newProjectForm = await superValidate(zod(newProjectSchema));
+	const newProjectForm = await superValidate(zod(newProjectZodSchema));
 
 	return {
 		projects,	
@@ -21,7 +21,7 @@ export async function load() {
 export const actions = {
     createProject: async ({ request }: RequestEvent) => {
 		const formData = await request.formData();
-		const form = await superValidate(formData, zod(newProjectSchema));
+		const form = await superValidate(formData, zod(newProjectZodSchema));
 
 		if (!form.valid) {
 			return fail(400, { error: form.errors });

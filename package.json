@@ -42,6 +42,7 @@
 		"bits-ui": "^0.21.16",
 		"clsx": "^2.1.1",
 		"drizzle-orm": "^0.34.1",
+		"drizzle-zod": "^0.5.1",
 		"formsnap": "^1.0.1",
 		"fs": "0.0.1-security",
 		"lucide-svelte": "^0.447.0",

@@ -12,15 +12,15 @@
     import { zodClient } from "sveltekit-superforms/adapters";
     import { enhance } from '$app/forms';
     import { page } from '$app/stores';
-    import { newProjectSchema } from '$lib/shared/zod_schema.js';
+    import { newProjectZodSchema } from '$lib/ent/projects/schema.js';
 
-    export let data: SuperValidated<Infer<typeof newProjectSchema>>;
+    export let data: SuperValidated<Infer<typeof newProjectZodSchema>>;
     export let onSubmit: () => void;
     let isLoading: boolean = false;
     let submitError: string | null = null;
 
     const formInfo = superForm(data, {
-        validators: zodClient(newProjectSchema),
+        validators: zodClient(newProjectZodSchema),
     });
     const { form: formData } = formInfo; // TODO: use enhance from here
 
