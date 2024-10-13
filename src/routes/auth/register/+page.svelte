@@ -53,8 +53,7 @@
             </div>
             <div class="mt-4 text-center text-sm">
                 Already have an account?
-                <!-- TODO: add login route -->
-                <a href="##" class="underline"> Sign in </a>
+                <a href="/auth/login" class="underline"> Sign in </a>
             </div>
         </form>
     </Card.Content>
