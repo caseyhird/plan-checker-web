@@ -3,6 +3,7 @@
     import * as Card from "$lib/components/ui/card/index.js";
     import { Input } from "$lib/components/ui/input/index.js";
     import { Label } from "$lib/components/ui/label/index.js";
+    import { page } from "$app/stores";
 </script>
 
 <Card.Root class="mx-auto max-w-sm mt-20">
@@ -55,6 +56,9 @@
                 Already have an account?
                 <a href="/auth/login" class="underline"> Sign in </a>
             </div>
+            {#if $page.form?.error}
+                <div class="text-red-500">{ $page.form.error }</div>
+            {/if}
         </form>
     </Card.Content>
 </Card.Root>
