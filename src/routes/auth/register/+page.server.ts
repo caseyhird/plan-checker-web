@@ -3,10 +3,9 @@ import { redirect, fail } from '@sveltejs/kit';
 import { supabase } from '$lib/auth/supabase.server.js';
 
 export const actions = {
-    default: async ({ request }: RequestEvent) => {
+    default: async ({ request, cookies }: RequestEvent) => {
         // TODO: validate form
 		const formData = await request.formData();
-        console.log(formData);
 
         const email = formData.get('email');
         const password = formData.get('password');
@@ -23,9 +22,17 @@ export const actions = {
         if (error) {
             return fail(500, { error: error.message });
         }
+        if (!data.session?.access_token) {
+            return fail(500, { error: 'No access token' });
+        }
 
-        // TODO: login as this user
-        
+        cookies.set('access_token', data.session.access_token, {
+            path: '/',
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'strict',
+            maxAge: 60 * 60 * 24 * 7, // 7 days
+        });
         return redirect(303, '/');
     }
 };

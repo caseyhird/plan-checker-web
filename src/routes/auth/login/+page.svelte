@@ -3,6 +3,7 @@
     import * as Card from "$lib/components/ui/card/index.js";
     import { Input } from "$lib/components/ui/input/index.js";
     import { Label } from "$lib/components/ui/label/index.js";
+    import { page } from "$app/stores";
 </script>
 
 <Card.Root class="mx-auto max-w-sm mt-20">
@@ -35,7 +36,12 @@
                             Forgot your password?
                         </a>
                     </div>
-                    <Input id="password" name="password" type="password" required />
+                    <Input
+                        id="password"
+                        name="password"
+                        type="password"
+                        required
+                    />
                 </div>
                 <Button type="submit" class="w-full">Login</Button>
             </div>
@@ -43,6 +49,9 @@
                 Don&apos;t have an account?
                 <a href="/auth/register" class="underline">Sign up</a>
             </div>
+            {#if $page.form?.error}
+                <div class="text-red-500">{$page.form.error}</div>
+            {/if}
         </form>
     </Card.Content>
 </Card.Root>
