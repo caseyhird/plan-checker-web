@@ -1,15 +1,26 @@
-import { pgTable, text, uuid, timestamp, json } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { pgTable, text, uuid, timestamp, json, foreignKey } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { profiles } from "../profiles/schema.js";
 
-// Postgres schema
-export const projects = pgTable('projects', {
-    id: uuid('id').primaryKey().defaultRandom(),
-    name: text('name'),
-    description: text('description'),
-    creation_time: timestamp('creation_time'),
-    analysis: json('analysis'),
-    image_urls: text('image_urls').array(),
+export const projects = pgTable("projects", {
+	id: uuid().defaultRandom().primaryKey().notNull(),
+	name: text(),
+	description: text(),
+	creationTime: timestamp("creation_time", { withTimezone: true, mode: 'string' }).default(sql`(now() AT TIME ZONE 'utc'::text)`),
+	analysis: json(),
+	imageUrls: text("image_urls").array(),
+	userId: uuid("user_id").default(sql`auth.uid()`),
+},
+(table) => {
+	return {
+		projectsUserIdFkey1: foreignKey({
+			columns: [table.userId],
+			foreignColumns: [profiles.id],
+			name: "projects_user_id_fkey1"
+		}).onUpdate("cascade").onDelete("cascade"),
+	}
 });
 
 // TypeScript types
@@ -20,7 +31,7 @@ export type UpdateProjectType = Partial<Omit<NewProjectType, 'id'>> & { id: stri
 
 // Zod schema
 export const newProjectZodSchema = createInsertSchema(projects)
-    .omit({ id: true, creation_time: true, image_urls: true })
+    .omit({ id: true, creationTime: true, imageUrls: true })
     .extend({
         images: z.array(z.instanceof(File)),
     });

@@ -29,7 +29,7 @@ export const actions = {
 
 		// TODO: make concurrent
 		const analysis = await generateAnalysis(form.data.images);
-		const imageURLs = await saveTempFiles(form.data.images);
+		const imageUrls = await saveTempFiles(form.data.images);
 
 		if (analysis?.error) {
 			return fail(500, { error: analysis.error });
@@ -39,7 +39,7 @@ export const actions = {
 			name: form.data.name,
 			description: form.data.description,
 			analysis: analysis.response,
-			image_urls: imageURLs,
+			imageUrls,
 		};
 		const new_project = await createProject(project);
 		if (new_project) {

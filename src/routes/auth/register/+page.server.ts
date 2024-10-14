@@ -10,14 +10,22 @@ export const actions = {
 
         const email = formData.get('email');
         const password = formData.get('password');
-        if (!email || !password) {
-            return fail(400, { error: 'Email and password are required' });
+        const firstName = formData.get('first_name');
+        const lastName = formData.get('last_name');
+        if (!email || !password || !firstName || !lastName) {
+            return fail(400, { error: 'Email, password, first name, and last name are required' });
         }
 
-        // TODO: need table for other info, e.g. name
+        // TODO: validate using profiles schema
         const { data, error } = await supabase.auth.signUp({
             email: email as string,
             password: password as string,
+            options: {
+                data: {
+                  first_name: firstName as string,
+                  last_name: lastName as string,
+                },
+            },
         });
 
         if (error) {
@@ -30,7 +38,7 @@ export const actions = {
         cookies.set(ACCESS_TOKEN_COOKIE_NAME, data.session.access_token, {
             path: '/',
             httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
+            secure: import.meta.env.VITE_NODE_ENV === 'production',
             sameSite: 'strict',
             maxAge: 60 * 60 * 24 * 7, // 7 days
         });

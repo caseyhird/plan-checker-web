@@ -1,8 +1,8 @@
 import { supabase } from "$lib/auth/supabase.server.js";
-import { redirect } from "@sveltejs/kit";
+import { redirect, type Cookies } from "@sveltejs/kit";
 
 export const actions = {
-    devLogin: async ({ cookies }) => {
+    devLogin: async ({ cookies }: { cookies: Cookies }) => {
         const { data, error } = await supabase.auth.signInWithPassword({
             email: import.meta.env.VITE_DEV_LOGIN_EMAIL,
             password: import.meta.env.VITE_DEV_LOGIN_PASSWORD,

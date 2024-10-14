@@ -37,12 +37,12 @@
       {#each projects as project}
         <Table.Row on:click={() => goto(`/project/${project.id}`)}>
           <Table.Cell class="hidden sm:table-cell">
-            <img alt="Product" class="aspect-square rounded-md object-cover" height="64" src={project.image_urls ? getImageUrl(project.image_urls[0]) : ''} width="64" />
+            <img alt="Product" class="aspect-square rounded-md object-cover" height="64" src={project.imageUrls ? getImageUrl(project.imageUrls[0]) : ''} width="64" />
           </Table.Cell>
           <Table.Cell class="font-medium">{project.name}</Table.Cell>
           <Table.Cell class="hidden md:table-cell">
             {
-              project.creation_time ? new Date(project.creation_time).toLocaleString('en-US', {
+              project.creationTime ? new Date(project.creationTime).toLocaleString('en-US', {
                 month: 'short',
                 day: 'numeric',
                 year: 'numeric'
@@ -51,7 +51,7 @@
           </Table.Cell>
           <Table.Cell class="hidden md:table-cell">
             {
-              project.creation_time ? new Date(project.creation_time).toLocaleString('en-US', {
+              project.creationTime ? new Date(project.creationTime).toLocaleString('en-US', {
                 month: 'short',
                 day: 'numeric',
                 year: 'numeric'
