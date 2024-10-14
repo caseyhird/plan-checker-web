@@ -9,14 +9,7 @@
   let currentIndex = 0;
   let isGalleryOpen = false;
 
-  // TODO: only for demo since we are referencing temp files from local storage
-  const images = project.image_urls?.map(image => {
-    if (image.startsWith("http")) {
-      return image;
-    } else {
-      return `/api/files/${image}`;
-    }
-  }) ?? [];
+  const images = project.image_urls ?? [];
 
   const openGallery = (index: number) => {
     currentIndex = index;

@@ -19,7 +19,7 @@ export async function load() {
 }
 
 export const actions = {
-    createProject: async ({ request }: RequestEvent) => {
+    createProject: async ({ request, locals }: RequestEvent) => {
 		const formData = await request.formData();
 		const form = await superValidate(formData, zod(newProjectZodSchema));
 
@@ -27,10 +27,13 @@ export const actions = {
 			return fail(400, { error: form.errors });
 		}
 
+		if (!locals.user) {
+			return fail(401, { error: 'Unauthorized: User not logged in' });
+		}
+
 		// TODO: make concurrent
 		const analysis = await generateAnalysis(form.data.images);
-		// TODO: use user id
-		const imageURLs = await saveFiles(form.data.images, 'dummy');
+		const imageURLs = await saveFiles(form.data.images, locals.user.id);
 
 		if (analysis?.error) {
 			return fail(500, { error: analysis.error });

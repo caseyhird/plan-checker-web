@@ -8,14 +8,6 @@
   
     export let projects: ProjectType[] = [];
 
-    const getImageUrl = (filename: string) => {
-      if (filename.startsWith("http")) {
-        return filename;
-      } else {
-        return `/api/files/${filename}`;
-      }
-    }
-
     const deleteProject = async (id: string) => {
       projects = projects.filter(project => project.id !== id);
       await fetch(`/project/${id}`, { method: 'DELETE' });
@@ -37,7 +29,7 @@
       {#each projects as project}
         <Table.Row on:click={() => goto(`/project/${project.id}`)}>
           <Table.Cell class="hidden sm:table-cell">
-            <img alt="Product" class="aspect-square rounded-md object-cover" height="64" src={project.image_urls ? getImageUrl(project.image_urls[0]) : ''} width="64" />
+            <img alt="Product" class="aspect-square rounded-md object-cover" height="64" src={project.image_urls ? (project.image_urls[0]) : ''} width="64" />
           </Table.Cell>
           <Table.Cell class="font-medium">{project.name}</Table.Cell>
           <Table.Cell class="hidden md:table-cell">

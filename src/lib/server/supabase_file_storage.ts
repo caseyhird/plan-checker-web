@@ -21,8 +21,8 @@ export const saveFiles = async (files: File[], userId: string): Promise<string[]
             throw new Error('File upload failed');
         }
 
-        // Return the file path or URL
-        return data.path; // or supabase.storage.from('plan-checker-files').getPublicUrl(filename).data.publicUrl if you need the URL
+        // Return the file path 
+        return supabase.storage.from('plan-checker-files').getPublicUrl(filename).data.publicUrl 
     }));
 
     return savedFiles;
@@ -40,8 +40,8 @@ export const getFile = async (filename: string): Promise<Buffer | undefined> => 
     return Buffer.from(await data.arrayBuffer());
 };
 
-export const deleteFile = async (filename: string, userId: string): Promise<void> => {
-    const { error } = await supabase.storage.from('plan-checker-files').remove([`${userId}/${filename}`]);
+export const deleteFile = async (filename: string): Promise<void> => {
+    const { error } = await supabase.storage.from('plan-checker-files').remove([`${filename}`]);
     
     if (error) {
         console.error('Error deleting file:', error);
