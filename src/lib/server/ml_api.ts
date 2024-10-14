@@ -7,14 +7,8 @@ export async function generateAnalysis(images: File[]) {
 
     try {
         // Send files to FastAPI service
-        // TODO: environment variable
-        let url;
-        if (import.meta.env.VITE_MODE === 'production') {
-            url = import.meta.env.VITE_ML_API_URL;
-        } else {
-            url = import.meta.env.VITE_DEV_ML_API_URL;
-        }
-
+        const url = import.meta.env.VITE_ML_API_USE_LOCAL === 'true' ? 
+            import.meta.env.VITE_LOCAL_ML_API_URL : import.meta.env.VITE_ML_API_URL;
         if (!url) {
             return { error: 'ML API URL not set' };
         }
