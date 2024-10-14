@@ -5,7 +5,7 @@ import { zod } from 'sveltekit-superforms/adapters';
 import { newProjectZodSchema } from '$lib/ent/projects/schema.js';
 import { type NewProjectType, type ProjectType } from '$lib/ent/projects/schema.js';
 import { fail, redirect, type RequestEvent } from '@sveltejs/kit';
-import { saveTempFiles } from '$lib/server/in_mem_file_storage.js';
+import { saveFiles } from '$lib/server/supabase_file_storage.js';		
 import { generateAnalysis } from '$lib/server/ml_api.js';
 
 export async function load() {
@@ -29,7 +29,8 @@ export const actions = {
 
 		// TODO: make concurrent
 		const analysis = await generateAnalysis(form.data.images);
-		const imageURLs = await saveTempFiles(form.data.images);
+		// TODO: use user id
+		const imageURLs = await saveFiles(form.data.images, 'dummy');
 
 		if (analysis?.error) {
 			return fail(500, { error: analysis.error });
