@@ -1,6 +1,7 @@
 import type { RequestEvent } from '@sveltejs/kit';
 import { fail, redirect } from '@sveltejs/kit';
 import { supabase } from '$lib/auth/supabase.server.js';
+import { ACCESS_TOKEN_COOKIE_NAME } from '$lib/auth/utils.js';
 
 export const actions = {
     default: async ({ request, cookies }: RequestEvent) => {
@@ -21,7 +22,7 @@ export const actions = {
             return fail(400, { error: error.message });
         }
 
-        cookies.set('access_token', data.session?.access_token, {
+        cookies.set(ACCESS_TOKEN_COOKIE_NAME, data.session?.access_token, {
             path: '/',
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',

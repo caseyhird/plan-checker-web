@@ -8,7 +8,7 @@
 	import House from "lucide-svelte/icons/house";
 	import UsersRound from "lucide-svelte/icons/users-round";
 	import Settings from "lucide-svelte/icons/settings";
-
+	
 	const menuItems = [
 	  { href: "##", icon: House, label: "Dashboard" },
 	  { href: "##", icon: UsersRound, label: "Account" },
@@ -50,7 +50,11 @@
 		<DropdownMenu.Item>Settings</DropdownMenu.Item>
 		<DropdownMenu.Item>Support</DropdownMenu.Item>
 		<DropdownMenu.Separator />
-		<DropdownMenu.Item>Logout</DropdownMenu.Item>
+		<DropdownMenu.Item>
+			<form action="/auth/logout">
+				<button type="submit">Logout</button>
+			</form>
+		</DropdownMenu.Item>
 	  </DropdownMenu.Content>
 	</DropdownMenu.Root>
   </header>
