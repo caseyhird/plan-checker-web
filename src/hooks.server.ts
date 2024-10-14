@@ -1,5 +1,6 @@
 import { redirect, type Handle } from '@sveltejs/kit';
 import { supabase } from '$lib/auth/supabase.server.js';
+import { isAuthApiError } from '@supabase/supabase-js';
 
 export const handle: Handle = async ({ event, resolve }): Promise<Response> => {
     // Don't check auth if they are logging in or registering
@@ -15,6 +16,12 @@ export const handle: Handle = async ({ event, resolve }): Promise<Response> => {
     }
 
     const { data, error } = await supabase.auth.getUser(access_token);
+    // Check for expired token
+    if (isAuthApiError(error) && error.status === 403 && error.code === 'bad_jwt') {
+        // Redirect to auth page
+        return redirect(302, '/auth');
+    }
+    // Check for other errors
     if (error) {
         console.error(error);
         return new Response('Unauthorized', { status: 401 });
