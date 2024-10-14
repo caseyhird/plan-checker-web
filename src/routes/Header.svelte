@@ -8,7 +8,11 @@
 	import House from "lucide-svelte/icons/house";
 	import UsersRound from "lucide-svelte/icons/users-round";
 	import Settings from "lucide-svelte/icons/settings";
+	import { type ProfileType } from "$lib/ent/profiles/schema.js";
 	
+	export let profile: ProfileType;	
+
+	const name = profile.firstName + " " + profile.lastName;
 	const menuItems = [
 	  { href: "##", icon: House, label: "Dashboard" },
 	  { href: "##", icon: UsersRound, label: "Account" },
@@ -45,7 +49,7 @@
 		</Button>
 	  </DropdownMenu.Trigger>
 	  <DropdownMenu.Content align="end">
-		<DropdownMenu.Label>My Account</DropdownMenu.Label>
+		<DropdownMenu.Label>{name}</DropdownMenu.Label>
 		<DropdownMenu.Separator />
 		<DropdownMenu.Item>Settings</DropdownMenu.Item>
 		<DropdownMenu.Item>Support</DropdownMenu.Item>

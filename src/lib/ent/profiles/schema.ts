@@ -25,3 +25,5 @@ export const profiles = pgTable("profiles", {
 		profilesIdKey: unique("profiles_id_key").on(table.id),
 	}
 });
+
+export type ProfileType = typeof profiles.$inferSelect;

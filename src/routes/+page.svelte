@@ -14,7 +14,7 @@
 </script>
 
 <div class="flex flex-col h-full">
-	<Header />
+	<Header profile={data.profile} />
 	<div class="flex-1 overflow-hidden p-4">
 		<Tabs.Root value="all" class="h-full flex flex-col">
 			<div class="flex items-center justify-between max-w-full mb-4">

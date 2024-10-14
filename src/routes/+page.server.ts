@@ -7,12 +7,24 @@ import { type NewProjectType, type ProjectType } from '$lib/ent/projects/schema.
 import { fail, redirect, type RequestEvent } from '@sveltejs/kit';
 import { saveFiles } from '$lib/server/supabase_file_storage.js';		
 import { generateAnalysis } from '$lib/server/ml_api.js';
+import { getProfile } from '$lib/ent/profiles/read_api.server.js';
+import type { ProfileType } from '$lib/ent/profiles/schema.js';
 
-export async function load() {
+export async function load({ locals }: RequestEvent) {
+	if (!locals.user) {
+		throw redirect(302, '/login');
+	}
+
+	const profile: ProfileType | null = await getProfile(locals.user.id);
+	if (!profile) {
+		throw redirect(302, '/login');
+	}
+
 	const projects: ProjectType[] = await getProjects();
 	const newProjectForm = await superValidate(zod(newProjectZodSchema));
 
 	return {
+		profile,
 		projects,	
 		newProjectForm
 	};
