@@ -12,15 +12,15 @@ import type { ProfileType } from '$lib/ent/profiles/schema.js';
 
 export async function load({ locals }: RequestEvent) {
 	if (!locals.user) {
-		throw redirect(302, '/login');
+		throw redirect(302, '/auth');
 	}
 
 	const profile: ProfileType | null = await getProfile(locals.user.id);
 	if (!profile) {
-		throw redirect(302, '/login');
+		throw redirect(302, '/auth');
 	}
 
-	const projects: ProjectType[] = await getProjects();
+	const projects: ProjectType[] = await getProjects(locals.user.id);
 	const newProjectForm = await superValidate(zod(newProjectZodSchema));
 
 	return {
@@ -56,6 +56,7 @@ export const actions = {
 			description: form.data.description,
 			analysis: analysis.response,
 			imageUrls,
+			userId: locals.user.id // TODO: handle with db default?
 		};
 		const new_project = await createProject(project);
 		if (new_project) {

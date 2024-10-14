@@ -1,4 +1,4 @@
-import { projects, type ProjectType, type NewProjectType } from './schema.js'
+import { projects, type ProjectType, type NewProjectType, type UpdateProjectType } from './schema.js'
 import assert from 'assert';
 import { eq } from 'drizzle-orm';
 import { db } from '$lib/ent/db.server.js';
@@ -26,3 +26,15 @@ export const deleteProject = async (projectid: string): Promise<boolean> => {
         return false;
     }
 };
+
+export const updateProject = async (project: UpdateProjectType): Promise<ProjectType | null> => {
+    try {
+        const data = await db.update(projects).set(project).where(eq(projects.id, project.id)).returning();
+        assert(data.length === 1, 'Expected exactly one project to be updated');
+        return data[0];
+    } catch (error) {
+        // TODO: handle error
+        console.error(error);
+        return null;
+    }
+}
