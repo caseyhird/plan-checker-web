@@ -33,7 +33,6 @@
     const sections = analysis.split('##');
     const notUpToCode = sections.find(s => s.trim().startsWith('Not Up to Code'))?.split('-').slice(1).map(s => s.trim()) || [];
     const upToCode = sections.find(s => s.trim().startsWith('Up to Code'))?.split('-').slice(1).map(s => s.trim()) || [];
-    
     return { notUpToCode, upToCode };
   };
  
@@ -82,10 +81,10 @@
           {#each notUpToCode as item, index}
             <Accordion.Item value={`not-up-to-code-${index}`}>
               <Accordion.Trigger>
-                {item.split(':')[0]}
+                {item.split('**')[1].trim().replace(/:\s*$/, '')}
               </Accordion.Trigger>
               <Accordion.Content>
-                <p>{item.split(':')[1]}</p>
+                <p>{item.split('**')[2].replace(/\\n/g, '').replace(/\n+$/, '').trim()}</p>
               </Accordion.Content>
             </Accordion.Item>
           {/each}
@@ -103,10 +102,10 @@
           {#each upToCode as item, index}
           <Accordion.Item value={`up-to-code-${index}`}>
             <Accordion.Trigger>
-              {item.split(':')[0]}
+              {item.split('**')[1].trim().replace(/:\s*$/, '')}  
             </Accordion.Trigger>
             <Accordion.Content>
-              <p>{item.split(':')[1]}</p>
+              <p>{item.split('**')[2].replace(/\\n/g, '').replace(/\n+$/, '').trim()}</p>
             </Accordion.Content>
           </Accordion.Item>
           {/each}
