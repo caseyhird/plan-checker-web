@@ -1,9 +1,15 @@
 <script lang="ts">
     export let open: boolean;
-    export let onClose: () => void;
+    export let onClose;
     
     const handleClickOutside = (event: MouseEvent) => {
       if ((event.target as HTMLElement).id === 'modal-overlay') {
+        onClose();
+      }
+    };
+
+    const handleKeydown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
         onClose();
       }
     };
@@ -14,6 +20,10 @@
       id="modal-overlay"
       class="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50"
       on:click={handleClickOutside}
+      on:keydown={handleKeydown}
+      role="dialog"
+      aria-modal="true"
+      tabindex="0"
     >
       <div class="bg-white p-6 rounded-lg shadow-lg max-w-lg w-full relative">
         <button
@@ -26,4 +36,3 @@
       </div>
     </div>
   {/if}
-  

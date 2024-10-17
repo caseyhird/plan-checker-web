@@ -12,7 +12,7 @@
       projects = projects.filter(project => project.id !== id);
       await fetch(`/project/${id}`, { method: 'DELETE' });
     }
-  </script>
+</script>
   
   <Table.Root>
     <Table.Header>

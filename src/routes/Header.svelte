@@ -16,7 +16,7 @@
 	const menuItems = [
 	  { href: "##", icon: House, label: "Dashboard" },
 	  { href: "##", icon: UsersRound, label: "Account" },
-	  { href: "##", icon: Settings, label: "Settings" }
+	  { href: "/settings", icon: Settings, label: "Settings" }
 	];
 </script>
 
@@ -51,7 +51,11 @@
 	  <DropdownMenu.Content align="end">
 		<DropdownMenu.Label>{name}</DropdownMenu.Label>
 		<DropdownMenu.Separator />
-		<DropdownMenu.Item>Settings</DropdownMenu.Item>
+		<DropdownMenu.Item>
+			<a href="/settings" class="text-muted-foreground hover:text-foreground flex items-center gap-4 px-2.5">
+				<svelte:component this={Settings} class="h-5 w-5" /> Settings
+			</a>
+		</DropdownMenu.Item>
 		<DropdownMenu.Item>Support</DropdownMenu.Item>
 		<DropdownMenu.Separator />
 		<DropdownMenu.Item>

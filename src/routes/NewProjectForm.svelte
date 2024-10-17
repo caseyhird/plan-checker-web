@@ -15,7 +15,7 @@
     import { newProjectZodSchema } from '$lib/ent/projects/schema.js';
 
     export let data: SuperValidated<Infer<typeof newProjectZodSchema>>;
-    export let onSubmit: () => void;
+    export let onSubmit;
     let isLoading: boolean = false;
     let submitError: string | null = null;
 

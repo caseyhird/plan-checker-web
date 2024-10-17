@@ -1,9 +1,4 @@
-import { createClient } from '@supabase/supabase-js';
-
-// Initialize Supabase client
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL; // Replace with your Supabase URL
-const supabaseKey = import.meta.env.VITE_SUPABASE_API_KEY; // Replace with your Supabase API key
-const supabase = createClient(supabaseUrl, supabaseKey);
+import { supabase } from '$lib/auth/supabase.server';
 
 export const saveFiles = async (files: File[], userId: string): Promise<string[]> => {
     const savedFiles = await Promise.all(files.map(async (file) => {
@@ -15,7 +10,7 @@ export const saveFiles = async (files: File[], userId: string): Promise<string[]
             contentType: file.type,
             upsert: true // Optionally set this to true to overwrite existing files
         });
-
+        
         if (error) {
             console.error('Error uploading file:', error);
             throw new Error('File upload failed');
