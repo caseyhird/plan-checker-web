@@ -28,7 +28,7 @@
   <Button size="sm" class="h-8 gap-1" on:click={() => newProjectModalOpen = true}>
     <CirclePlus class="h-3.5 w-3.5" />
     <span class="sr-only sm:not-sr-only sm:whitespace-nowrap">
-      New Project
+      New Assignment
     </span>
   </Button>
 </div>

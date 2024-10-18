@@ -30,8 +30,8 @@
 			<Tabs.Content value="all" class="flex-1 overflow-hidden">
 				<Card.Root class="h-full flex flex-col">
 					<Card.Header>
-						<Card.Title>Projects</Card.Title>
-						<Card.Description>Manage your projects and view their status.</Card.Description>
+						<Card.Title>Assignments</Card.Title>
+						<Card.Description>Manage your assignments and view their status.</Card.Description>
 					</Card.Header>
 					<Card.Content class="flex-1 overflow-hidden">
 						<div class="h-full overflow-auto">
@@ -40,7 +40,7 @@
 					</Card.Content>
 					<Card.Footer>
 						<div class="text-muted-foreground text-xs">
-							Showing <strong>1-{numProjects}</strong> of <strong>{numProjects}</strong> projects
+							Showing <strong>1-{numProjects}</strong> of <strong>{numProjects}</strong> assignments
 						</div>
 					</Card.Footer>
 				</Card.Root>
