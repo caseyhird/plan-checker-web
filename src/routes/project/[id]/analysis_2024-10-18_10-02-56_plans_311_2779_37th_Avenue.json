@@ -1,0 +1,72 @@
+[
+    {
+        "code": "Sec. 121. (d)",
+        "comment": "The plans show a lot width of 63'-0\" on page 2, which is greater than the minimum lot width of 20 feet.",
+        "summary": "Lot width meets minimum",
+        "status": "PASS",
+        "source_page": 2
+    },
+    {
+        "code": "Sec. 121. (e)",
+        "comment": "The plans show a lot area of 120'-0\" x 63'-0\" = 7560 sq. ft. on page 2, which is greater than the minimum lot area of 1,200 sq. ft.",
+        "summary": "Lot area meets minimum",
+        "status": "PASS",
+        "source_page": 2
+    },
+    {
+        "code": "Sec. 130. (a)",
+        "comment": "The plans show a front setback of 5'-0\" on page 2, which is less than the 10 foot maximum setback.",
+        "summary": "Front setback meets maximum",
+        "status": "PASS",
+        "source_page": 2
+    },
+    {
+        "code": "Sec. 132. (a)",
+        "comment": "The plans show a front setback of 5'-0\" on page 2, which is less than the 10 foot maximum setback.",
+        "summary": "Front setback meets maximum",
+        "status": "PASS",
+        "source_page": 2
+    },
+    {
+        "code": "Sec. 132. (g)",
+        "comment": "The plans show a front setback of 5'-0\" on page 2, which is less than the 10 foot maximum setback.",
+        "summary": "Front setback meets maximum",
+        "status": "PASS",
+        "source_page": 2
+    },
+    {
+        "code": "Sec. 134. (c)(1)",
+        "comment": "The plans show a rear yard depth of 36'-0\" on page 2, which is greater than the minimum rear yard depth of 15 feet.",
+        "summary": "Rear yard depth meets minimum",
+        "status": "PASS",
+        "source_page": 2
+    },
+    {
+        "code": "Sec. 134. (c)(2)",
+        "comment": "The plans show a rear yard depth of 36'-0\" on page 2, which is greater than the minimum rear yard depth of 15 feet.",
+        "summary": "Rear yard depth meets minimum",
+        "status": "PASS",
+        "source_page": 2
+    },
+    {
+        "code": "Sec. 134. (d)(1)",
+        "comment": "The plans show a rear yard depth of 36'-0\" on page 2, which is greater than the minimum rear yard depth of 15 feet.",
+        "summary": "Rear yard depth meets minimum",
+        "status": "PASS",
+        "source_page": 2
+    },
+    {
+        "code": "Sec. 134. (d)(2)",
+        "comment": "The plans show a rear yard depth of 36'-0\" on page 2, which is greater than the minimum rear yard depth of 15 feet.",
+        "summary": "Rear yard depth meets minimum",
+        "status": "PASS",
+        "source_page": 2
+    },
+    {
+        "code": "Sec. 134. (d)(3)",
+        "comment": "The plans show a rear yard depth of 36'-0\" on page 2, which is greater than the minimum rear yard depth of 15 feet.",
+        "summary": "Rear yard depth meets minimum",
+        "status": "PASS",
+        "source_page": 2
+    }
+]

@@ -3,11 +3,30 @@
   import * as Card from "$lib/components/ui/card/index.js";
   import * as Accordion from "$lib/components/ui/accordion/index.js";
   import { type ProjectType } from '$lib/ent/projects/schema.js';
- 
+  import cheeseAnalysis1 from './analysis_2024-10-17_21-50-24_plans_5214DiamnondHts.json';
+  import cheeseAnalysis2 from './analysis_2024-10-18_08-26-44_plans_5214DiamnondHts.json';
+  import cheeseAnalysis3 from './analysis_2024-10-18_10-02-56_plans_311_2779_37th_Avenue.json';
+  import cheeseAnalysis4 from './analysis_2024-10-18_10-18-55_plans_311_2779_37th_Avenue.json';
+
+
   export let data;
   let project: ProjectType = data.project as ProjectType;
   let currentIndex = 0;
   let isGalleryOpen = false;
+
+
+  // CHEESE
+  let cheeseAnalysis: string = "";
+  if (project.id === "b6027a4c-5a90-4246-a27c-2521959c8b80"){
+    cheeseAnalysis = JSON.stringify(cheeseAnalysis2);
+  } else if (project.id === "deb11d4e-208f-49aa-80b6-2d30fa2b33bd") {
+    cheeseAnalysis = JSON.stringify(cheeseAnalysis3);
+    // cheeseAnalysis = JSON.stringify(cheeseAnalysis4);
+  } else {
+    cheeseAnalysis = JSON.stringify(cheeseAnalysis1);
+  }
+
+
 
   const images = project.imageUrls ?? [];
 
@@ -29,15 +48,16 @@
   };
  
   // Parse the analysis into separate arrays for "Not Up to Code" and "Up to Code"
-  const parseAnalysis = (analysis: string) => {
-    const sections = analysis.split('##');
-    const notUpToCode = sections.find(s => s.trim().startsWith('Not Up to Code'))?.split('-').slice(1).map(s => s.trim()) || [];
-    const upToCode = sections.find(s => s.trim().startsWith('Up to Code'))?.split('-').slice(1).map(s => s.trim()) || [];
+  const cheeseParse = (analysis: string) => {
+    // loop through json
+    const json = JSON.parse(analysis);
+    const notUpToCode = json.filter((item: any) => item.status === 'FAIL' || item.status === 'WARNING');
+    const upToCode = json.filter((item: any) => item.status === 'PASS');
     
     return { notUpToCode, upToCode };
   };
  
-  const { notUpToCode, upToCode } = parseAnalysis(JSON.stringify(project.analysis ?? '{}'));
+  const { notUpToCode, upToCode } = cheeseParse(cheeseAnalysis);
  </script>
  
  <div class="container mx-auto p-4">
@@ -82,10 +102,13 @@
           {#each notUpToCode as item, index}
             <Accordion.Item value={`not-up-to-code-${index}`}>
               <Accordion.Trigger>
-                {item.split(':')[0]}
+                {item["code"] + " " + (item["summary"] ? `- ${item["summary"]}` : '')}
               </Accordion.Trigger>
               <Accordion.Content>
-                <p>{item.split(':')[1]}</p>
+                <p><b>Comment:</b> {item["comment"]}</p>
+                {#if item["recommendation"]}
+                  <p><b>Recommendation:</b> {item["recommendation"]}</p>
+                {/if}
               </Accordion.Content>
             </Accordion.Item>
           {/each}
@@ -103,10 +126,13 @@
           {#each upToCode as item, index}
           <Accordion.Item value={`up-to-code-${index}`}>
             <Accordion.Trigger>
-              {item.split(':')[0]}
+              {item["code"] + " " + (item["summary"] ? `- ${item["summary"]}` : '')}
             </Accordion.Trigger>
             <Accordion.Content>
-              <p>{item.split(':')[1]}</p>
+              <p><b>Comment:</b> {item["comment"]}</p>
+              {#if item["recommendation"]}
+                <p><b>Recommendation:</b> {item["recommendation"]}</p>
+              {/if}
             </Accordion.Content>
           </Accordion.Item>
           {/each}
