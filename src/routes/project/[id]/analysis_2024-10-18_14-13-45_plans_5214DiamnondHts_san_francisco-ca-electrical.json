@@ -1,0 +1,82 @@
+[
+    {
+        "code": "334.12(11)",
+        "comment": "The plans show the use of NM cable in a nonresidential structure. This is not permitted by the code.",
+        "summary": "NM cable in nonresidential",
+        "status": "FAIL",
+        "recommendation": "Replace the NM cable with a permitted wiring method for nonresidential structures, such as MC cable, UF cable, or conduit.",
+        "source_page": 8
+    },
+    {
+        "code": "334.12(12)",
+        "comment": "The plans show the use of NM cable in a common area of a multi-family dwelling unit. This is not permitted by the code.",
+        "summary": "NM cable in common area",
+        "status": "FAIL",
+        "recommendation": "Replace the NM cable with a permitted wiring method for common areas of multi-family dwelling units, such as MC cable, UF cable, or conduit.",
+        "source_page": 8
+    },
+    {
+        "code": "334.12(13)",
+        "comment": "The plans show the use of NM cable for a voltage above 120 volts to ground. This is not permitted by the code.",
+        "summary": "NM cable voltage",
+        "status": "FAIL",
+        "recommendation": "Replace the NM cable with a permitted wiring method for voltages above 120 volts to ground, such as MC cable, UF cable, or conduit.",
+        "source_page": 8
+    },
+    {
+        "code": "352.10(A)",
+        "comment": "The plans show PVC conduit embedded in concrete. This is not permitted by the code.",
+        "summary": "PVC conduit in concrete",
+        "status": "FAIL",
+        "recommendation": "Replace the PVC conduit with a permitted wiring method for concrete, such as RMC, IMC, or EMT.",
+        "source_page": 6
+    },
+    {
+        "code": "355.10(A)",
+        "comment": "The plans show RTRC conduit embedded in concrete. This is not permitted by the code.",
+        "summary": "RTRC conduit in concrete",
+        "status": "FAIL",
+        "recommendation": "Replace the RTRC conduit with a permitted wiring method for concrete, such as RMC, IMC, or EMT.",
+        "source_page": 6
+    },
+    {
+        "code": "358.12(3)",
+        "comment": "The plans show EMT installed in a concrete slab on grade. This is not permitted by the code.",
+        "summary": "EMT in slab on grade",
+        "status": "FAIL",
+        "recommendation": "Replace the EMT with a permitted wiring method for concrete slabs on grade, such as RMC, IMC, or UF cable.",
+        "source_page": 6
+    },
+    {
+        "code": "362.10(6)",
+        "comment": "The plans show ENT installed in a concrete slab on grade. This is permitted by the code, but the plans do not show that the ENT is placed on sand or approved screenings, as required by the code.",
+        "summary": "ENT in slab on grade",
+        "status": "WARNING",
+        "recommendation": "Ensure that the ENT is placed on sand or approved screenings, as required by the code.",
+        "source_page": 6
+    },
+    {
+        "code": "410.36(B)",
+        "comment": "The plans show recessed lighting fixtures that are not supported by supplemental support wires. This is not permitted by the code.",
+        "summary": "Recessed lighting support",
+        "status": "FAIL",
+        "recommendation": "Install supplemental support wires for the recessed lighting fixtures, as required by the code.",
+        "source_page": 8
+    },
+    {
+        "code": "760.46",
+        "comment": "The plans show non-power-limited fire alarm circuits installed in nonmetallic raceways. This is not permitted by the code.",
+        "summary": "Fire alarm wiring",
+        "status": "FAIL",
+        "recommendation": "Install the non-power-limited fire alarm circuits in metallic raceways, as required by the code.",
+        "source_page": 9
+    },
+    {
+        "code": "760.130(B)",
+        "comment": "The plans show power-limited fire alarm conductors installed in nonmetallic raceways. This is not permitted by the code.",
+        "summary": "Fire alarm wiring",
+        "status": "FAIL",
+        "recommendation": "Install the power-limited fire alarm conductors in metallic raceways, as required by the code.",
+        "source_page": 9
+    }
+]

@@ -1,13 +1,14 @@
 <script lang="ts">
   import { Button } from "$lib/components/ui/button/index.js";
-  import * as Card from "$lib/components/ui/card/index.js";
-  import * as Accordion from "$lib/components/ui/accordion/index.js";
+  import * as Tabs from "$lib/components/ui/tabs/index.js";
+  import CodesDisplayCard from './CodesDisplayCard.svelte';
   import { type ProjectType } from '$lib/ent/projects/schema.js';
   import cheeseAnalysis1 from './analysis_2024-10-17_21-50-24_plans_5214DiamnondHts.json';
   import cheeseAnalysis2 from './analysis_2024-10-18_08-26-44_plans_5214DiamnondHts.json';
   import cheeseAnalysis3 from './analysis_2024-10-18_10-02-56_plans_311_2779_37th_Avenue.json';
   import cheeseAnalysis4 from './analysis_2024-10-18_10-18-55_plans_311_2779_37th_Avenue.json';
-
+  import cheeseAnalysisElectrical from './analysis_2024-10-18_14-13-45_plans_5214DiamnondHts_san_francisco-ca-electrical.json';
+  import cheeseAnalysisGreen from './analysis_2024-10-18_14-17-44_plans_5214DiamnondHts_san_francisco-ca-green.json';
 
   export let data;
   let project: ProjectType = data.project as ProjectType;
@@ -16,15 +17,43 @@
 
 
   // CHEESE
-  let cheeseAnalysis: string = "";
-  if (project.id === "b6027a4c-5a90-4246-a27c-2521959c8b80"){
-    cheeseAnalysis = JSON.stringify(cheeseAnalysis2);
-  } else if (project.id === "deb11d4e-208f-49aa-80b6-2d30fa2b33bd") {
-    cheeseAnalysis = JSON.stringify(cheeseAnalysis3);
-    // cheeseAnalysis = JSON.stringify(cheeseAnalysis4);
-  } else {
-    cheeseAnalysis = JSON.stringify(cheeseAnalysis1);
-  }
+  const tabs = [
+    {
+      name: "Planning",
+      analysis: cheeseAnalysis2,
+      prefix: "SFPC Art 1.2",
+    },
+    {
+      name: "Building",
+      analysis: cheeseAnalysis2,
+      prefix: "SFBC",
+    },
+    {
+      name: "Green",
+      analysis: cheeseAnalysisGreen,
+      prefix: "SFGBC",
+    },
+    {
+      name: "Fire",
+      analysis: cheeseAnalysis4,
+      prefix: "SFFC",
+    },
+    {
+      name: "Electrical",
+      analysis: cheeseAnalysisElectrical,
+      prefix: "SFEC",
+    },  
+    {
+      name: "Mechanical",
+      analysis: cheeseAnalysis2,
+      prefix: "SFMC",
+    },
+    {
+      name: "Plumbing",
+      analysis: cheeseAnalysis3,
+      prefix: "SFPC Art 1.2",
+    },
+  ];
 
 
 
@@ -57,7 +86,7 @@
     return { notUpToCode, upToCode };
   };
  
-  const { notUpToCode, upToCode } = cheeseParse(cheeseAnalysis);
+ // const { notUpToCode, upToCode } = cheeseParse(cheeseAnalysis);
  </script>
  
  <div class="container mx-auto p-4">
@@ -89,57 +118,22 @@
        <p><strong>Created:</strong> {project.creationTime ? new Date(project.creationTime).toLocaleDateString() : 'N/A'}</p>
      </div>
    </div>
- 
-   <!-- Analysis -->
-   <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-    <!-- Not Up to Code -->
-    <Card.Root>
-      <Card.Header>
-        <Card.Title>Not Up to Code</Card.Title>
-      </Card.Header>
-      <Card.Content>
-        <Accordion.Root>
-          {#each notUpToCode as item, index}
-            <Accordion.Item value={`not-up-to-code-${index}`}>
-              <Accordion.Trigger>
-                {item["code"] + " " + (item["summary"] ? `- ${item["summary"]}` : '')}
-              </Accordion.Trigger>
-              <Accordion.Content>
-                <p><b>Comment:</b> {item["comment"]}</p>
-                {#if item["recommendation"]}
-                  <p><b>Recommendation:</b> {item["recommendation"]}</p>
-                {/if}
-              </Accordion.Content>
-            </Accordion.Item>
-          {/each}
-        </Accordion.Root>
-      </Card.Content>
-    </Card.Root>
 
-    <!-- Up to Code -->
-    <Card.Root>
-      <Card.Header>
-        <Card.Title>Up to Code</Card.Title>
-      </Card.Header>
-      <Card.Content>
-        <Accordion.Root>
-          {#each upToCode as item, index}
-          <Accordion.Item value={`up-to-code-${index}`}>
-            <Accordion.Trigger>
-              {item["code"] + " " + (item["summary"] ? `- ${item["summary"]}` : '')}
-            </Accordion.Trigger>
-            <Accordion.Content>
-              <p><b>Comment:</b> {item["comment"]}</p>
-              {#if item["recommendation"]}
-                <p><b>Recommendation:</b> {item["recommendation"]}</p>
-              {/if}
-            </Accordion.Content>
-          </Accordion.Item>
-          {/each}
-        </Accordion.Root>
-      </Card.Content>
-    </Card.Root>
-  </div>
+   <Tabs.Root value="Planning">
+    <Tabs.List class="grid w-full grid-cols-7">
+      {#each tabs as tab}
+        <Tabs.Trigger value={tab.name}>{tab.name}</Tabs.Trigger>
+      {/each}
+    </Tabs.List>
+    {#each tabs as tab}
+      <Tabs.Content value={tab.name}>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <CodesDisplayCard codeResults={cheeseParse(JSON.stringify(tab.analysis)).notUpToCode} title="Not Up to Code" prefix={tab.prefix} />
+          <CodesDisplayCard codeResults={cheeseParse(JSON.stringify(tab.analysis)).upToCode} title="Up to Code" prefix={tab.prefix} />
+        </div>
+      </Tabs.Content>
+    {/each}
+  </Tabs.Root>
  </div>
  
  <!-- Expanded Gallery Modal -->
