@@ -6,11 +6,16 @@
 	import * as Tabs from "$lib/components/ui/tabs/index.js";
 	import Modal from "./Modal.svelte";
     import NewProjectForm from "./NewProjectForm.svelte";
+	import SubmitAssignmentForm from "./SubmitAssignmentForm.svelte";
 	
 	export let data;
 	let newProjectModalOpen = false;
 
+	let submitAssignmentModalOpen = false;
+
 	const numProjects = data.projects.length;
+
+	const cardTitle = data.profile.firstName === "John" ? "Manage Assignments" : "Submit Assignments";
 </script>
 
 <div class="flex flex-col h-full">
@@ -30,12 +35,11 @@
 			<Tabs.Content value="all" class="flex-1 overflow-hidden">
 				<Card.Root class="h-full flex flex-col">
 					<Card.Header>
-						<Card.Title>Assignments</Card.Title>
-						<Card.Description>Manage your assignments and view their status.</Card.Description>
+						<Card.Title>{cardTitle}</Card.Title>
 					</Card.Header>
 					<Card.Content class="flex-1 overflow-hidden">
 						<div class="h-full overflow-auto">
-							<ProjectsTable projects={data.projects} />
+							<ProjectsTable projects={data.projects} onSubmitAssignment={() => submitAssignmentModalOpen = true} />
 						</div>
 					</Card.Content>
 					<Card.Footer>
@@ -53,5 +57,9 @@
 
 	<Modal open={newProjectModalOpen} onClose={() => newProjectModalOpen = false}>
 		<NewProjectForm data={data.newProjectForm} onSubmit={() => newProjectModalOpen = false} />
+	</Modal>
+
+	<Modal open={submitAssignmentModalOpen} onClose={() => submitAssignmentModalOpen = false}>
+		<SubmitAssignmentForm data={data.newProjectForm} onSubmit={() => submitAssignmentModalOpen = false} />
 	</Modal>
 </div>

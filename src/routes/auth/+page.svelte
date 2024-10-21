@@ -16,7 +16,7 @@
         <div class="grid gap-4">
             <Button href="/auth/login">Login</Button>
             <Button href="/auth/register">Signup</Button>
-            {#if isDev}
+            {#if isDev && false}
                 <form action="?/devLogin" method="POST">
                     <Button type="submit">Dev login</Button>
                 </form>

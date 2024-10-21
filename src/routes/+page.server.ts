@@ -63,8 +63,14 @@ export const actions = {
 		};
 		const new_project = await createProject(project);
 		if (new_project) {
-			throw redirect(303, `/project/${new_project.id}`);
+			return { success: true };
+			// throw redirect(303, `/project/${new_project.id}`);
 		}
         // TODO: return something?
-    }
+    },
+    submitAssignment: async () => {
+		console.log("submitAssignment");
+		// wait 1 second then succeed
+		return { success: true };
+	}
 };

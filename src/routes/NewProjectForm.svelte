@@ -35,8 +35,8 @@
 
 <Card.Root>
     <Card.Header>
-        <Card.Title class="text-lg font-semibold">New Project</Card.Title>
-        <Card.Description class="text-sm text-gray-500">Fill out the details to create a new project.</Card.Description>
+        <Card.Title class="text-lg font-semibold">New Assignment</Card.Title>
+        <Card.Description class="text-sm text-gray-500">Fill out the details to create a new assignment.</Card.Description>
     </Card.Header>
     <Card.Content>
         <form 
@@ -48,18 +48,13 @@
                 return async ({ update }) => {
                     await update();
                     isLoading = false;
-
-                    if ($page.status !== 200) {
-                        submitError = $page.form.error;
-                    } else {
-                        onSubmit();
-                    }
+                    onSubmit();
                 };
             }}
         >
             <Form.Field form={formInfo} name="name">
                 <Form.Control let:attrs>
-                    <Form.Label>Project Name</Form.Label>
+                    <Form.Label>Name</Form.Label>
                     <Input {...attrs} bind:value={$formData.name} class="border rounded w-full p-2" />
                 </Form.Control>
                 <Form.FieldErrors />
@@ -67,7 +62,7 @@
             
             <Form.Field form={formInfo} name="description">
                 <Form.Control let:attrs>
-                    <Form.Label>Project Description</Form.Label>
+                    <Form.Label>Rubric</Form.Label>
                     <Textarea {...attrs} bind:value={$formData.description} class="border rounded w-full p-2" />
                 </Form.Control>
                 <Form.FieldErrors />
@@ -75,7 +70,7 @@
 
             <Form.Field form={formInfo} name="images">
                 <Form.Control let:attrs>
-                    <Form.Label>Images</Form.Label>
+                    <Form.Label>(Optional) Cover Image</Form.Label>
                     <Input type="file" multiple accept="image/*" {...attrs} on:change={handleImageChange} class="border rounded w-full p-2" />
                 </Form.Control>
                 <Form.FieldErrors />
@@ -99,7 +94,7 @@
                 {#if isLoading}
                 <LoaderCircle class="mr-2 h-4 w-4 animate-spin" />
                 {/if}
-                Submit
+                Create Assignment
             </Form.Button>
             {#if submitError}
                 <p class="mt-4 text-red-500">Error: {submitError}</p>

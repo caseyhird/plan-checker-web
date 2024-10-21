@@ -7,6 +7,7 @@
     import { type ProjectType } from "$lib/ent/projects/schema.js";
   
     export let projects: ProjectType[] = [];
+    export let onSubmitAssignment: () => void;
 
     const deleteProject = async (id: string) => {
       projects = projects.filter(project => project.id !== id);
@@ -19,12 +20,10 @@
       <Table.Row>
         <Table.Head class="hidden w-[100px] sm:table-cell"><span class="sr-only">Image</span></Table.Head>
         <Table.Head>Name</Table.Head>
-        <Table.Head>Status</Table.Head>
-        <Table.Head class="hidden md:table-cell">Created</Table.Head>
-        <Table.Head class="hidden md:table-cell">Last Updated</Table.Head>
+        <Table.Head class="hidden md:table-cell">Due Date</Table.Head>
         <Table.Head><span class="sr-only">Actions</span></Table.Head>
       </Table.Row>
-    </Table.Header>
+    </Table.Header> 
     <Table.Body>
       {#each projects as project}
         <Table.Row on:click={() => goto(`/project/${project.id}`)}>
@@ -32,15 +31,6 @@
             <img alt="Product" class="aspect-square rounded-md object-cover" height="64" src={project.imageUrls ? (project.imageUrls[0]) : ''} width="64" />
           </Table.Cell>
           <Table.Cell class="font-medium">{project.name}</Table.Cell>
-          <Table.Cell class="hidden md:table-cell">
-            {
-              project.creationTime ? new Date(project.creationTime).toLocaleString('en-US', {
-                month: 'short',
-                day: 'numeric',
-                year: 'numeric'
-              }) : 'N/A'
-            }
-          </Table.Cell>
           <Table.Cell class="hidden md:table-cell">
             {
               project.creationTime ? new Date(project.creationTime).toLocaleString('en-US', {
@@ -62,8 +52,12 @@
               </DropdownMenu.Trigger>
               <DropdownMenu.Content align="end">
                 <DropdownMenu.Label>Actions</DropdownMenu.Label>
-                <DropdownMenu.Item>Edit</DropdownMenu.Item>
-                <DropdownMenu.Item on:click={() => deleteProject(project.id ?? '')}>Delete</DropdownMenu.Item>
+                <DropdownMenu.Item on:click={() => onSubmitAssignment()}>Submit Assignment</DropdownMenu.Item>
+                <!--
+                <DropdownMenu.Item on:click={() => deleteProject(project.id)}>Delete</DropdownMenu.Item>
+                -->
+                
+                
               </DropdownMenu.Content>
             </DropdownMenu.Root>
           </Table.Cell>
