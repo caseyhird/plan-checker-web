@@ -75,8 +75,8 @@
 
             <Form.Field form={formInfo} name="images">
                 <Form.Control let:attrs>
-                    <Form.Label>Images</Form.Label>
-                    <Input type="file" multiple accept="image/*" {...attrs} on:change={handleImageChange} class="border rounded w-full p-2" />
+                    <Form.Label>Plans</Form.Label>
+                    <Input type="file" multiple accept="application/pdf" {...attrs} on:change={handleImageChange} class="border rounded w-full p-2" />
                 </Form.Control>
                 <Form.FieldErrors />
             </Form.Field>
@@ -84,11 +84,16 @@
             <!-- Display Uploaded Images -->
             {#if $formData.images.length > 0}
                 <div class="mt-4 space-y-2">
-                    <p class="font-semibold text-sm">Images Preview:</p>
                     <div class="grid grid-cols-3 gap-4">
                         {#each $formData.images as image (image)}
                             <div class="relative w-full h-24 rounded overflow-hidden border">
-                                <img src={URL.createObjectURL(image)} alt="Preview" class="object-cover w-full h-full" />
+                                <iframe 
+                                    title="PDF Preview"
+                                    src={URL.createObjectURL(image)} 
+                                    frameborder="0" 
+                                    width="100%" 
+                                    height="500" 
+                                />
                             </div>
                         {/each}
                     </div>

@@ -29,7 +29,17 @@
       {#each projects as project}
         <Table.Row on:click={() => goto(`/project/${project.id}`)}>
           <Table.Cell class="hidden sm:table-cell">
+            {#if project.imageUrls?.every(url => url.endsWith('.pdf'))}
+            <iframe 
+                title="PDF Preview"
+                src={project.imageUrls ? (project.imageUrls[0]) : ''} 
+                frameborder="0" 
+                width="100%" 
+                height="50" 
+            />
+            {:else}
             <img alt="Product" class="aspect-square rounded-md object-cover" height="64" src={project.imageUrls ? (project.imageUrls[0]) : ''} width="64" />
+            {/if}
           </Table.Cell>
           <Table.Cell class="font-medium">{project.name}</Table.Cell>
           <Table.Cell class="hidden md:table-cell">
