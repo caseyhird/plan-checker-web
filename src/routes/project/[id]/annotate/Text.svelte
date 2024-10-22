@@ -5,6 +5,7 @@
     import { tapout } from "$lib/pdf/utils/tapout.js";
     import { timeout } from "$lib/pdf/utils/helper.js";
     import { Fonts } from "$lib/pdf/utils/prepareAssets.js";
+
     export let size;
     export let text;
     export let lineHeight;
@@ -12,6 +13,7 @@
     export let y;
     export let fontFamily;
     export let pageScale = 1;
+
     const Families = Object.keys(Fonts);
     const dispatch = createEventDispatcher();
     let startX;
@@ -23,6 +25,34 @@
     let dx = 0;
     let dy = 0;
     let operation = "";
+
+    let isResizing = false;
+
+    function startResize(event) {
+        isResizing = true;
+        startX = event.clientX;
+        startY = event.clientY;
+        window.addEventListener('mousemove', resize);
+        window.addEventListener('mouseup', stopResize);
+    }
+
+    function resize(event) {
+        if (isResizing) {
+            const newWidth = editable.clientWidth + (event.clientX - startX);
+            const newHeight = editable.clientHeight + (event.clientY - startY);
+            editable.style.width = `${newWidth}px`;
+            editable.style.height = `${newHeight}px`;
+            startX = event.clientX;
+            startY = event.clientY;
+        }
+    }
+
+    function stopResize() {
+        isResizing = false;
+        window.removeEventListener('mousemove', resize);
+        window.removeEventListener('mouseup', stopResize);
+    }
+
     function handlePanMove(event) {
       dx = (event.detail.x - startX) / pageScale;
       dy = (event.detail.y - startY) / pageScale;
@@ -130,6 +160,8 @@
     }
     function render() {
       editable.innerHTML = text;
+      console.log(editable);
+      console.log(text);
       editable.focus();
     }
     function extractLines() {
@@ -151,7 +183,12 @@
     function onDelete() {
       dispatch("delete");
     }
-    onMount(render);
+    
+    onMount(() => {
+        render();
+        editable.style.width = `${editable.clientWidth}px`;  // Initialize width
+        editable.style.height = `${editable.clientHeight}px`;  // Initialize height
+    });
   </script>
   
   <style>
@@ -161,11 +198,22 @@
     .font-family {
       @apply block appearance-none h-6 w-full bg-white pl-2 pr-8 rounded-sm leading-tight;
     }
+
+    .resizer {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        background: gray;
+        right: 0;
+        bottom: 0;
+        cursor: nwse-resize; /* Diagonal resize cursor */
+    }
   </style>
   
   <svelte:options immutable={true} />
   {#if operation}
     <Toolbar>
+      <!-- svelte-ignore a11y-no-static-element-interactions -->
       <div
         use:tapout
         on:tapout={onBlurTool}
@@ -218,6 +266,8 @@
             </div>
           </div>
         </div>
+        <!-- svelte-ignore a11y-click-events-have-key-events -->
+        <!-- svelte-ignore a11y-no-static-element-interactions -->
         <div
           on:click={onDelete}
           class="w-5 h-5 rounded-full bg-white cursor-pointer">
@@ -241,6 +291,7 @@
       class:cursor-grab={!operation}
       class:cursor-grabbing={operation === 'move'}
       class:editing={['edit', 'tool'].includes(operation)} />
+    <!-- svelte-ignore a11y-no-static-element-interactions -->
     <div
       bind:this={editable}
       on:focus={onFocus}
@@ -251,4 +302,5 @@
       class="outline-none whitespace-no-wrap"
       style="font-size: {_size}px; font-family: '{_fontFamily}', serif;
       line-height: {_lineHeight}; -webkit-user-select: text;" />
+      <div role="button" tabindex="0" class="resizer" on:mousedown={startResize}></div>
   </div>
