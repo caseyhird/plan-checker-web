@@ -16,6 +16,12 @@
     } from "$lib/pdf/utils/asyncReader.js";
     import { ggID } from "$lib/pdf/utils/helper.js";
     import { save } from "$lib/pdf/utils/PDF.js";
+
+
+    export let data;
+    const project = data.project;
+
+
     const genID = ggID();
     let pdfFile;
     let pdfName = "";
@@ -31,7 +37,7 @@
     onMount(async () => {
       try {
         // TODO: load our actual pdf
-        const res = await fetch("/test.pdf");
+        const res = await fetch(project.imageUrls[0]);
         const pdfBlob = await res.blob();
         await addPDF(pdfBlob);
         selectedPageIndex = 0;
@@ -219,6 +225,8 @@
         for="pdf">
         Choose PDF
       </label>
+      <!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
+      <!-- svelte-ignore a11y-label-has-associated-control -->
       <div
         class="relative mr-3 flex h-8 bg-gray-400 rounded-sm overflow-hidden
         md:mr-4">
@@ -230,6 +238,8 @@
           class:bg-gray-500={selectedPageIndex < 0}>
           <img src="/image.svg" alt="An icon for adding images" />
         </label>
+        <!-- svelte-ignore a11y-click-events-have-key-events -->
+        <!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
         <label
           class="flex items-center justify-center h-full w-8 hover:bg-gray-500
           cursor-pointer"
@@ -239,6 +249,7 @@
           on:click={onAddTextField}>
           <img src="/notes.svg" alt="An icon for adding text" />
         </label>
+        <!-- svelte-ignore a11y-click-events-have-key-events -->
         <label
           class="flex items-center justify-center h-full w-8 hover:bg-gray-500
           cursor-pointer"
@@ -300,6 +311,7 @@
       </div>
       <div class="w-full">
         {#each pages as page, pIndex (page)}
+          <!-- svelte-ignore a11y-no-static-element-interactions -->
           <div
             class="p-5 w-full flex flex-col items-center overflow-hidden"
             on:mousedown={() => selectPage(pIndex)}
