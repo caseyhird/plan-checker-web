@@ -1,173 +1,435 @@
-
 <script lang="ts">
-    import { PDFDocument } from 'pdf-lib';
     import { onMount } from 'svelte';
+    import { PDFDocument } from 'pdf-lib';
+    import { Pencil, Type, Image, Save, Download, ChevronLeft, ChevronRight, X } from 'lucide-svelte';
     import type { PDFDocumentProxy } from 'pdfjs-dist';
-    let pdfjsLib: typeof import('pdfjs-dist');
-
-    export let data;
     
-    let pdfBytes: ArrayBuffer;
-    let pdfDoc: PDFDocumentProxy;
-    let currentPage = 1;
-    let scale = 1.5;
-    let loading = false;
-
-    // Import PDF.js dynamically to avoid SSR issues
-    onMount(async () => {
-        pdfjsLib = await import('pdfjs-dist');
-        pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js';
-
-        await loadPDF();
-    });
-
-    async function loadPDF() {
-        if (loading || !pdfjsLib) return;
-        try {
-            loading = true;
-
-            const response = await fetch('/plans_5214DiamnondHts.pdf');
-            pdfBytes = await response.arrayBuffer();
-            pdfDoc = await pdfjsLib.getDocument({ data: pdfBytes }).promise as PDFDocumentProxy;
-
-            await renderPage(currentPage);
-        } catch (err) {
-            console.error('Error loading PDF:', err);
-        } finally {
-            loading = false;
-        }
+    export let url = '/plans_5214DiamnondHts.pdf';
+    
+    // PDF viewer
+    let canvas: HTMLCanvasElement;
+    let ctx: CanvasRenderingContext2D | null = null;
+    let pdfDoc: PDFDocumentProxy | null = null;
+    let pdfBytes: ArrayBuffer | null = null;
+    let pageNum = 1;
+    let pageRendering = false;
+    let pageNumPending: number | null = null;
+    let scale = 0.8;
+    let pageCount = 0;
+    
+    // Annotation types
+    interface AnnotationBase {
+        id: string;
+        type: string;
+        pageNum: number;
+        x: number;
+        y: number;
+    }
+    type TextAnnotation = AnnotationBase & {
+        type: 'text';
+        text: string;
+        fontSize: number;
+        fontFamily: string;
+    };
+    function isTextAnnotation(annotation: AnnotationBase): annotation is TextAnnotation {
+        return annotation.type === 'text';
     }
 
-    async function renderPage(pageNumber: number) {
-        if (!pdfDoc) return;
-
-        try {
-            const page = await pdfDoc.getPage(pageNumber);
-            var viewport = page.getViewport({ scale: scale, });
-            // Support HiDPI-screens.
-            var outputScale = window.devicePixelRatio || 1;
-
-            const canvas = document.getElementById('the-canvas') as HTMLCanvasElement;
-
-            canvas.width = Math.floor(viewport.width * outputScale);
-            canvas.height = Math.floor(viewport.height * outputScale);
-            canvas.style.width = Math.floor(viewport.width) + "px";
-            canvas.style.height =  Math.floor(viewport.height) + "px";
-
-            var transform: number[] = outputScale !== 1
-            ? [outputScale, 0, 0, outputScale, 0, 0]
-            : [];
-
-            var renderContext = {
-                canvasContext: canvas.getContext('2d') as CanvasRenderingContext2D,
-                transform: transform,
-                viewport: viewport
-            };
-            page.render(renderContext);
-        } catch (err) {
-            console.error('Error rendering page:', err);
-        } finally {
-            loading = false;
-        }
+    // Annotation states
+    let currentTool = 'none';
+    // TODO: add other types
+    let annotations: AnnotationBase[] = [];
+    let activeAnnotation: TextAnnotation | null = null;
+    let isDragging = false;
+    let dragStart = { x: 0, y: 0 };
+    let dragOffset = { x: 0, y: 0 };
+    
+    // Mouse position tracking
+    let canvasRect = { left: 0, top: 0 };
+    let mousePos = { x: 0, y: 0 };
+    
+    // Container for text boxes
+    let textBoxContainer: HTMLElement | null = null;
+    
+    async function loadPdfJs() {
+      const pdfjs = await import('pdfjs-dist');
+      pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js';
+      return pdfjs;
     }
+  
+    async function renderPage(num: number) {
+      if (!pdfDoc || !ctx) return;
 
-    async function addText(text: string, x: number, y: number) {
-        // Load PDF with pdf-lib for editing
-        const pdfLibDoc = await PDFDocument.load(pdfBytes);
-        const pages = pdfLibDoc.getPages();
-        const page = pages[currentPage - 1];
+      pageRendering = true;
+      try {
+        const page = await pdfDoc.getPage(num);
+        const viewport = page.getViewport({ scale });
+        canvas.height = viewport.height;
+        canvas.width = viewport.width;
         
-        page.drawText(text, {
-            x,
-            y,
-            size: 12
-        });
-
-        pdfBytes = await pdfLibDoc.save();
+        const renderContext = {
+          canvasContext: ctx,
+          viewport
+        };
         
-        // Reload PDF with PDF.js for rendering
-        pdfDoc = await pdfjsLib.getDocument({ data: pdfBytes }).promise;
-        await renderPage(currentPage);
+        await page.render(renderContext).promise;
+        pageRendering = false;
+        
+        if (pageNumPending !== null) {
+          renderPage(pageNumPending);
+          pageNumPending = null;
+        }
+      } catch (error) {
+        console.error('Error rendering page:', error);
+        pageRendering = false;
+      }
     }
+  
+    function queueRenderPage(num: number) {
+      if (pageRendering) {
+        pageNumPending = num;
+      } else {
+        renderPage(num);
+      }
+    }
+  
+    function onPrevPage() {
+      if (pageNum <= 1) return;
+      pageNum--;
+      queueRenderPage(pageNum);
+    }
+  
+    function onNextPage() {
+      if (pageNum >= pageCount) return;
+      pageNum++;
+      queueRenderPage(pageNum);
+    }
+  
+    function handleToolSelect(tool: string) {
+      currentTool = currentTool === tool ? 'none' : tool;
+    }
+  
+    function createTextBox(x: number, y: number) {
+      const id = `textbox-${Date.now()}`;
+      const newAnnotation: TextAnnotation = {
+        id,
+        type: 'text',
+        text: 'Click to edit',
+        x,
+        y,
+        pageNum,
+        fontSize: 16,
+        fontFamily: 'Arial'
+      };
+      
+      annotations = [...annotations, newAnnotation];
+      activeAnnotation = newAnnotation;
+      return newAnnotation;
+    }
+  
+    function handleCanvasClick(event: MouseEvent) {
+      if (currentTool !== 'text') return;
+      
+      canvasRect = canvas.getBoundingClientRect();
+      const x = event.clientX - canvasRect.left;
+      const y = event.clientY - canvasRect.top;
 
-    async function savePDF() {
-        try {
-            // Save the modified PDF - replace with your actual save logic
-            await fetch(`/api/pdf/${data.id}`, {
-                method: 'PUT',
-                body: pdfBytes
+      createTextBox(x, y);
+    }
+  
+    function handleTextBoxMouseDown(event: MouseEvent, annotation: any) {
+      if (currentTool !== 'text') return;
+      
+      isDragging = true;
+      activeAnnotation = annotation;
+      
+      const textBoxElement = textBoxContainer?.querySelector(`#${annotation.id}`);
+      if (!textBoxElement) return;
+      const rect = textBoxElement.getBoundingClientRect();
+      
+      dragStart = {
+        x: event.clientX,
+        y: event.clientY
+      };
+      
+      dragOffset = {
+        x: dragStart.x - rect.left,
+        y: dragStart.y - rect.top
+      };
+      
+      event.stopPropagation();
+    }
+  
+    function handleMouseMove(event: MouseEvent) {
+        if (!isDragging || !activeAnnotation) return;
+        
+        const deltaX = event.clientX - dragStart.x;
+        const deltaY = event.clientY - dragStart.y;
+        
+        annotations = annotations.map(ann => 
+            ann.id === activeAnnotation?.id
+            ? {
+                ...ann,
+                x: ann.x + deltaX,
+                y: ann.y + deltaY
+                }
+            : ann
+        );
+        
+        dragStart = {
+            x: event.clientX,
+            y: event.clientY
+        };
+    }
+  
+    function handleMouseUp() {
+      isDragging = false;
+    }
+  
+    function deleteTextBox(id: string) {
+      annotations = annotations.filter(ann => ann.id !== id);
+      if (activeAnnotation?.id === id) {
+        activeAnnotation = null;
+      }
+    }
+  
+    async function handleSave() {
+      try {
+        if (!pdfBytes) return;
+        const pdfDoc = await PDFDocument.load(pdfBytes);
+        const pages = pdfDoc.getPages();
+        const currentPage = pages[pageNum - 1];
+        
+        const pageAnnotations = annotations.filter(a => a.pageNum === pageNum);
+        for (const annotation of pageAnnotations) {
+          if (annotation.type === 'text') {
+            const textAnnotation = annotation as TextAnnotation;
+            currentPage.drawText(textAnnotation.text, {
+              x: textAnnotation.x,
+              y: currentPage.getHeight() - textAnnotation.y,
+              size: textAnnotation.fontSize,
+              font: await pdfDoc.embedFont('Helvetica')
             });
-        } catch (err) {
-            console.error('Error saving PDF:', err);
+          }
         }
+        
+        const modifiedPdfBytes = await pdfDoc.save();
+        const blob = new Blob([modifiedPdfBytes], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'annotated-document.pdf';
+        a.click();
+        URL.revokeObjectURL(url);
+      } catch (error) {
+        console.error('Error saving PDF:', error);
+      }
     }
-
-    function handleZoomIn() {
-        scale += 0.25;
-        renderPage(currentPage);
-    }
-
-    function handleZoomOut() {
-        if (scale > 0.5) {
-            scale -= 0.25;
-            renderPage(currentPage);
-        }
-    }
+  
+    onMount(async () => {
+      try {
+        const pdfjs = await loadPdfJs();
+        ctx = canvas.getContext('2d');
+        
+        const response = await fetch(url);
+        pdfBytes = await response.arrayBuffer();
+        
+        const loadedPdf = await pdfjs.getDocument(pdfBytes).promise;
+        pdfDoc = loadedPdf;
+        pageCount = loadedPdf.numPages;
+        
+        renderPage(pageNum);
+      } catch (error) {
+        console.error('Error initializing PDF viewer:', error);
+      }
+    });
 </script>
-
-<div class="container mx-auto p-4">
-    <div class="mb-4 flex justify-between items-center">
-        <h1 class="text-2xl font-bold">PDF Editor</h1>
-        <div class="flex gap-2">
-            <button 
-                class="bg-gray-500 text-white px-4 py-2 rounded"
-                on:click={handleZoomOut}
-            >
-                Zoom Out
-            </button>
-            <button 
-                class="bg-gray-500 text-white px-4 py-2 rounded"
-                on:click={handleZoomIn}
-            >
-                Zoom In
-            </button>
-            <button 
-                class="bg-blue-500 text-white px-4 py-2 rounded"
-                on:click={savePDF}
-            >
-                Save Changes
-            </button>
-        </div>
-    </div>
-
-    <div class="flex gap-4 mb-4">
-        <button 
-            class="px-4 py-2 border rounded"
-            disabled={currentPage === 1 || loading}
-            on:click={() => currentPage > 1 && renderPage(--currentPage)}
-        >
-            Previous
+  
+  <div class="pdf-viewer">
+    <div class="toolbar">
+      <div class="navigation">
+        <button class="icon-button" on:click={onPrevPage} disabled={pageNum <= 1}>
+          <ChevronLeft />
         </button>
-        <span>Page {currentPage} of {data.pageCount}</span>
-        <button 
-            class="px-4 py-2 border rounded"
-            disabled={currentPage === data.pageCount || loading}
-            on:click={() => currentPage < data.pageCount && renderPage(++currentPage)}
-        >
-            Next
+        <span>Page {pageNum} of {pageCount}</span>
+        <button class="icon-button" on:click={onNextPage} disabled={pageNum >= pageCount}>
+          <ChevronRight />
         </button>
+      </div>
+      
+      <div class="tools">
+        <button 
+          class="icon-button" 
+          class:active={currentTool === 'text'} 
+          on:click={() => handleToolSelect('text')}
+          title="Add Text"
+        >
+          <Type />
+        </button>
+        
+        <button 
+          class="icon-button" 
+          class:active={currentTool === 'image'} 
+          on:click={() => handleToolSelect('image')}
+          title="Add Image"
+        >
+          <Image />
+        </button>
+        
+        <button 
+          class="icon-button" 
+          on:click={handleSave}
+          title="Save PDF"
+        >
+          <Save />
+        </button>
+      </div>
     </div>
-
-    <div class="border rounded p-4 overflow-auto">
-        {#if loading}
-            <div class="flex justify-center items-center h-64">
-                <span class="text-gray-500">Loading...</span>
+    
+    <div class="canvas-container" role="presentation" on:mousemove={handleMouseMove} on:mouseup={handleMouseUp}>
+      <canvas 
+        bind:this={canvas}
+        on:click={handleCanvasClick}
+      />
+      
+      <div class="text-box-container" bind:this={textBoxContainer}>
+        {#each annotations.filter(a => a.pageNum === pageNum).filter(isTextAnnotation) as annotation (annotation.id)}
+            <div
+              role="textbox"
+              tabindex="0"
+              id={annotation.id}
+              class="text-box"
+              class:active={activeAnnotation?.id === annotation.id}
+              style="left: {annotation.x}px; top: {annotation.y}px; font-size: {annotation.fontSize}px; font-family: {annotation.fontFamily};"
+              on:mousedown={(e) => handleTextBoxMouseDown(e, annotation)}
+            >
+              <div
+                contenteditable="true"
+                bind:innerHTML={annotation.text}
+                class="text-content"
+                on:focus={() => activeAnnotation = annotation}
+                on:blur={() => activeAnnotation = null}
+              />
+              <button 
+                class="delete-button"
+                on:click={() => deleteTextBox(annotation.id)}
+              >
+                <X size={16} />
+              </button>
             </div>
-        {:else}
-            <canvas 
-                id="the-canvas"
-                class="border mx-auto"
-            />
-        {/if}
+        {/each}
+      </div>
     </div>
-</div>
+  </div>
+  
+  <style>
+    .pdf-viewer {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      max-width: 100%;
+      margin: 0 auto;
+    }
+    
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem;
+      background-color: #f5f5f5;
+      border-radius: 0.5rem;
+    }
+    
+    .navigation, .tools {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    
+    .icon-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.5rem;
+      border: none;
+      background: none;
+      cursor: pointer;
+      border-radius: 0.25rem;
+      transition: background-color 0.2s;
+    }
+    
+    .icon-button:hover {
+      background-color: #e0e0e0;
+    }
+    
+    .icon-button.active {
+      background-color: #d0d0d0;
+    }
+    
+    .canvas-container {
+      position: relative;
+      width: fit-content;
+    }
+    
+    canvas {
+      border: 1px solid #ccc;
+    }
+    
+    .text-box-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    
+    .text-box {
+      position: absolute;
+      padding: 4px;
+      min-width: 100px;
+      min-height: 24px;
+      pointer-events: all;
+      cursor: move;
+      background-color: transparent;
+      border: 1px solid transparent;
+      transition: border-color 0.2s;
+    }
+    
+    .text-box:hover,
+    .text-box.active {
+      border-color: #2196f3;
+    }
+    
+    .text-content {
+      outline: none;
+      min-width: 1em;
+      white-space: pre-wrap;
+    }
+    
+    .delete-button {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      width: 16px;
+      height: 16px;
+      padding: 0;
+      border: none;
+      background: #ff4444;
+      color: white;
+      border-radius: 50%;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .text-box:hover .delete-button {
+      display: flex;
+    }
+    
+    .delete-button:hover {
+      background: #ff0000;
+    }
+  </style>
