@@ -140,6 +140,6 @@
 	<Form.Button>Update notifications</Form.Button>
 </form>
 
-{#if browser}
+{#if browser && import.meta.env.VITE_MODE === "development"}
 	<SuperDebug data={$formData} />
 {/if}
