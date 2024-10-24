@@ -193,10 +193,19 @@
   
   <style>
     .editing {
-      @apply pointer-events-none border-gray-800 border-dashed;
+      pointer-events: none;
+      border: 1px dashed #2d3748; /* Tailwind's gray-800 */
     }
     .font-family {
-      @apply block appearance-none h-6 w-full bg-white pl-2 pr-8 rounded-sm leading-tight;
+      display: block;
+      appearance: none;
+      height: 1.5rem;
+      width: 100%;
+      background-color: white;
+      padding-left: 0.5rem;
+      padding-right: 2rem;
+      border-radius: 0.125rem;
+      line-height: 1.25;
     }
 
     .resizer {
