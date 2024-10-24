@@ -116,14 +116,15 @@
       currentTool = currentTool === tool ? 'none' : tool;
     }
   
-    function handleCanvasClick(event: MouseEvent) {
+    function handleCanvasMouseDown(event: MouseEvent) {
       if (currentTool !== 'text') return;
       
       canvasRect = canvas.getBoundingClientRect();
       const x = event.clientX - canvasRect.left;
       const y = event.clientY - canvasRect.top;
 
-      createTextBox(x, y);
+      const newAnnotation = createTextBox(x, y);
+      handleResizeMouseDown(event, newAnnotation, 'bottom-right');
     }
 
     function handleMouseMove(event: MouseEvent) {
@@ -165,10 +166,10 @@
         id,
         type: 'text',
         text: 'Click to edit',
-        x,
-        y,
-        width: 100,
-        height: 50,
+        x: x - 5,
+        y: y - 5,
+        width: 5,
+        height: 5,
         pageNum,
         fontSize: 16,
         fontFamily: 'Arial'
@@ -191,7 +192,7 @@
       
       dragStart = {
         x: event.clientX,
-        y: event.clientY
+        y: event.clientY 
       };
       
       dragOffset = {
@@ -354,7 +355,7 @@
     <div class="canvas-container" role="presentation" on:mousemove={handleMouseMove} on:mouseup={handleMouseUp}>
       <canvas 
         bind:this={canvas}
-        on:click={handleCanvasClick}
+        on:mousedown={handleCanvasMouseDown}
       />
       
       <div class="text-box-container" bind:this={textBoxContainer}>
