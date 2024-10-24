@@ -1,20 +1,20 @@
 <script lang="ts">
     import { onMount } from 'svelte';
-    import { PDFDocument } from 'pdf-lib';
-    import { Pencil, Type, Image, Save, Download, ChevronLeft, ChevronRight, X } from 'lucide-svelte';
+    import { Type, Image, Save, ChevronLeft, ChevronRight, X } from 'lucide-svelte';
     import type { PDFDocumentProxy } from 'pdfjs-dist';
+    import { type PDFPage, PDFDocument } from 'pdf-lib';
     
     export let url = '/plans_5214DiamnondHts.pdf';
+    // export let url = '/test_vertical.pdf';
     
     // PDF viewer
     let canvas: HTMLCanvasElement;
     let ctx: CanvasRenderingContext2D | null = null;
     let pdfDoc: PDFDocumentProxy | null = null;
-    let pdfBytes: ArrayBuffer | null = null;
     let pageNum = 1;
     let pageRendering = false;
     let pageNumPending: number | null = null;
-    let scale = 0.8;
+    let scale = 1;
     let pageCount = 0;
     
     // Annotation types
@@ -53,7 +53,6 @@
     
     // Mouse position tracking
     let canvasRect = { left: 0, top: 0 };
-    let mousePos = { x: 0, y: 0 };
     
     // Container for text boxes
     let textBoxContainer: HTMLElement | null = null;
@@ -257,36 +256,60 @@
         activeAnnotation = null;
       }
     }
+
+    async function saveTextAnnotation(annotation: TextAnnotation, pdfLibDoc: PDFDocument, currentPage: PDFPage) {
+      // TODO: need to adjust positioning for baseline, scale, font, etc.
+      const rotation = currentPage.getRotation();
+
+      let pdfX = 0;
+      let pdfY = 0;
+      switch (rotation.angle) {
+        case 270:
+          pdfX = currentPage.getWidth() - annotation.y;
+          pdfY = currentPage.getHeight() - annotation.x;
+          break;
+        default:
+          throw new Error(`Unsupported rotation: ${rotation}`);
+      }
+
+      currentPage.drawText(annotation.text, {
+        x: pdfX,
+        y: pdfY,
+        size: annotation.fontSize,
+        font: await pdfLibDoc.embedFont('Helvetica'),
+        rotate: rotation
+      });
+    }
   
     async function handleSave() {
+      // TODO: show error if no pdfDoc
+      if (!pdfDoc) return;
+
       try {
-        if (!pdfBytes) return;
-        const pdfDoc = await PDFDocument.load(pdfBytes);
-        const pages = pdfDoc.getPages();
+        // Refetch pdf. Saving bytes for later causes weird issues, and the file should be browser cached anyway
+        const response = await fetch(url);
+        const pdfBytes = await response.arrayBuffer();
+        const pdfLibDoc = await PDFDocument.load(pdfBytes);
+
+        const pages = pdfLibDoc.getPages();
         const currentPage = pages[pageNum - 1];
-        
+
         const pageAnnotations = annotations.filter(a => a.pageNum === pageNum);
         for (const annotation of pageAnnotations) {
-          if (annotation.type === 'text') {
-            const textAnnotation = annotation as TextAnnotation;
-            currentPage.drawText(textAnnotation.text, {
-              x: textAnnotation.x,
-              y: currentPage.getHeight() - textAnnotation.y,
-              size: textAnnotation.fontSize,
-              font: await pdfDoc.embedFont('Helvetica')
-            });
+          if (isTextAnnotation(annotation)) {
+            await saveTextAnnotation(annotation, pdfLibDoc, currentPage);
           }
         }
-        
-        const modifiedPdfBytes = await pdfDoc.save();
+
+        const modifiedPdfBytes = await pdfLibDoc.save();
         const blob = new Blob([modifiedPdfBytes], { type: 'application/pdf' });
-        const url = URL.createObjectURL(blob);
+        const newUrl = URL.createObjectURL(blob);
         
         const a = document.createElement('a');
-        a.href = url;
+        a.href = newUrl;
         a.download = 'annotated-document.pdf';
         a.click();
-        URL.revokeObjectURL(url);
+        URL.revokeObjectURL(newUrl);
       } catch (error) {
         console.error('Error saving PDF:', error);
       }
@@ -298,8 +321,7 @@
         ctx = canvas.getContext('2d');
         
         const response = await fetch(url);
-        pdfBytes = await response.arrayBuffer();
-        
+        const pdfBytes = await response.arrayBuffer();
         const loadedPdf = await pdfjs.getDocument(pdfBytes).promise;
         pdfDoc = loadedPdf;
         pageCount = loadedPdf.numPages;
