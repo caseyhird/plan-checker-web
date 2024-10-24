@@ -3,6 +3,8 @@
   import * as Tabs from "$lib/components/ui/tabs/index.js";
   import CodesDisplayCard from './CodesDisplayCard.svelte';
   import { type ProjectType } from '$lib/ent/projects/schema.js';
+  import { Pencil } from 'lucide-svelte';
+
   import cheeseAnalysis1 from './analysis_2024-10-17_21-50-24_plans_5214DiamnondHts.json';
   import cheeseAnalysis2 from './analysis_2024-10-18_08-26-44_plans_5214DiamnondHts.json';
   import cheeseAnalysis3 from './analysis_2024-10-18_10-02-56_plans_311_2779_37th_Avenue.json';
@@ -56,8 +58,12 @@
   ];
 
 
-
-  const images = project.imageUrls ?? [];
+  let imageURLs: string[] = project.imageUrls ?? [];
+  const isPDF = imageURLs.every(url => url.endsWith('.pdf'));
+  // CHEESE
+  if (isPDF) {
+    imageURLs = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => `/plans_5214DiamnondHts/plans_5214DiamnondHts-0${i+1}.png`);
+  }
 
   const openGallery = (index: number) => {
     currentIndex = index;
@@ -69,7 +75,7 @@
   };
  
   const nextImage = () => {
-    if (currentIndex < images.length - 1) currentIndex++;
+    if (currentIndex < imageURLs.length - 1) currentIndex++;
   };
  
   const prevImage = () => {
@@ -93,7 +99,7 @@
    <!-- Main Image Gallery -->
    <div class="relative mb-6">
      <div class="grid grid-cols-4 gap-2">
-       {#each images.slice(0, 4) as image, index}
+       {#each imageURLs.slice(0, 4) as image, index}
          <button
            class="aspect-w-16 aspect-h-9 w-full h-full p-0 border-0"
            on:click={() => openGallery(index)}
@@ -103,10 +109,14 @@
          </button>
        {/each}
      </div>
-     {#if images.length > 4}
-       <Button class="absolute bottom-2 right-2" on:click={() => openGallery(4)}>
-         See all {images.length} photos
+     {#if imageURLs.length > 4}
+       <Button class={isPDF ? "" : "absolute bottom-2 right-2"} on:click={() => openGallery(4)}>
+         See all {imageURLs.length} photos
        </Button>
+       <Button href={`/project/${project.id}/annotate`} variant="ghost" class="absolute bottom-1 right-2 mt-8 bg-blue-500 hover:bg-blue-600 hover:text-white text-white rounded">
+        Annotate
+        <Pencil class="w-4 h-4 ml-2" />
+      </Button>
      {/if}
    </div>
  
@@ -141,15 +151,15 @@
    <div class="fixed inset-0 bg-black bg-opacity-75 z-50 flex items-center justify-center">
      <div class="relative w-full h-full">
        <img
-         src={images[currentIndex]}
+         src={imageURLs[currentIndex]}
          alt={`Full size image ${currentIndex + 1}`}
          class="object-contain w-full h-full"
        />
        <Button class="absolute top-4 right-4" on:click={closeGallery}>Close</Button>
        <Button class="absolute top-1/2 left-4 transform -translate-y-1/2" on:click={prevImage} disabled={currentIndex === 0}>Previous</Button>
-       <Button class="absolute top-1/2 right-4 transform -translate-y-1/2" on:click={nextImage} disabled={currentIndex === images.length - 1}>Next</Button>
+       <Button class="absolute top-1/2 right-4 transform -translate-y-1/2" on:click={nextImage} disabled={currentIndex === imageURLs.length - 1}>Next</Button>
        <p class="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-white">
-         {currentIndex + 1} / {images.length}
+         {currentIndex + 1} / {imageURLs.length}
        </p>
      </div>
    </div>
