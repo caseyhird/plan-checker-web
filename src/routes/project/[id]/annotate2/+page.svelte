@@ -24,6 +24,8 @@
         pageNum: number;
         x: number;
         y: number;
+        width: number;
+        height: number;
     }
     type TextAnnotation = AnnotationBase & {
         type: 'text';
@@ -37,12 +39,17 @@
 
     // Annotation states
     let currentTool = 'none';
-    // TODO: add other types
     let annotations: AnnotationBase[] = [];
     let activeAnnotation: TextAnnotation | null = null;
     let isDragging = false;
     let dragStart = { x: 0, y: 0 };
     let dragOffset = { x: 0, y: 0 };
+
+    // Resize states
+    let isResizing = false;
+    let resizeAnnotation: TextAnnotation | null = null;
+    let resizeHandle: string | null = null;
+    let prevResizeStep = { x: 0, y: 0 };
     
     // Mouse position tracking
     let canvasRect = { left: 0, top: 0 };
@@ -109,24 +116,6 @@
       currentTool = currentTool === tool ? 'none' : tool;
     }
   
-    function createTextBox(x: number, y: number) {
-      const id = `textbox-${Date.now()}`;
-      const newAnnotation: TextAnnotation = {
-        id,
-        type: 'text',
-        text: 'Click to edit',
-        x,
-        y,
-        pageNum,
-        fontSize: 16,
-        fontFamily: 'Arial'
-      };
-      
-      annotations = [...annotations, newAnnotation];
-      activeAnnotation = newAnnotation;
-      return newAnnotation;
-    }
-  
     function handleCanvasClick(event: MouseEvent) {
       if (currentTool !== 'text') return;
       
@@ -136,7 +125,60 @@
 
       createTextBox(x, y);
     }
+
+    function handleMouseMove(event: MouseEvent) {
+      if (isResizing && resizeAnnotation) {
+        handleResizingAnnotationMouseMove(event);
+      } else if (isDragging && activeAnnotation) {
+        handleDraggingAnnotationMouseMove(event);
+      }
+    }
   
+    function handleDraggingAnnotationMouseMove(event: MouseEvent) {
+      const deltaX = event.clientX - dragStart.x;
+      const deltaY = event.clientY - dragStart.y;
+      
+      annotations = annotations.map(ann => 
+          ann.id === activeAnnotation?.id
+          ? {
+              ...ann,
+              x: ann.x + deltaX,
+              y: ann.y + deltaY
+              }
+          : ann
+      );
+      
+      dragStart = {
+          x: event.clientX,
+          y: event.clientY
+      };
+    }
+  
+    function handleMouseUp() {
+      isDragging = false;
+      isResizing = false;
+    }
+
+    function createTextBox(x: number, y: number) {
+      const id = `textbox-${Date.now()}`;
+      const newAnnotation: TextAnnotation = {
+        id,
+        type: 'text',
+        text: 'Click to edit',
+        x,
+        y,
+        width: 100,
+        height: 50,
+        pageNum,
+        fontSize: 16,
+        fontFamily: 'Arial'
+      };
+      
+      annotations = [...annotations, newAnnotation];
+      activeAnnotation = newAnnotation;
+      return newAnnotation;
+    }
+
     function handleTextBoxMouseDown(event: MouseEvent, annotation: any) {
       if (currentTool !== 'text') return;
       
@@ -159,31 +201,53 @@
       
       event.stopPropagation();
     }
-  
-    function handleMouseMove(event: MouseEvent) {
-        if (!isDragging || !activeAnnotation) return;
-        
-        const deltaX = event.clientX - dragStart.x;
-        const deltaY = event.clientY - dragStart.y;
-        
-        annotations = annotations.map(ann => 
-            ann.id === activeAnnotation?.id
-            ? {
-                ...ann,
-                x: ann.x + deltaX,
-                y: ann.y + deltaY
-                }
-            : ann
-        );
-        
-        dragStart = {
-            x: event.clientX,
-            y: event.clientY
-        };
+
+    function handleResizeMouseDown(event: MouseEvent, annotation: TextAnnotation, handle: string) {
+      if (currentTool !== 'text') return;
+      
+      isResizing = true;
+      resizeAnnotation = annotation;
+      resizeHandle = handle;
+      prevResizeStep = {
+        x: event.clientX,
+        y: event.clientY
+      };
+      
+      event.stopPropagation();
     }
-  
-    function handleMouseUp() {
-      isDragging = false;
+
+    function handleResizingAnnotationMouseMove(event: MouseEvent) {
+      if (!isResizing || !resizeAnnotation) return;
+        
+      const annotation = resizeAnnotation;
+      const handle = resizeHandle;
+        
+      // TODO: top-left and bottom-left can move the whole box
+      switch (handle) {
+        case 'top-left':
+          annotation.x += event.clientX - prevResizeStep.x;
+          annotation.y += event.clientY - prevResizeStep.y;
+          annotation.width += prevResizeStep.x - event.clientX;
+          annotation.height += prevResizeStep.y - event.clientY;
+          break;
+        case 'bottom-left':
+          annotation.x += event.clientX - prevResizeStep.x;
+          annotation.width += prevResizeStep.x - event.clientX;
+          annotation.height += event.clientY - prevResizeStep.y;
+          break;
+        case 'bottom-right':
+          annotation.width += event.clientX - prevResizeStep.x;
+          annotation.height += event.clientY - prevResizeStep.y;
+          break;
+      }
+
+      prevResizeStep = {
+        x: event.clientX,
+        y: event.clientY
+      };
+      
+      // Update annotation dimensions
+      annotations = annotations.map(ann => ann.id === annotation.id ? annotation : ann);
     }
   
     function deleteTextBox(id: string) {
@@ -301,7 +365,7 @@
               id={annotation.id}
               class="text-box"
               class:active={activeAnnotation?.id === annotation.id}
-              style="left: {annotation.x}px; top: {annotation.y}px; font-size: {annotation.fontSize}px; font-family: {annotation.fontFamily};"
+              style="left: {annotation.x}px; top: {annotation.y}px; width: {annotation.width}px; height: {annotation.height}px; font-size: {annotation.fontSize}px; font-family: {annotation.fontFamily};"
               on:mousedown={(e) => handleTextBoxMouseDown(e, annotation)}
             >
               <div
@@ -317,6 +381,10 @@
               >
                 <X size={16} />
               </button>
+              <!-- Resize handles -->
+              <div role="button" tabindex="-1" class="resize-handle top-left" on:mousedown={(e) => handleResizeMouseDown(e, annotation, 'top-left')} />
+              <div role="button" tabindex="-1" class="resize-handle bottom-left" on:mousedown={(e) => handleResizeMouseDown(e, annotation, 'bottom-left')} />
+              <div role="button" tabindex="-1" class="resize-handle bottom-right" on:mousedown={(e) => handleResizeMouseDown(e, annotation, 'bottom-right')} />
             </div>
         {/each}
       </div>
@@ -432,4 +500,31 @@
     .delete-button:hover {
       background: #ff0000;
     }
+
+    .resize-handle {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background-color: #666;
+      border-radius: 50%;
+      cursor: se-resize;
+    }
+
+    .top-left {
+      top: -5px;
+      left: -5px;
+      cursor: nw-resize;
+    }
+
+    .bottom-left {
+      bottom: -5px;
+      left: -5px;
+      cursor: sw-resize;
+    }
+
+    .bottom-right {
+      bottom: -5px;
+  right: -5px;
+  cursor: se-resize;
+}
   </style>
