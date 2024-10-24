@@ -27,9 +27,10 @@
     </Table.Header>
     <Table.Body>
       {#each projects as project}
+        {@const isPDF = project.imageUrls?.every(url => url.endsWith('.pdf'))}
         <Table.Row on:click={() => goto(`/project/${project.id}`)}>
           <Table.Cell class="hidden sm:table-cell">
-            <img alt="Product" class="aspect-square rounded-md object-cover" height="64" src={project.imageUrls ? (project.imageUrls[0]) : ''} width="64" />
+            <img alt="Product" class="aspect-square rounded-md object-cover" height="64" src={!isPDF && project.imageUrls ? (project.imageUrls[0]) : '/plans_5214DiamnondHts/plans_5214DiamnondHts-01.png'} width="64" />
           </Table.Cell>
           <Table.Cell class="font-medium">{project.name}</Table.Cell>
           <Table.Cell class="hidden md:table-cell">
