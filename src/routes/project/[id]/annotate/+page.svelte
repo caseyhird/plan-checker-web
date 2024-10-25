@@ -6,6 +6,10 @@
     
     export let url = '/plans_5214DiamnondHts.pdf';
     // export let url = '/test_vertical.pdf';
+
+    // Constants for html to pdf conversion
+    const PDF_X_ADJUSTMENT = -22;
+    const PDF_Y_ADJUSTMENT = -3;
     
     // PDF viewer
     let canvas: HTMLCanvasElement;
@@ -265,8 +269,8 @@
       let pdfY = 0;
       switch (rotation.angle) {
         case 270:
-          pdfX = currentPage.getWidth() - annotation.y;
-          pdfY = currentPage.getHeight() - annotation.x;
+          pdfX = currentPage.getWidth() - annotation.y + PDF_X_ADJUSTMENT;
+          pdfY = currentPage.getHeight() - annotation.x + PDF_Y_ADJUSTMENT;
           break;
         default:
           throw new Error(`Unsupported rotation: ${rotation}`);
