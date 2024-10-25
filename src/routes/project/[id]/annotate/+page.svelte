@@ -160,7 +160,7 @@
   
     function handleMouseUp() {
       isDragging = false;
-      isResizing = false;
+      stopResizing();
     }
 
     function createTextBox(x: number, y: number) {
@@ -209,7 +209,7 @@
     function handleResizeMouseDown(event: MouseEvent, annotation: TextAnnotation, handle: string) {
       if (currentTool !== 'text') return;
       
-      isResizing = true;
+      startResizing(annotation);
       resizeAnnotation = annotation;
       resizeHandle = handle;
       prevResizeStep = {
@@ -252,6 +252,24 @@
       
       // Update annotation dimensions
       annotations = annotations.map(ann => ann.id === annotation.id ? annotation : ann);
+      resizeAnnotation = annotation;
+    }
+
+    function startResizing(annotation: TextAnnotation) {
+      console.log('startResizing', annotation);
+      isResizing = true;
+      const textBox = document.getElementById(annotation.id);
+      if (!textBox) return;
+      textBox.classList.add('resizing');
+    }
+
+    function stopResizing() {
+      console.log('stopResizing');
+      isResizing = false;
+      if (!resizeAnnotation) return;
+      const textBox = document.getElementById(resizeAnnotation.id);
+      if (!textBox) return;
+      textBox.classList.remove('resizing');
     }
   
     function deleteTextBox(id: string) {
@@ -491,9 +509,8 @@
       border: 1px solid transparent;
       transition: border-color 0.2s;
     }
-    
-    .text-box:hover,
-    .text-box.active {
+
+    .text-box:hover {
       border-color: #2196f3;
     }
     
@@ -532,9 +549,16 @@
       position: absolute;
       width: 10px;
       height: 10px;
-      background-color: #666;
+      background-color: #52abf4;
       border-radius: 50%;
       cursor: se-resize;
+      display: none;
+    }
+
+    /* Show resize handles only when hovering over .text-box */
+    .text-box:hover .resize-handle,
+    .text-box.resizing .resize-handle {
+      display: block;
     }
 
     .top-left {
@@ -551,7 +575,7 @@
 
     .bottom-right {
       bottom: -5px;
-  right: -5px;
-  cursor: se-resize;
-}
+      right: -5px;
+      cursor: se-resize;
+    }
   </style>
