@@ -44,7 +44,31 @@
     // Annotation states
     let currentTool = 'none';
     let annotations: AnnotationBase[] = [];
-    let activeAnnotation: TextAnnotation | null = null;
+    // "focused" when hovering over
+    let focusedAnnotation: AnnotationBase | null = null;
+    // "selected" when clicking on
+    let selectedAnnotation: AnnotationBase | null = null;
+    // "active" when already selected and clicking on
+    let activeAnnotation: AnnotationBase | null = null;
+    /*
+      TODO:
+      - when clicking elsewhere on canvas, turn off active annotation
+      - if no active annotation, use currentTool
+
+      - when not focused, selected, or active. 
+      - border and resizers hidden, not editable
+
+      - focus goes on when mouse goes over, and off when mouse leaves
+      - When in focus, border is shown, can move
+
+      - selected goes on when clicking, and off when clicking elsewhere
+      - when selected, border, resizers, and delete button are shown
+
+      - active goes on when clicking when already selected, and off when clicking elsewhere
+      - when active, border shown
+      - resizers and delete button hidden
+      - content is editable
+    */
     let isDragging = false;
     let dragStart = { x: 0, y: 0 };
     let dragOffset = { x: 0, y: 0 };
@@ -209,13 +233,13 @@
     function handleResizeMouseDown(event: MouseEvent, annotation: TextAnnotation, handle: string) {
       if (currentTool !== 'text') return;
       
-      startResizing(annotation);
       resizeAnnotation = annotation;
       resizeHandle = handle;
       prevResizeStep = {
         x: event.clientX,
         y: event.clientY
       };
+      startResizing();
       
       event.stopPropagation();
     }
@@ -255,10 +279,11 @@
       resizeAnnotation = annotation;
     }
 
-    function startResizing(annotation: TextAnnotation) {
-      console.log('startResizing', annotation);
+    function startResizing() {
+      console.log('startResizing', resizeAnnotation);
       isResizing = true;
-      const textBox = document.getElementById(annotation.id);
+      if (!resizeAnnotation) return;
+      const textBox = document.getElementById(resizeAnnotation.id);
       if (!textBox) return;
       textBox.classList.add('resizing');
     }
@@ -270,6 +295,20 @@
       const textBox = document.getElementById(resizeAnnotation.id);
       if (!textBox) return;
       textBox.classList.remove('resizing');
+    }
+
+    function handleTextBoxInput(event: Event, annotation: TextAnnotation) {
+      annotation.text = (event.target as HTMLElement).innerHTML;
+    }
+
+    function handleTextBoxFocus(annotation: TextAnnotation) {
+      activeAnnotation = annotation;
+      handleToolSelect('text');
+    }
+
+    function handleTextBoxBlur() {
+      activeAnnotation = null;
+      handleToolSelect('none');
     }
   
     function deleteTextBox(id: string) {
@@ -414,12 +453,14 @@
               on:mousedown={(e) => handleTextBoxMouseDown(e, annotation)}
             >
               <div
-                contenteditable="true"
-                bind:innerHTML={annotation.text}
+                contenteditable={activeAnnotation?.id === annotation.id}
                 class="text-content"
-                on:focus={() => activeAnnotation = annotation}
-                on:blur={() => activeAnnotation = null}
-              />
+                on:focus={() => handleTextBoxFocus(annotation)}
+                on:blur={handleTextBoxBlur}
+                on:input={(event) => handleTextBoxInput(event, annotation)}
+              >
+                {@html annotation.text}
+              </div>
               <button 
                 class="delete-button"
                 on:click={() => deleteTextBox(annotation.id)}
