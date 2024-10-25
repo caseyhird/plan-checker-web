@@ -19,7 +19,7 @@
       <Table.Row>
         <Table.Head class="hidden w-[100px] sm:table-cell"><span class="sr-only">Image</span></Table.Head>
         <Table.Head>Name</Table.Head>
-        <Table.Head>Status</Table.Head>
+        <!-- <Table.Head>Status</Table.Head> -->
         <Table.Head class="hidden md:table-cell">Created</Table.Head>
         <Table.Head class="hidden md:table-cell">Last Updated</Table.Head>
         <Table.Head><span class="sr-only">Actions</span></Table.Head>

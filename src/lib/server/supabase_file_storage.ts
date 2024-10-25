@@ -1,4 +1,4 @@
-import { supabase } from '$lib/auth/supabase.server';
+import { supabase } from '$lib/auth/supabase.server.js';
 
 export const saveFiles = async (files: File[], userId: string): Promise<string[]> => {
     const savedFiles = await Promise.all(files.map(async (file) => {

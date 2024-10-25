@@ -1,11 +1,11 @@
 <script lang="ts">
-	import Header from "./Header.svelte";
+	import Header from './Header.svelte';
 	import ActionButtons from './ActionButtons.svelte';
 	import ProjectsTable from './ProjectsTable.svelte';
 	import * as Card from "$lib/components/ui/card/index.js";
 	import * as Tabs from "$lib/components/ui/tabs/index.js";
-	import Modal from "./Modal.svelte";
-    import NewProjectForm from "./NewProjectForm.svelte";
+	import Modal from './Modal.svelte';
+	import NewProjectForm from './NewProjectForm.svelte';
 	
 	export let data;
 	let newProjectModalOpen = false;
@@ -14,7 +14,7 @@
 </script>
 
 <div class="flex flex-col h-full">
-	<Header profile={data.profile} />
+	<!-- <Header profile={data.profile} /> -->
 	<div class="flex-1 overflow-hidden p-4">
 		<Tabs.Root value="all" class="h-full flex flex-col">
 			<div class="flex items-center justify-between max-w-full mb-4">
