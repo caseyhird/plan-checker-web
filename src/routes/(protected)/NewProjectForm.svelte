@@ -86,14 +86,10 @@
                 <div class="mt-4 space-y-2">
                     <div class="grid grid-cols-3 gap-4">
                         {#each $formData.images as image (image)}
+                            {@const imageUrl = image.name.endsWith('.pdf') ? '/plans_5214DiamnondHts/plans_5214DiamnondHts-01.png' : URL.createObjectURL(image)}
                             <div class="relative w-full h-24 rounded overflow-hidden border">
-                                <iframe 
-                                    title="PDF Preview"
-                                    src={URL.createObjectURL(image)} 
-                                    frameborder="0" 
-                                    width="100%" 
-                                    height="500" 
-                                />
+
+                                <img src={imageUrl} alt="Preview" class="object-cover w-full h-full" />
                             </div>
                         {/each}
                     </div>

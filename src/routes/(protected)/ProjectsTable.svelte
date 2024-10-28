@@ -19,7 +19,6 @@
       <Table.Row>
         <Table.Head class="hidden w-[100px] sm:table-cell"><span class="sr-only">Image</span></Table.Head>
         <Table.Head>Name</Table.Head>
-        <!-- <Table.Head>Status</Table.Head> -->
         <Table.Head class="hidden md:table-cell">Created</Table.Head>
         <Table.Head class="hidden md:table-cell">Last Updated</Table.Head>
         <Table.Head><span class="sr-only">Actions</span></Table.Head>
@@ -27,30 +26,14 @@
     </Table.Header>
     <Table.Body>
       {#each projects as project}
+        <!-- CHEESE -->
+        {@const isPDF = project.imageUrls?.every(url => url.endsWith('.pdf'))}
         <Table.Row on:click={() => goto(`/project/${project.id}`)}>
           <Table.Cell class="hidden sm:table-cell">
-            {#if project.imageUrls?.every(url => url.endsWith('.pdf'))}
-            <iframe 
-                title="PDF Preview"
-                src={project.imageUrls ? (project.imageUrls[0]) : ''} 
-                frameborder="0" 
-                width="100%" 
-                height="50" 
-            />
-            {:else}
-            <img alt="Product" class="aspect-square rounded-md object-cover" height="64" src={project.imageUrls ? (project.imageUrls[0]) : ''} width="64" />
-            {/if}
+
+            <img alt="Product" class="aspect-square rounded-md object-cover" height="64" src={!isPDF && project.imageUrls ? (project.imageUrls[0]) : '/plans_5214DiamnondHts/plans_5214DiamnondHts-01.png'} width="64" />
           </Table.Cell>
           <Table.Cell class="font-medium">{project.name}</Table.Cell>
-          <Table.Cell class="hidden md:table-cell">
-            {
-              project.creationTime ? new Date(project.creationTime).toLocaleString('en-US', {
-                month: 'short',
-                day: 'numeric',
-                year: 'numeric'
-              }) : 'N/A'
-            }
-          </Table.Cell>
           <Table.Cell class="hidden md:table-cell">
             {
               project.creationTime ? new Date(project.creationTime).toLocaleString('en-US', {

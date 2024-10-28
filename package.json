@@ -46,7 +46,12 @@
 		"formsnap": "^1.0.1",
 		"fs": "0.0.1-security",
 		"lucide-svelte": "^0.447.0",
+<<<<<<< HEAD
 		"pdfjs-dist": "^4.7.76",
+=======
+		"pdf-lib": "^1.17.1",
+		"pdfjs-dist": "3.11.174",
+>>>>>>> pdf-2
 		"postgres": "^3.4.4",
 		"tailwind-merge": "^2.5.2",
 		"tailwind-variants": "^0.2.1"
