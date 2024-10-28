@@ -1,5 +1,6 @@
 {
 	"extends": "./.svelte-kit/tsconfig.json",
+	"exclude": ["src/lib/pdf", "src/routes/project/[id]/annotate"],
 	"compilerOptions": {
 		"allowJs": true,
 		"checkJs": true,

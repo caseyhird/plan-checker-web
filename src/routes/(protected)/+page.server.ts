@@ -44,7 +44,10 @@ export const actions = {
 		}
 
 		// TODO: make concurrent
-		const analysis = await generateAnalysis(form.data.images);
+		// const analysis = await generateAnalysis(form.data.images);
+		// Wait for 2 sec then return fake analysis
+		//await new Promise(resolve => setTimeout(resolve, 2000));
+		const analysis = { response: "cheese", error: null };
 		const imageUrls = await saveFiles(form.data.images, locals.user.id);
 
 		if (analysis?.error) {

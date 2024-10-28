@@ -1,8 +1,14 @@
 <script>
+<<<<<<< HEAD
 	import '../app.css';
 	// import Sidebar from './Sidebar.svelte';
+=======
+    import '../app.css';
+>>>>>>> pdf-annotations
 </script>
+  
 
+<<<<<<< HEAD
 <div class="app">
 	<div class="bg-muted/40 flex min-h-screen w-full flex-col">
 		<!-- <Sidebar /> -->
@@ -31,3 +37,6 @@
 		box-sizing: border-box;
 	}
 </style>
+=======
+<slot />
+>>>>>>> pdf-annotations
