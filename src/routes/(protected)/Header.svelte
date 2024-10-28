@@ -45,7 +45,7 @@
 	<DropdownMenu.Root>
 	  <DropdownMenu.Trigger asChild let:builder>
 		<Button builders={[builder]} variant="outline" size="icon" class="overflow-hidden rounded-full">
-		  <img src={"logo.jpeg"} width={36} height={36} alt="Avatar" class="overflow-hidden rounded-full" />
+		  <img src={"/logo.jpeg"} width={36} height={36} alt="Avatar" class="overflow-hidden rounded-full" />
 		</Button>
 	  </DropdownMenu.Trigger>
 	  <DropdownMenu.Content align="end">

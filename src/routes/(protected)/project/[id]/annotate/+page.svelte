@@ -5,13 +5,10 @@
     import { type PDFPage, PDFDocument } from 'pdf-lib';
     import { type AnnotationBase, type TextAnnotation, isTextAnnotation, AnnotationState } from './types.client.js';
     import TextBox from './TextBox.svelte';
+    import { saveTextAnnotation } from './PDFUtils.client.js';
     
     export let url = '/plans_5214DiamnondHts.pdf';
     // export let url = '/test_vertical.pdf';
-
-    // Constants for html to pdf conversion
-    const PDF_X_ADJUSTMENT = -22;
-    const PDF_Y_ADJUSTMENT = -3;
     
     // PDF viewer
     let canvas: HTMLCanvasElement;
@@ -120,11 +117,11 @@
         state: AnnotationState.Passive,
         x: x - 5,
         y: y - 5,
-        width: 5,
-        height: 5,
+        width: 100,
+        height: 30,
         pageNum,
         fontSize: 16,
-        fontFamily: 'Arial'
+        fontFamily: 'Helvetica'
       };
       
       annotations = [...annotations, newAnnotation];
@@ -133,30 +130,6 @@
   
     function deleteTextBox(id: string) {
       annotations = annotations.filter(ann => ann.id !== id);
-    }
-
-    async function saveTextAnnotation(annotation: TextAnnotation, pdfLibDoc: PDFDocument, currentPage: PDFPage) {
-      // TODO: need to adjust positioning for baseline, scale, font, etc.
-      const rotation = currentPage.getRotation();
-
-      let pdfX = 0;
-      let pdfY = 0;
-      switch (rotation.angle) {
-        case 270:
-          pdfX = currentPage.getWidth() - annotation.y + PDF_X_ADJUSTMENT;
-          pdfY = currentPage.getHeight() - annotation.x + PDF_Y_ADJUSTMENT;
-          break;
-        default:
-          throw new Error(`Unsupported rotation: ${rotation}`);
-      }
-
-      currentPage.drawText(annotation.text, {
-        x: pdfX,
-        y: pdfY,
-        size: annotation.fontSize,
-        font: await pdfLibDoc.embedFont('Helvetica'),
-        rotate: rotation
-      });
     }
   
     async function handleSave() {
