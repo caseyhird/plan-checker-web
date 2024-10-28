@@ -16,6 +16,8 @@
   </script>
   
   {#if open}
+    <!-- svelte-ignore a11y-no-noninteractive-tabindex -->
+    <!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
     <div
       id="modal-overlay"
       class="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50"

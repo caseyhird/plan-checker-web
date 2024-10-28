@@ -48,7 +48,7 @@ export const actions = {
 		// Wait for 2 sec then return fake analysis
 		//await new Promise(resolve => setTimeout(resolve, 2000));
 		const analysis = { response: "cheese", error: null };
-		const imageUrls = await saveFiles(form.data.images, locals.user.id);
+		const fileUrls = await saveFiles(form.data.files, locals.user.id);
 
 		if (analysis?.error) {
 			return fail(500, { error: analysis.error });
@@ -58,7 +58,7 @@ export const actions = {
 			name: form.data.name,
 			description: form.data.description,
 			analysis: analysis.response,
-			imageUrls,
+			fileUrls,
 			userId: locals.user.id // TODO: handle with db default?
 		};
 		const new_project = await createProject(project);

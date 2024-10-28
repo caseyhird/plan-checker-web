@@ -10,8 +10,8 @@ export const projects = pgTable("projects", {
 	description: text(),
 	creationTime: timestamp("creation_time", { withTimezone: true, mode: 'string' }).default(sql`(now() AT TIME ZONE 'utc'::text)`),
 	analysis: json(),
-	imageUrls: text("image_urls").array(),
-	userId: uuid("user_id").default(sql`auth.uid()`),
+	fileUrls: text("file_urls").array(),
+	userId: uuid("user_id").default(sql`auth.uid()`).notNull(),
 },
 (table) => {
 	return {
@@ -31,7 +31,7 @@ export type UpdateProjectType = Partial<Omit<NewProjectType, 'id'>> & { id: stri
 
 // Zod schema
 export const newProjectZodSchema = createInsertSchema(projects)
-    .omit({ id: true, creationTime: true, imageUrls: true })
+    .omit({ id: true, creationTime: true, fileUrls: true })
     .extend({
-        images: z.array(z.instanceof(File)),
+        files: z.array(z.instanceof(File)),
     });

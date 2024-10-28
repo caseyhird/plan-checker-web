@@ -15,7 +15,7 @@ export async function DELETE({ params }: RequestEvent) {
 	}
 
 	// Delete files from Supabase storage
-	await Promise.all(project.imageUrls?.map(image => deleteFile(image)) ?? []);
+	await Promise.all(project.fileUrls?.map(file => deleteFile(file)) ?? []);
 
 	// Delete project metadata from Supabase
 	await deleteProject(params.id);
