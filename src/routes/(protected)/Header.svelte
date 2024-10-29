@@ -9,6 +9,8 @@
 	import UsersRound from "lucide-svelte/icons/users-round";
 	import Settings from "lucide-svelte/icons/settings";
 	import { type ProfileType } from "$lib/ent/profiles/schema.js";
+	import HelpCircle from "lucide-svelte/icons/circle-help";	
+	import LogOut from "lucide-svelte/icons/log-out";
 	
 	export let profile: ProfileType;	
 
@@ -52,15 +54,27 @@
 		<DropdownMenu.Label>{name}</DropdownMenu.Label>
 		<DropdownMenu.Separator />
 		<DropdownMenu.Item>
+			<a href="/" class="text-muted-foreground hover:text-foreground flex items-center gap-4 px-2.5">
+				<svelte:component this={House} class="h-5 w-5" /> Home
+			</a>
+		</DropdownMenu.Item>
+		<DropdownMenu.Item>
 			<a href="/settings" class="text-muted-foreground hover:text-foreground flex items-center gap-4 px-2.5">
 				<svelte:component this={Settings} class="h-5 w-5" /> Settings
 			</a>
 		</DropdownMenu.Item>
-		<DropdownMenu.Item>Support</DropdownMenu.Item>
+		<DropdownMenu.Item>
+			<a href="/support" class="text-muted-foreground hover:text-foreground flex items-center gap-4 px-2.5">
+				<svelte:component this={HelpCircle} class="h-5 w-5" /> Support	
+			</a>
+		</DropdownMenu.Item>
 		<DropdownMenu.Separator />
 		<DropdownMenu.Item>
-			<form action="/auth/logout">
-				<button type="submit">Logout</button>
+			<form action="/auth/logout" class="flex items-center gap-4 px-2.5">
+				<button type="submit" class="flex items-center gap-4 text-muted-foreground hover:text-foreground">
+					<svelte:component this={LogOut} class="h-5 w-5" />
+					Logout
+				</button>
 			</form>
 		</DropdownMenu.Item>
 	  </DropdownMenu.Content>
