@@ -1,27 +1,24 @@
-import { PDFDocument } from 'pdf-lib';
 import { error } from '@sveltejs/kit';
 import type { RequestEvent } from './$types.d.ts';
+import { getProject } from '$lib/ent/projects/read_api.server.js';
 
-export async function load({ params, fetch }: RequestEvent) {
+export async function load({ params }: RequestEvent) {
     try {
-        // Here you would typically fetch your PDF from a database or file system
-        // This is a placeholder for your actual PDF fetching logic
-        // Hardcoded for now
-        const pdfFileName = "/plans_5214DiamnondHts.pdf";
-        // fetch bytes first
-        const pdfBytes = await fetch(pdfFileName).then(res => res.arrayBuffer());
-        const pdfDoc = await PDFDocument.load(pdfBytes);
-        
-        // Get basic PDF info
-        const pageCount = pdfDoc.getPageCount();
-        const pages = pdfDoc.getPages();
-        const firstPage = pages[0];
-        const { width, height } = firstPage.getSize();
+        const project = await getProject(params.id);
+        if (!project) {
+            throw error(404, `Project ${params.id} not found`);
+        }
+        // TODO: handle multiple files
+        const pdfURL = project.fileUrls?.[0];
+        if (!pdfURL) {
+            throw error(404, `PDF not found for project ${params.id}`);
+        }
+        if (!pdfURL.endsWith('.pdf')) {
+            throw error(404, `First file for project ${params.id} is not a PDF`);
+        }
 
         return {
-            pageCount,
-            dimensions: { width, height },
-            id: params.id
+            pdfURL,
         };
     } catch (err) {
         console.error(err);

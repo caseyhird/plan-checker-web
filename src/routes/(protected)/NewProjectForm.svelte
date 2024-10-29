@@ -28,7 +28,7 @@
     const handleImageChange = (event: Event) => {
         const files = (event.target as HTMLInputElement).files;
         if (files) {
-            $formData.images = [...$formData.images, ...files];
+            $formData.files = [...$formData.files, ...files];
         }
     };
 </script>
@@ -73,7 +73,7 @@
                 <Form.FieldErrors />
             </Form.Field>
 
-            <Form.Field form={formInfo} name="images">
+            <Form.Field form={formInfo} name="files">
                 <Form.Control let:attrs>
                     <Form.Label>Plans</Form.Label>
                     <Input type="file" multiple accept="application/pdf" {...attrs} on:change={handleImageChange} class="border rounded w-full p-2" />
@@ -82,14 +82,14 @@
             </Form.Field>
 
             <!-- Display Uploaded Images -->
-            {#if $formData.images.length > 0}
+            {#if $formData.files.length > 0}
                 <div class="mt-4 space-y-2">
                     <div class="grid grid-cols-3 gap-4">
-                        {#each $formData.images as image (image)}
-                            {@const imageUrl = image.name.endsWith('.pdf') ? '/plans_5214DiamnondHts/plans_5214DiamnondHts-01.png' : URL.createObjectURL(image)}
+                        {#each $formData.files as file (file)}
+                            {@const fileUrl = file.name.endsWith('.pdf') ? '/plans_5214DiamnondHts/plans_5214DiamnondHts-01.png' : URL.createObjectURL(file)}
                             <div class="relative w-full h-24 rounded overflow-hidden border">
 
-                                <img src={imageUrl} alt="Preview" class="object-cover w-full h-full" />
+                                <img src={fileUrl} alt="Preview" class="object-cover w-full h-full" />
                             </div>
                         {/each}
                     </div>

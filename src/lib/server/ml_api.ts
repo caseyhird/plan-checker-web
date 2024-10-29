@@ -1,7 +1,8 @@
-// TODO: return type
-export async function generateAnalysis(images: File[]) {
+export type AnalysisResult = { response: string, error: string | null };
+
+export async function generateAnalysis(files: File[]): Promise<AnalysisResult> {
     const form = new FormData();
-    images.forEach((file) => {
+    files.forEach((file) => {
         form.append('files', file, file.name);
     });
 
@@ -10,7 +11,7 @@ export async function generateAnalysis(images: File[]) {
         const url = import.meta.env.VITE_ML_API_USE_LOCAL === 'true' ? 
             import.meta.env.VITE_LOCAL_ML_API_URL : import.meta.env.VITE_ML_API_URL;
         if (!url) {
-            return { error: 'ML API URL not set' };
+            return { response: '', error: 'ML API URL not set' };
         }
 
         const response = await fetch(url, {
@@ -23,9 +24,9 @@ export async function generateAnalysis(images: File[]) {
         }
 
         const result = await response.json();
-        return { "response": result.response };
+        return { response: result.response as string, error: null };
 
     } catch (error) {
-        return { error: 'Failed to generate analysis' };
+        return { response: '', error: 'Failed to generate analysis' };
     }
 }
