@@ -11,12 +11,12 @@ export const projects = pgTable("projects", {
 	creationTime: timestamp("creation_time", { withTimezone: true, mode: 'string' }).default(sql`(now() AT TIME ZONE 'utc'::text)`),
 	analysis: json(),
 	fileUrls: text("file_urls").array(),
-	userId: uuid("user_id").default(sql`auth.uid()`).notNull(),
+	ownerId: uuid("owner_id").default(sql`auth.uid()`).notNull(),
 },
 (table) => {
 	return {
 		projectsUserIdFkey1: foreignKey({
-			columns: [table.userId],
+			columns: [table.ownerId],
 			foreignColumns: [profiles.id],
 			name: "projects_user_id_fkey1"
 		}).onUpdate("cascade").onDelete("cascade"),

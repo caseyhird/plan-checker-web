@@ -59,7 +59,7 @@ export const actions = {
 			description: form.data.description,
 			analysis: analysis.response,
 			fileUrls,
-			userId: locals.user.id // TODO: handle with db default?
+			ownerId: locals.user.id // TODO: handle with db default?
 		};
 		const new_project = await createProject(project);
 		if (new_project) {

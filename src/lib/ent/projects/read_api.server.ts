@@ -4,7 +4,7 @@ import { db } from '$lib/ent/db.server.js';
 
 export const getProjects = async (userId: string): Promise<ProjectType[]> => {
     try {
-        return await db.select().from(projects).where(eq(projects.userId, userId));
+        return await db.select().from(projects).where(eq(projects.ownerId, userId));
     } catch (error) {
         // TODO: handle error
         console.error(error);
