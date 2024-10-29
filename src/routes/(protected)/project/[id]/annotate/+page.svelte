@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onMount } from 'svelte';
-    import { Type, Image, Save, ChevronLeft, ChevronRight } from 'lucide-svelte';
+    import { Type, Image, Save, ChevronLeft, ChevronRight, LoaderCircle } from 'lucide-svelte';
     import type { PDFDocumentProxy } from 'pdfjs-dist';
     import { type PDFPage, PDFDocument } from 'pdf-lib';
     import { type AnnotationBase, type TextAnnotation, isTextAnnotation, AnnotationState } from './types.client.js';
@@ -10,6 +10,7 @@
     export let data;
 
     let isLoading = false;
+    let isSaving = false;
     
     // PDF viewer
     let canvas: HTMLCanvasElement;
@@ -139,6 +140,7 @@
       if (!pdfDoc) return;
 
       try {
+        isSaving = true;
         // Refetch pdf. Saving bytes for later causes weird issues, and the file should be browser cached anyway
         const response = await fetch(data.pdfURL);
         const pdfBytes = await response.arrayBuffer();
@@ -156,13 +158,13 @@
 
         const modifiedPdfBytes = await pdfLibDoc.save();
         const blob = new Blob([modifiedPdfBytes], { type: 'application/pdf' });
-        const newUrl = URL.createObjectURL(blob);
-        
-        const a = document.createElement('a');
-        a.href = newUrl;
-        a.download = 'annotated-document.pdf';
-        a.click();
-        URL.revokeObjectURL(newUrl);
+        const formData = new FormData();
+        formData.append('pdfFile', blob, 'annotated-document.pdf');
+        await fetch(`?/saveAnnotations`, {
+            method: 'POST',
+            body: formData
+        });
+        isSaving = false;
       } catch (error) {
         console.error('Error saving PDF:', error);
       }
@@ -174,7 +176,10 @@
         const pdfjs = await loadPdfJs();
         ctx = canvas.getContext('2d');
         
-        const response = await fetch(data.pdfURL);
+        // Add cache bust to pdfURL to prevent browser from using cached version
+        // TODO: this is a hack, find a better way
+        const pdfUrlWithCacheBust = `${data.pdfURL}?t=${Date.now()}`;
+        const response = await fetch(pdfUrlWithCacheBust);
         const pdfBytes = await response.arrayBuffer();
         const loadedPdf = await pdfjs.getDocument(pdfBytes).promise;
         pdfDoc = loadedPdf;
@@ -223,8 +228,13 @@
           class="icon-button" 
           on:click={handleSave}
           title="Save PDF"
+          disabled={isSaving}
         >
-          <Save />
+          {#if isSaving}
+            <LoaderCircle class="animate-spin" />
+          {:else}
+            <Save />
+          {/if}
         </button>
       </div>
     </div>

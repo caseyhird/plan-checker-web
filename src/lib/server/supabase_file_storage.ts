@@ -35,6 +35,21 @@ export const getFile = async (filename: string): Promise<Buffer | undefined> => 
     return Buffer.from(await data.arrayBuffer());
 };
 
+export const replaceFile = async (filename: string, newFile: File): Promise<void> => {
+    const { error } = await supabase
+        .storage
+        .from('plan-checker-files')
+        .update(filename, newFile, {
+            cacheControl: '3600',
+            upsert: true
+    })
+
+    if (error) {
+        console.error('Error replacing file:', error);
+        throw new Error('File save failed');
+    }
+};
+
 export const deleteFile = async (filename: string): Promise<void> => {
     const { error } = await supabase.storage.from('plan-checker-files').remove([`${filename}`]);
     
