@@ -7,8 +7,9 @@
     import TextBox from './TextBox.svelte';
     import { saveTextAnnotation } from './PDFUtils.client.js';
     
-    export let url = '/plans_5214DiamnondHts.pdf';
-    // export let url = '/test_vertical.pdf';
+    export let data;
+
+    let isLoading = false;
     
     // PDF viewer
     let canvas: HTMLCanvasElement;
@@ -17,6 +18,7 @@
     let pageNum = 1;
     let pageRendering = false;
     let pageNumPending: number | null = null;
+    // TODO: make this dynamic based on page size
     let scale = 1;
     let pageCount = 0;
 
@@ -138,7 +140,7 @@
 
       try {
         // Refetch pdf. Saving bytes for later causes weird issues, and the file should be browser cached anyway
-        const response = await fetch(url);
+        const response = await fetch(data.pdfURL);
         const pdfBytes = await response.arrayBuffer();
         const pdfLibDoc = await PDFDocument.load(pdfBytes);
 
@@ -168,16 +170,18 @@
   
     onMount(async () => {
       try {
+        isLoading = true;
         const pdfjs = await loadPdfJs();
         ctx = canvas.getContext('2d');
         
-        const response = await fetch(url);
+        const response = await fetch(data.pdfURL);
         const pdfBytes = await response.arrayBuffer();
         const loadedPdf = await pdfjs.getDocument(pdfBytes).promise;
         pdfDoc = loadedPdf;
         pageCount = loadedPdf.numPages;
         
         renderPage(pageNum);
+        isLoading = false;
       } catch (error) {
         console.error('Error initializing PDF viewer:', error);
       }
@@ -226,6 +230,9 @@
     </div>
     
     <div class="canvas-container" role="presentation">
+      {#if isLoading}
+        <div class="loading-indicator">Loading...</div>
+      {/if}
       <canvas 
         bind:this={canvas}
         on:click={handleCanvasClick}

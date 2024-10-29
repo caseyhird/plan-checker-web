@@ -45,6 +45,7 @@ export async function saveTextAnnotation(annotation: TextAnnotation, pdfLibDoc: 
                 let pdfX = 0;
                 let pdfY = 0;
                 
+                // TODO: handle other rotations
                 switch (rotation.angle) {
                     case 270:
                         pdfX = currentPage.getWidth() - (annotation.y + totalLinesRendered * lineHeight) + PDF_X_ADJUSTMENT;
