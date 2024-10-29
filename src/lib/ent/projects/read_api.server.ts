@@ -2,6 +2,7 @@ import { eq } from 'drizzle-orm'
 import { projects, type ProjectType } from './schema.js'
 import { db } from '$lib/ent/db.server.js';
 import { profilesToProjects } from '../profilesToProjects/schema.js';
+import { profiles } from '../profiles/schema.js';
 
 export const getProject = async (id: string): Promise<ProjectType | null> => {
     try {
@@ -27,14 +28,19 @@ export const getProjectsForOwner = async (ownerId: string): Promise<ProjectType[
     }
 };
 
-export const getProjectsForCollaborator = async (collaboratorId: string): Promise<ProjectType[]> => {
+export const getProjectsForCollaborator = async (collaboratorId: string): Promise<{project: ProjectType, ownerName: string}[]> => {
     try {
+        // get project owner name as well
         const results = await db.select().from(projects).innerJoin(
             profilesToProjects, 
             eq(projects.id, profilesToProjects.projectId)
-        ).where(eq(profilesToProjects.profileId, collaboratorId));
+        ).where(eq(profilesToProjects.profileId, collaboratorId))
+        .innerJoin(profiles, eq(projects.ownerId, profiles.id));
         
-        return results.map((result) => result.projects);
+        return results.map((result) => ({
+            project: result.projects, 
+            ownerName: (result.profiles.firstName ?? '') + ' ' + (result.profiles.lastName ?? '')
+        }));
     } catch (error) {
         // TODO: handle error
         console.error(error);

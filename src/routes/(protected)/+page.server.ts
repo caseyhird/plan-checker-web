@@ -20,8 +20,11 @@ export async function load({ locals }: RequestEvent) {
 		throw redirect(302, '/auth');
 	}
 
-	const ownerProjects: ProjectType[] = await getProjectsForOwner(locals.user.id);
-	const collaboratorProjects: ProjectType[] = await getProjectsForCollaborator(locals.user.id);
+	const ownerProjects: {project: ProjectType, ownerName: string}[] = (await getProjectsForOwner(locals.user.id)).map(project => ({
+		project,
+		ownerName: (profile.firstName ?? '') + ' ' + (profile.lastName ?? '')
+	}));
+	const collaboratorProjects: {project: ProjectType, ownerName: string}[] = await getProjectsForCollaborator(locals.user.id);
 	const newProjectForm = await superValidate(zod(newProjectZodSchema));
 
 	return {
