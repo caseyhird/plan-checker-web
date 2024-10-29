@@ -17,8 +17,11 @@
             <Button href="/auth/login">Login</Button>
             <Button href="/auth/register">Signup</Button>
             {#if isDev}
-                <form action="?/devLogin" method="POST">
-                    <Button type="submit">Dev login</Button>
+                <form action="?/devLogin1" method="POST">
+                    <Button type="submit">Dev login 1</Button>
+                </form>
+                <form action="?/devLogin2" method="POST">
+                    <Button type="submit">Dev login 2</Button>
                 </form>
             {/if}
         </div>
