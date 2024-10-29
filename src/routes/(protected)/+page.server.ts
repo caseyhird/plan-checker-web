@@ -1,4 +1,4 @@
-import { getProjects } from '$lib/ent/projects/read_api.server.js';
+import { getProjectsForOwner, getProjectsForCollaborator } from '$lib/ent/projects/read_api.server.js';
 import { createProject } from '$lib/ent/projects/write_api.server.js';
 import { superValidate } from 'sveltekit-superforms';
 import { zod } from 'sveltekit-superforms/adapters';
@@ -20,12 +20,14 @@ export async function load({ locals }: RequestEvent) {
 		throw redirect(302, '/auth');
 	}
 
-	const projects: ProjectType[] = await getProjects(locals.user.id);
+	const ownerProjects: ProjectType[] = await getProjectsForOwner(locals.user.id);
+	const collaboratorProjects: ProjectType[] = await getProjectsForCollaborator(locals.user.id);
 	const newProjectForm = await superValidate(zod(newProjectZodSchema));
 
 	return {
 		profile,
-		projects,	
+		ownerProjects,
+		collaboratorProjects,
 		newProjectForm
 	};
 }

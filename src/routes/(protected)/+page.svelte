@@ -1,5 +1,4 @@
 <script lang="ts">
-	import Header from './Header.svelte';
 	import ActionButtons from './ActionButtons.svelte';
 	import ProjectsTable from './ProjectsTable.svelte';
 	import * as Card from "$lib/components/ui/card/index.js";
@@ -10,24 +9,36 @@
 	export let data;
 	let newProjectModalOpen = false;
 
-	const numProjects = data.projects.length;
+	const tabs = [
+		{
+			label: 'All Projects',
+			projects: data.ownerProjects.concat(data.collaboratorProjects),
+		},
+		{
+			label: 'My Projects',
+			projects: data.ownerProjects,
+		},
+		{
+			label: 'Shared with me',
+			projects: data.collaboratorProjects,
+		},
+	];
 </script>
 
 <div class="flex flex-col h-full">
 	<!-- <Header profile={data.profile} /> -->
 	<div class="flex-1 overflow-hidden p-4">
-		<Tabs.Root value="all" class="h-full flex flex-col">
+		<Tabs.Root value="All Projects" class="h-full flex flex-col">
 			<div class="flex items-center justify-between max-w-full mb-4">
 				<Tabs.List>
-					<Tabs.Trigger value="all">All</Tabs.Trigger>
-					<Tabs.Trigger value="active">Active</Tabs.Trigger>
-					<Tabs.Trigger value="draft">Draft</Tabs.Trigger>
-					<Tabs.Trigger value="archived" class="hidden sm:flex">Archived</Tabs.Trigger>
+					{#each tabs as tab}
+						<Tabs.Trigger value={tab.label}>{tab.label}</Tabs.Trigger>
+					{/each}
 				</Tabs.List>
 				<ActionButtons bind:newProjectModalOpen />
 			</div>
-
-			<Tabs.Content value="all" class="flex-1 overflow-hidden">
+			{#each tabs as tab}
+				<Tabs.Content value={tab.label} class="flex-1 overflow-hidden">
 				<Card.Root class="h-full flex flex-col">
 					<Card.Header>
 						<Card.Title>Projects</Card.Title>
@@ -35,19 +46,17 @@
 					</Card.Header>
 					<Card.Content class="flex-1 overflow-hidden">
 						<div class="h-full overflow-auto">
-							<ProjectsTable projects={data.projects} />
-						</div>
-					</Card.Content>
-					<Card.Footer>
-						<div class="text-muted-foreground text-xs">
-							Showing <strong>1-{numProjects}</strong> of <strong>{numProjects}</strong> projects
-						</div>
-					</Card.Footer>
-				</Card.Root>
-			</Tabs.Content>
-			<Tabs.Content value="active"><p>Active</p></Tabs.Content>
-			<Tabs.Content value="draft"><p>Draft</p></Tabs.Content>
-			<Tabs.Content value="archived"><p>Archived</p></Tabs.Content>
+							<ProjectsTable projects={tab.projects} />
+							</div>
+						</Card.Content>
+						<Card.Footer>
+							<div class="text-muted-foreground text-xs">
+								Showing <strong>{tab.projects.length > 0 ? '1' : '0'}-{tab.projects.length}</strong> of <strong>{tab.projects.length}</strong> projects
+							</div>
+						</Card.Footer>
+					</Card.Root>
+				</Tabs.Content>
+			{/each}
 		</Tabs.Root>
 	</div>
 
