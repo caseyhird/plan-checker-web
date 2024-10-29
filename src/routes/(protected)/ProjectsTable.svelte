@@ -6,7 +6,9 @@
     import { goto } from "$app/navigation";
     import { type ProjectType } from "$lib/ent/projects/schema.js";
   
-    export let projects: {project: ProjectType, ownerName: string}[] = [];
+    export let currentProfileId: string;
+    export let projects: {project: ProjectType, owner: {id: string, name: string}}[] = [];
+    export let onShareProject: ((id: string) => void) | null = null;
 
     const deleteProject = async (id: string) => {
       projects = projects.filter(project => project.project.id !== id);
@@ -34,7 +36,7 @@
             <img alt="Product" class="aspect-square rounded-md object-cover" height="64" src={!isPDF && project.project.fileUrls ? (project.project.fileUrls[0]) : '/plans_5214DiamnondHts/plans_5214DiamnondHts-01.png'} width="64" />
           </Table.Cell>
           <Table.Cell class="font-medium">{project.project.name}</Table.Cell>
-          <Table.Cell>{project.ownerName}</Table.Cell>
+          <Table.Cell>{project.owner.name}</Table.Cell>
           <Table.Cell class="hidden md:table-cell">
             {
               project.project.creationTime ? new Date(project.project.creationTime).toLocaleString('en-US', {
@@ -56,7 +58,9 @@
               </DropdownMenu.Trigger>
               <DropdownMenu.Content align="end">
                 <DropdownMenu.Label>Actions</DropdownMenu.Label>
-                <DropdownMenu.Item>Edit</DropdownMenu.Item>
+                {#if onShareProject && project.owner.id === currentProfileId}
+                  <DropdownMenu.Item on:click={() => onShareProject(project.project.id)}>Share</DropdownMenu.Item>
+                {/if}
                 <DropdownMenu.Item on:click={() => deleteProject(project.project.id)}>Delete</DropdownMenu.Item>
               </DropdownMenu.Content>
             </DropdownMenu.Root>

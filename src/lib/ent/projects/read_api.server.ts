@@ -28,7 +28,7 @@ export const getProjectsForOwner = async (ownerId: string): Promise<ProjectType[
     }
 };
 
-export const getProjectsForCollaborator = async (collaboratorId: string): Promise<{project: ProjectType, ownerName: string}[]> => {
+export const getProjectsForCollaborator = async (collaboratorId: string): Promise<{project: ProjectType, owner: {id: string, name: string}}[]> => {
     try {
         // get project owner name as well
         const results = await db.select().from(projects).innerJoin(
@@ -39,7 +39,10 @@ export const getProjectsForCollaborator = async (collaboratorId: string): Promis
         
         return results.map((result) => ({
             project: result.projects, 
-            ownerName: (result.profiles.firstName ?? '') + ' ' + (result.profiles.lastName ?? '')
+            owner: {
+                id: result.profiles.id,
+                name: (result.profiles.firstName ?? '') + ' ' + (result.profiles.lastName ?? '')
+            }
         }));
     } catch (error) {
         // TODO: handle error

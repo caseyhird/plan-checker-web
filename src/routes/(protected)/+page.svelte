@@ -5,10 +5,15 @@
 	import * as Tabs from "$lib/components/ui/tabs/index.js";
 	import Modal from './Modal.svelte';
 	import NewProjectForm from './NewProjectForm.svelte';
+	import * as Select from "$lib/components/ui/select/index.js";
+	import { Button } from "$lib/components/ui/button/index.js";
+	import ShareProjectForm from './ShareProjectForm.svelte';
+
 	
 	export let data;
 	let newProjectModalOpen = false;
-
+	let shareProjectID: string | null = null;
+	
 	const tabs = [
 		{
 			label: 'All Projects',
@@ -46,8 +51,8 @@
 					</Card.Header>
 					<Card.Content class="flex-1 overflow-hidden">
 						<div class="h-full overflow-auto">
-							<ProjectsTable projects={tab.projects} />
-							</div>
+							<ProjectsTable currentProfileId={data.profile.id} projects={tab.projects} onShareProject={(id) => shareProjectID = id} />
+						</div>
 						</Card.Content>
 						<Card.Footer>
 							<div class="text-muted-foreground text-xs">
@@ -62,5 +67,13 @@
 
 	<Modal open={newProjectModalOpen} onClose={() => newProjectModalOpen = false}>
 		<NewProjectForm data={data.newProjectForm} onSubmit={() => newProjectModalOpen = false} />
+	</Modal>
+	<Modal open={shareProjectID !== null} onClose={() => shareProjectID = null}>
+		<ShareProjectForm
+			data={data}
+			project={data.ownerProjects.find(project => project.project.id === shareProjectID)?.project}
+			potentialCollaborators={data.potentialCollaborators}
+			onShare={() => shareProjectID = null}
+		/>
 	</Modal>
 </div>
