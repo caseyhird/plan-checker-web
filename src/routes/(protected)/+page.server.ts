@@ -6,7 +6,7 @@ import { newProjectZodSchema } from '$lib/ent/projects/schema.js';
 import { type NewProjectType, type ProjectType } from '$lib/ent/projects/schema.js';
 import { fail, redirect, type RequestEvent } from '@sveltejs/kit';
 import { saveFiles } from '$lib/server/supabase_file_storage.js';		
-import { generateAnalysis } from '$lib/server/ml_api.js';
+import { generateAnalysis, type AnalysisResult } from '$lib/server/ml_api.js';
 import { getProfile } from '$lib/ent/profiles/read_api.server.js';
 import type { ProfileType } from '$lib/ent/profiles/schema.js';
 
@@ -44,10 +44,14 @@ export const actions = {
 		}
 
 		// TODO: make concurrent
-		// const analysis = await generateAnalysis(form.data.images);
-		// Wait for 2 sec then return fake analysis
-		//await new Promise(resolve => setTimeout(resolve, 2000));
-		const analysis = { response: "cheese", error: null };
+		let analysis: AnalysisResult;
+		const useMLAPI = import.meta.env.VITE_ML_API_USE_API === 'true';
+		if (useMLAPI) {
+			analysis = await generateAnalysis(form.data.files);
+		} else {
+			// CHEESE
+			analysis = { response: "cheese", error: null };
+		}
 		const fileUrls = await saveFiles(form.data.files, locals.user.id);
 
 		if (analysis?.error) {
