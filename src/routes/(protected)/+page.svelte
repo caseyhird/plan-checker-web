@@ -5,14 +5,13 @@
 	import * as Tabs from "$lib/components/ui/tabs/index.js";
 	import Modal from './Modal.svelte';
 	import NewProjectForm from './NewProjectForm.svelte';
-	import * as Select from "$lib/components/ui/select/index.js";
-	import { Button } from "$lib/components/ui/button/index.js";
 	import ShareProjectForm from './ShareProjectForm.svelte';
+    import type { ProjectType } from '$lib/ent/projects/schema.js';
 
 	
 	export let data;
 	let newProjectModalOpen = false;
-	let shareProjectID: string | null = null;
+	let sharedProject: ProjectType | null = null;
 	
 	const tabs = [
 		{
@@ -51,7 +50,7 @@
 					</Card.Header>
 					<Card.Content class="flex-1 overflow-hidden">
 						<div class="h-full overflow-auto">
-							<ProjectsTable currentProfileId={data.profile.id} projects={tab.projects} onShareProject={(id) => shareProjectID = id} />
+							<ProjectsTable currentProfileId={data.profile.id} projects={tab.projects} onShareProject={(id) => sharedProject = tab.projects.find(project => project.project.id === id)?.project ?? null} />
 						</div>
 						</Card.Content>
 						<Card.Footer>
@@ -68,12 +67,13 @@
 	<Modal open={newProjectModalOpen} onClose={() => newProjectModalOpen = false}>
 		<NewProjectForm data={data.newProjectForm} onSubmit={() => newProjectModalOpen = false} />
 	</Modal>
-	<Modal open={shareProjectID !== null} onClose={() => shareProjectID = null}>
-		<ShareProjectForm
-			data={data}
-			project={data.ownerProjects.find(project => project.project.id === shareProjectID)?.project}
-			potentialCollaborators={data.potentialCollaborators}
-			onShare={() => shareProjectID = null}
-		/>
-	</Modal>
+	{#if sharedProject}
+		<Modal open={sharedProject !== null} onClose={() => sharedProject = null}>
+			<ShareProjectForm
+				project={sharedProject}
+				potentialCollaborators={data.potentialCollaborators}
+				onShare={() => sharedProject = null}
+			/>
+		</Modal>
+	{/if}
 </div>

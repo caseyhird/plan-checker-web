@@ -282,40 +282,7 @@
       {#if isSidebarVisible}
           <Sidebar bind:checkedCodeTypes={checkedCodeTypes} annotations = {annotations.filter(a => a.pageNum === pageNum).filter(isTextAnnotation).filter(a => checkedCodeTypes[a.code])} on:annotationSelect={handleAnnotationSelect} />
       {/if}
-      <div class="tools">
-        <button 
-          class="icon-button" 
-          class:active={currentTool === ToolType.Text} 
-          on:click={() => handleToolSelect(ToolType.Text)}
-          title="Add Text"
-        >
-          <Type />
-        </button>
-        
-        <button 
-          class="icon-button" 
-          class:active={currentTool === ToolType.Image} 
-          on:click={() => handleToolSelect(ToolType.Image)}
-          title="Add Image"
-        >
-          <Image />
-        </button>
-        
-        <button 
-          class="icon-button" 
-          on:click={handleSave}
-          title="Save PDF"
-          disabled={isSaving}
-        >
-          {#if isSaving}
-            <LoaderCircle class="animate-spin" />
-          {:else}
-            <Save />
-          {/if}
-        </button>
-      </div>
     
-    <div class="canvas-container" role="presentation">
       {#if isLoading}
         <div class="loading-indicator">Loading...</div>
       {/if}
@@ -377,7 +344,7 @@
       padding: 1rem;
       transition: margin-left 0.3s ease;
   }
-
+  
   .pdf-viewer.with-sidebar {
       margin-left: 25%;
   }
