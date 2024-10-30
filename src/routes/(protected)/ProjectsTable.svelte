@@ -6,10 +6,12 @@
     import { goto } from "$app/navigation";
     import { type ProjectType } from "$lib/ent/projects/schema.js";
   
-    export let projects: ProjectType[] = [];
+    export let currentProfileId: string;
+    export let projects: {project: ProjectType, owner: {id: string, name: string}}[] = [];
+    export let onShareProject: ((id: string) => void) | null = null;
 
     const deleteProject = async (id: string) => {
-      projects = projects.filter(project => project.id !== id);
+      projects = projects.filter(project => project.project.id !== id);
       await fetch(`/project/${id}`, { method: 'DELETE' });
     }
 </script>
@@ -19,24 +21,25 @@
       <Table.Row>
         <Table.Head class="hidden w-[100px] sm:table-cell"><span class="sr-only">Image</span></Table.Head>
         <Table.Head>Name</Table.Head>
+        <Table.Head>Owner</Table.Head>
         <Table.Head class="hidden md:table-cell">Created</Table.Head>
-        <Table.Head class="hidden md:table-cell">Last Updated</Table.Head>
         <Table.Head><span class="sr-only">Actions</span></Table.Head>
       </Table.Row>
     </Table.Header>
     <Table.Body>
       {#each projects as project}
         <!-- CHEESE -->
-        {@const isPDF = project.fileUrls?.every(url => url.endsWith('.pdf'))}
-        <Table.Row on:click={() => goto(`/project/${project.id}`)}>
+        {@const isPDF = project.project.fileUrls?.every(url => url.endsWith('.pdf'))}
+        <Table.Row on:click={() => goto(`/project/${project.project.id}`)}>
           <Table.Cell class="hidden sm:table-cell">
 
-            <img alt="Product" class="aspect-square rounded-md object-cover" height="64" src={!isPDF && project.fileUrls ? (project.fileUrls[0]) : '/plans_5214DiamnondHts/plans_5214DiamnondHts-01.png'} width="64" />
+            <img alt="Product" class="aspect-square rounded-md object-cover" height="64" src={!isPDF && project.project.fileUrls ? (project.project.fileUrls[0]) : '/plans_5214DiamnondHts/plans_5214DiamnondHts-01.png'} width="64" />
           </Table.Cell>
-          <Table.Cell class="font-medium">{project.name}</Table.Cell>
+          <Table.Cell class="font-medium">{project.project.name}</Table.Cell>
+          <Table.Cell>{project.owner.name}</Table.Cell>
           <Table.Cell class="hidden md:table-cell">
             {
-              project.creationTime ? new Date(project.creationTime).toLocaleString('en-US', {
+              project.project.creationTime ? new Date(project.project.creationTime).toLocaleString('en-US', {
                 month: 'short',
                 day: 'numeric',
                 year: 'numeric'
@@ -55,8 +58,10 @@
               </DropdownMenu.Trigger>
               <DropdownMenu.Content align="end">
                 <DropdownMenu.Label>Actions</DropdownMenu.Label>
-                <DropdownMenu.Item>Edit</DropdownMenu.Item>
-                <DropdownMenu.Item on:click={() => deleteProject(project.id ?? '')}>Delete</DropdownMenu.Item>
+                {#if onShareProject && project.owner.id === currentProfileId}
+                  <DropdownMenu.Item on:click={() => onShareProject(project.project.id)}>Share</DropdownMenu.Item>
+                {/if}
+                <DropdownMenu.Item on:click={() => deleteProject(project.project.id)}>Delete</DropdownMenu.Item>
               </DropdownMenu.Content>
             </DropdownMenu.Root>
           </Table.Cell>

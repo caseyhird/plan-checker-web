@@ -4,7 +4,6 @@ import { deleteFile } from '$lib/server/supabase_file_storage.js';
 import { fail } from '@sveltejs/kit';
 import type { RequestEvent } from './$types.d.ts';
 
-// TODO: Implement this
 export async function DELETE({ params }: RequestEvent) {
 	if (!params.id) {
 		return fail(400, { error: 'Project ID is required' });

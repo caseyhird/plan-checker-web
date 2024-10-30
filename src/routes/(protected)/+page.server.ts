@@ -7,7 +7,7 @@ import { type NewProjectType, type ProjectType } from '$lib/ent/projects/schema.
 import { fail, redirect, type RequestEvent } from '@sveltejs/kit';
 import { saveFiles } from '$lib/server/supabase_file_storage.js';		
 import { generateAnalysis, type AnalysisResult } from '$lib/server/ml_api.js';
-import { getProfile } from '$lib/ent/profiles/read_api.server.js';
+import { getPotentialCollaborators, getProfile } from '$lib/ent/profiles/read_api.server.js';
 import type { ProfileType } from '$lib/ent/profiles/schema.js';
 
 export async function load({ locals }: RequestEvent) {
@@ -20,15 +20,24 @@ export async function load({ locals }: RequestEvent) {
 		throw redirect(302, '/auth');
 	}
 
-	const ownerProjects: ProjectType[] = await getProjectsForOwner(locals.user.id);
-	const collaboratorProjects: ProjectType[] = await getProjectsForCollaborator(locals.user.id);
+	const ownerProjects: {project: ProjectType, owner: {id: string, name: string}}[] = (await getProjectsForOwner(locals.user.id)).map(project => ({
+		project,
+		owner: {
+			id: profile.id,
+			name: (profile.firstName ?? '') + ' ' + (profile.lastName ?? '')
+		}
+	}));
+	const collaboratorProjects: {project: ProjectType, owner: {id: string, name: string}}[] = await getProjectsForCollaborator(locals.user.id);
+	const potentialCollaborators = await getPotentialCollaborators(locals.user.id);
+
 	const newProjectForm = await superValidate(zod(newProjectZodSchema));
 
 	return {
 		profile,
 		ownerProjects,
 		collaboratorProjects,
-		newProjectForm
+		newProjectForm,
+		potentialCollaborators
 	};
 }
 
