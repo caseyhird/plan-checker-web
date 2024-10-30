@@ -8,11 +8,29 @@ export enum AnnotationState {
     Resizing = 'resizing',
 }
 
+export enum CodeType {
+    Planning = 'Planning',
+    Building = 'Building',
+    Electrical = 'Electrical',
+    Mechanical = 'Mechanical',
+    Plumbing = 'Plumbing',
+    Green = 'Green',
+    Fire = 'Fire',
+    Other = 'Other',
+}
+
+export enum ToolType {
+    None = 'None',
+    Text = 'Text',
+    Image = 'Image',
+}
+
 export interface AnnotationBase {
     id: string;
     type: string;
     state: AnnotationState;
     pageNum: number;
+    code: CodeType;
     x: number;
     y: number;
     width: number;

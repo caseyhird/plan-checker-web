@@ -1,0 +1,42 @@
+<script lang="ts">     
+	import * as DropdownMenu from "$lib/components/ui/dropdown-menu/index.js";
+	import { Button } from "$lib/components/ui/button/index.js";
+    import { House, Settings, HelpCircle, LogOut } from 'lucide-svelte';
+    export let name: string;
+</script>
+
+<DropdownMenu.Root>
+    <DropdownMenu.Trigger asChild let:builder>
+      <Button builders={[builder]} variant="outline" size="icon" class="overflow-hidden rounded-full">
+        <img src={"/logo.jpeg"} width={36} height={36} alt="Avatar" class="overflow-hidden rounded-full" />
+      </Button>
+    </DropdownMenu.Trigger>
+    <DropdownMenu.Content align="end">
+      <DropdownMenu.Label>{name}</DropdownMenu.Label>
+      <DropdownMenu.Separator />
+      <DropdownMenu.Item>
+          <a href="/" class="text-muted-foreground hover:text-foreground flex items-center gap-4 px-2.5">
+              <svelte:component this={House} class="h-5 w-5" /> Home
+          </a>
+      </DropdownMenu.Item>
+      <DropdownMenu.Item>
+          <a href="/settings" class="text-muted-foreground hover:text-foreground flex items-center gap-4 px-2.5">
+              <svelte:component this={Settings} class="h-5 w-5" /> Settings
+          </a>
+      </DropdownMenu.Item>
+      <DropdownMenu.Item>
+          <a href="/support" class="text-muted-foreground hover:text-foreground flex items-center gap-4 px-2.5">
+              <svelte:component this={HelpCircle} class="h-5 w-5" /> Support	
+          </a>
+      </DropdownMenu.Item>
+      <DropdownMenu.Separator />
+      <DropdownMenu.Item>
+          <form action="/auth/logout" class="flex items-center gap-4 px-2.5">
+              <button type="submit" class="flex items-center gap-4 text-muted-foreground hover:text-foreground">
+                  <svelte:component this={LogOut} class="h-5 w-5" />
+                  Logout
+              </button>
+          </form>
+      </DropdownMenu.Item>
+    </DropdownMenu.Content>
+  </DropdownMenu.Root>

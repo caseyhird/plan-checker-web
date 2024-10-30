@@ -7,7 +7,7 @@
 
 <div class="app">
 	<div class="bg-muted/40 flex min-h-screen w-full flex-col">
-		<Header profile={data.profile} />
+		<Header profile={data.profile}/>
 		<!-- <Sidebar /> -->
 	<main>
 		<slot></slot>
