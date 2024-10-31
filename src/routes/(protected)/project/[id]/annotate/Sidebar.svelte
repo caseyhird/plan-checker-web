@@ -15,8 +15,6 @@
     export let checkedCodeTypes: Record<CodeType, boolean>;
     export let cheeseAnalysis2: any;
 
-    $: console.log('cheeseAnalysis2', cheeseAnalysis2);
-
     // Track expanded state for each code type
     let expandedCodeItems = Object.fromEntries(
         Object.values(CodeType).map((code) => [code, true]),
@@ -66,7 +64,6 @@
 
     let cheeseAnalysis: any = null;
     $: cheeseAnalysis = cheeseParse(cheeseAnalysis2);
-    $: console.log('cheeseAnalysis', cheeseAnalysis);
 </script>
 
 <aside class="sidebar">
@@ -117,7 +114,9 @@
 
                         <!-- Accordion Content -->
                         {#if expandedCodeItems[code] && checkedCodeTypes[code]}
-                            <div class="p-4 pt-0">
+                            <div
+                                class="border border-gray-200 rounded-lg bg-white"
+                            >
                                 <ul class="space-y-2">
                                     {#each annotations.filter((a) => a.code === code) as annotation (annotation.id)}
                                         <li
@@ -136,7 +135,7 @@
             </div>
         </TabsContent>
 
-        <TabsContent value="recommendations">
+        <TabsContent value="recommendations" class="mt-0">
             <div class="space-y-2">
                 <!-- Code Type Tabs -->
                 {#each Object.values(CodeType) as code (code)}
@@ -198,14 +197,29 @@
                                                     ? 'rotate-180'
                                                     : ''}"
                                             />
+                                            <ChevronUp
+                                                class="w-4 h-4 text-gray-500 transition-transform duration-200 {!expandedCodeItems[
+                                                    code
+                                                ]
+                                                    ? 'rotate-180'
+                                                    : ''}"
+                                            />
                                         {/if}
                                     </button>
 
                                     {#if recommendation.isExpanded && checkedCodeTypes[code]}
                                         <div class="p-4 pt-0">
-                                            <p><b>Comment:</b> {recommendation["comment"]}</p>
+                                            <p>
+                                                <b>Comment:</b>
+                                                {recommendation["comment"]}
+                                            </p>
                                             {#if recommendation["recommendation"]}
-                                                <p><b>Recommendation:</b> {recommendation["recommendation"]}</p>
+                                                <p>
+                                                    <b>Recommendation:</b>
+                                                    {recommendation[
+                                                        "recommendation"
+                                                    ]}
+                                                </p>
                                             {/if}
                                         </div>
                                     {/if}
