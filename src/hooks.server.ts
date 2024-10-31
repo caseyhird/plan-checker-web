@@ -17,7 +17,11 @@ export const handle: Handle = async ({ event, resolve }): Promise<Response> => {
 
     const { data, error } = await supabase.auth.getUser(access_token);
     // Check for expired token
-    if (isAuthApiError(error) && error.status === 403 && error.code === 'bad_jwt') {
+    // TODO: figure out why 400 error is being thrown
+    if (
+        isAuthApiError(error) &&
+        (error.status === 403 && error.code === 'bad_jwt' || error.status === 400)
+    ) {
         // Redirect to auth page
         return redirect(302, '/auth');
     }

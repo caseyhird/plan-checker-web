@@ -26,6 +26,7 @@ export enum ToolType {
 }
 
 export interface AnnotationBase {
+    author: string;
     id: string;
     type: string;
     state: AnnotationState;

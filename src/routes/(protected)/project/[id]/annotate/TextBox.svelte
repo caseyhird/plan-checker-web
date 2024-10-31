@@ -130,7 +130,6 @@
         // Update the data while preserving formatting
         if (textboxContent) {
             data.text = textboxContent.innerHTML;
-            console.log(textboxContent.innerHTML);
         }
 
         // Restore the cursor position after the update

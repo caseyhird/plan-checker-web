@@ -7,11 +7,15 @@
     import TextBox from './TextBox.svelte';
     import { saveTextAnnotation } from './PDFUtils.client.js';
     import Sidebar from './Sidebar.svelte'; // import sidebar
-    import { Menu } from 'lucide-svelte';
+    import { PanelLeftOpen, PanelLeftClose } from 'lucide-svelte';
     import ProfileIcon from "$lib/components/profile/profile-icon.svelte";
     export let data;
     import { ToolType, CodeType } from './types.client.js';
     let isLoading = false;
+
+    // TODO: fix the cheese analysis
+    import cheeseAnalysis2 from "./../analysis_2024-10-18_08-26-44_plans_5214DiamnondHts.json";
+    import { int } from 'drizzle-orm/mysql-core';
 
     // TODO: fix this and get profile from data
     const name = "John Doe";
@@ -88,13 +92,13 @@
   
     function onPrevPage() {
       if (pageNum <= 1) return;
-      pageNum--;
+      pageNum = pageNum - 1;
       queueRenderPage(pageNum);
     }
   
     function onNextPage() {
       if (pageNum >= pageCount) return;
-      pageNum++;
+      pageNum = pageNum + 1;
       queueRenderPage(pageNum);
     }
   
@@ -125,9 +129,10 @@
     function createTextBox(x: number, y: number) {
       const id = `textbox-${Date.now()}`;
       const newAnnotation: TextAnnotation = {
+        author: name,
         id,
         type: 'text',
-        text: 'Click to edit',
+        text: '',
         state: AnnotationState.Passive,
         code: currentCode,
         x: x - 5,
@@ -136,7 +141,7 @@
         height: 30,
         pageNum,
         fontSize: 16,
-        fontFamily: 'Helvetica'
+        fontFamily: 'Helvetica',
       };
       
       annotations = [...annotations, newAnnotation];
@@ -183,19 +188,12 @@
       }
     }
 
-    let isSidebarVisible = false;
+    let isSidebarVisible = true;
 
     function toggleSidebar() {
         isSidebarVisible = !isSidebarVisible;
     }
 
-    function handleAnnotationSelect(event: CustomEvent) {
-        const selectedAnnotation = event.detail;
-        // Implement logic to focus on the selected annotation
-        // For example, you could scroll to the annotation or highlight it
-        console.log('Selected annotation:', selectedAnnotation);
-    }
-  
     onMount(async () => {
       try {
         isLoading = true;
@@ -217,13 +215,25 @@
         console.error('Error initializing PDF viewer:', error);
       }
     });
+
+    // use cheeseAnalysis2 for sidebar and create map from pagenum to array of recommendations
+    let cheeseAnalysis: Record<number, any[]> = {};
+    const a = JSON.parse(JSON.stringify(cheeseAnalysis2));
+    for (let i = 1; i <= 10; i++) {
+      cheeseAnalysis[i] = a.filter((a: any) => parseInt(a.source_page) === i);
+    }
 </script>
 
 <div class="page-layout">
   <header class="header">
       <div class="toolbar">
           <button class="icon-button" on:click={toggleSidebar} title="Toggle Sidebar">
-              <Menu />
+              {#if isSidebarVisible}
+                  <PanelLeftClose />
+              {/if}
+              {#if !isSidebarVisible}
+                  <PanelLeftOpen />
+              {/if}
           </button>
           <div class="navigation">
               <button class="icon-button" on:click={onPrevPage} disabled={pageNum <= 1}>
@@ -280,7 +290,12 @@
 
   <main class="main-content">
       {#if isSidebarVisible}
-          <Sidebar bind:checkedCodeTypes={checkedCodeTypes} annotations = {annotations.filter(a => a.pageNum === pageNum).filter(isTextAnnotation).filter(a => checkedCodeTypes[a.code])} on:annotationSelect={handleAnnotationSelect} />
+      {@const inputAnalysis = cheeseAnalysis[pageNum]}
+          <Sidebar 
+            bind:checkedCodeTypes={checkedCodeTypes}
+            annotations = {annotations.filter(a => a.pageNum === pageNum).filter(isTextAnnotation).filter(a => checkedCodeTypes[a.code])} 
+            cheeseAnalysis2={inputAnalysis}
+          />
       {/if}
     
       {#if isLoading}
