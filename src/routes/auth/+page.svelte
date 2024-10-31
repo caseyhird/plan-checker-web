@@ -1,29 +1,52 @@
 <script lang="ts">
-    import { Button } from "$lib/components/ui/button/index.js";
-    import * as Card from "$lib/components/ui/card/index.js";
+	import LoginForm from "./LoginForm.svelte";
+	import { Button } from "$lib/components/ui/button/index.js";
 
-    const isDev = import.meta.env.VITE_MODE === "development";
-
-    // TODO: make this actually look good
+	const isDev = import.meta.env.VITE_MODE === "development";
 </script>
 
-<Card.Root class="mx-auto max-w-sm mt-20">
-    <Card.Header>
-        <Card.Title class="text-2xl">Login or Signup</Card.Title>
-        <Card.Description>Login to an existing account or signup below</Card.Description>
-    </Card.Header>
-    <Card.Content>
-        <div class="grid gap-4">
-            <Button href="/auth/login">Login</Button>
-            <Button href="/auth/register">Signup</Button>
-            {#if isDev}
-                <form action="?/devLogin1" method="POST">
-                    <Button type="submit">Dev login 1</Button>
-                </form>
-                <form action="?/devLogin2" method="POST">
-                    <Button type="submit">Dev login 2</Button>
-                </form>
-            {/if}
-        </div>
-    </Card.Content>
-</Card.Root>
+<div
+	class="container relative hidden h-screen flex-col items-center justify-center md:grid lg:max-w-none lg:grid-cols-2 lg:px-0"
+>
+	<Button
+		href="/auth/register"
+		variant="ghost"
+		class="bg-primary-foreground text-primary absolute right-4 top-4 md:right-8 md:top-8"
+	>
+		Sign Up
+	</Button>
+	<div
+		class="bg-muted relative hidden h-full flex-col p-10 text-white lg:flex dark:border-r"
+	>
+		<div
+			class="absolute inset-0 bg-cover"
+			style="
+				background-image:
+					url(/login_image_3.jpg);"
+		/>
+		<!-- favs: 3, 6, 7 -->
+		<div
+			class="relative z-20 w-full flex justify-center text-lg font-medium"
+		>
+			<h1 class="text-4xl font-bold">Stream</h1>
+		</div>
+		<div
+			class="relative z-20 w-full flex justify-center text-lg font-medium"
+		>
+			<p class="text-lg mt-4">
+				Simplifying code compliance, one plan at a time.
+			</p>
+		</div>
+	</div>
+	<div class="lg:p-8">
+		<LoginForm />
+		{#if isDev}
+			<form action="?/devLogin1" method="POST">
+				<Button type="submit">Dev login 1</Button>
+			</form>
+			<form action="?/devLogin2" method="POST">
+				<Button type="submit">Dev login 2</Button>
+			</form>
+		{/if}
+	</div>
+</div>

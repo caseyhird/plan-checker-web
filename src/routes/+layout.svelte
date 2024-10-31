@@ -1,7 +1,7 @@
 <script>
-
     import '../app.css';
 </script>
-  
 
-<slot />
+<div class="bg-muted/40 flex min-h-screen w-full flex-col">
+	<slot />
+</div>

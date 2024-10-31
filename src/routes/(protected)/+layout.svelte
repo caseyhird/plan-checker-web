@@ -1,18 +1,14 @@
 <script lang="ts">
-	import '../../app.css';
-	import Header from './Header.svelte';	
-	// import Sidebar from './Sidebar.svelte';
+	import Header from './Header.svelte';
+
 	export let data;
 </script>
 
 <div class="app">
-	<div class="bg-muted/40 flex min-h-screen w-full flex-col">
-		<Header profile={data.profile}/>
-		<!-- <Sidebar /> -->
+	<Header profile={data.profile}/>
 	<main>
 		<slot></slot>
 	</main>
-	</div>
 </div>
 
 
