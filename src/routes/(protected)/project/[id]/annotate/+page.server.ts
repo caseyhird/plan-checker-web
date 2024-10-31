@@ -1,11 +1,20 @@
 import { error } from '@sveltejs/kit';
 import type { RequestEvent } from './$types.d.ts';
 import { getProject } from '$lib/ent/projects/read_api.server.js';
+import { getProfile } from '$lib/ent/profiles/read_api.server.js';
 import { fail } from '@sveltejs/kit';
 import { replaceFile } from '$lib/server/supabase_file_storage.js';
 
-export async function load({ params }: RequestEvent) {
+export async function load({ params, locals }: RequestEvent) {
     try {
+        if (!locals.user) {
+            throw error(401, 'Unauthorized: User not logged in');
+        }
+        const profile = await getProfile(locals.user.id);
+        if (!profile) {
+            throw error(404, 'Profile not found');
+        }
+
         const project = await getProject(params.id);
         if (!project) {
             throw error(404, `Project ${params.id} not found`);
@@ -21,6 +30,7 @@ export async function load({ params }: RequestEvent) {
 
         return {
             pdfURL,
+            name: profile.firstName + ' ' + profile.lastName,
         };
     } catch (err) {
         console.error(err);
