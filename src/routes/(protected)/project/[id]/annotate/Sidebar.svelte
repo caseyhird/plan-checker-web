@@ -197,13 +197,6 @@
                                                     ? 'rotate-180'
                                                     : ''}"
                                             />
-                                            <ChevronUp
-                                                class="w-4 h-4 text-gray-500 transition-transform duration-200 {!expandedCodeItems[
-                                                    code
-                                                ]
-                                                    ? 'rotate-180'
-                                                    : ''}"
-                                            />
                                         {/if}
                                     </button>
 
