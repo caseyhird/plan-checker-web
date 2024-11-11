@@ -70,8 +70,7 @@ export const actions = {
 		}
 
 		let project: NewProjectType = {
-			name: form.data.name,
-			description: form.data.description,
+			...form.data,
 			analysis: analysis.response,
 			fileUrls,
 			ownerId: locals.user.id // TODO: handle with db default?

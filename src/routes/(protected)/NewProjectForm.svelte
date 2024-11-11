@@ -64,10 +64,18 @@
                 </Form.Control>
                 <Form.FieldErrors />
             </Form.Field>
+
+            <Form.Field form={formInfo} name="address">
+                <Form.Control let:attrs>
+                    <Form.Label>Address</Form.Label>
+                    <Input {...attrs} bind:value={$formData.address} class="border rounded w-full p-2" />
+                </Form.Control>
+                <Form.FieldErrors />
+            </Form.Field>
             
             <Form.Field form={formInfo} name="description">
                 <Form.Control let:attrs>
-                    <Form.Label>Project Description</Form.Label>
+                    <Form.Label>Description</Form.Label>
                     <Textarea {...attrs} bind:value={$formData.description} class="border rounded w-full p-2" />
                 </Form.Control>
                 <Form.FieldErrors />

@@ -12,6 +12,7 @@ export const projects = pgTable("projects", {
 	analysis: json(),
 	fileUrls: text("file_urls").array(),
 	ownerId: uuid("owner_id").default(sql`auth.uid()`).notNull(),
+	address: text(),
 },
 (table) => {
 	return {
