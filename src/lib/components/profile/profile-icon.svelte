@@ -14,29 +14,39 @@
     <DropdownMenu.Content align="end">
       <DropdownMenu.Label>{name}</DropdownMenu.Label>
       <DropdownMenu.Separator />
+      
+      <!-- Home -->
       <DropdownMenu.Item>
-          <a href="/" class="text-muted-foreground hover:text-foreground flex items-center gap-4 px-2.5">
-              <svelte:component this={House} class="h-5 w-5" /> Home
-          </a>
+        <a href="/" class="text-muted-foreground hover:text-foreground flex items-center gap-4 px-2.5 w-full">
+          <svelte:component this={House} class="h-5 w-5" /> Home
+        </a>
       </DropdownMenu.Item>
+      
+      <!-- Settings -->
       <DropdownMenu.Item>
-          <a href="/settings" class="text-muted-foreground hover:text-foreground flex items-center gap-4 px-2.5">
-              <svelte:component this={Settings} class="h-5 w-5" /> Settings
-          </a>
+        <a href="/settings" class="text-muted-foreground hover:text-foreground flex items-center gap-4 px-2.5 w-full">
+          <svelte:component this={Settings} class="h-5 w-5" /> Settings
+        </a>
       </DropdownMenu.Item>
+      
+      <!-- Support -->
       <DropdownMenu.Item>
-          <a href="/support" class="text-muted-foreground hover:text-foreground flex items-center gap-4 px-2.5">
-              <svelte:component this={HelpCircle} class="h-5 w-5" /> Support	
-          </a>
+        <a href="/support" class="text-muted-foreground hover:text-foreground flex items-center gap-4 px-2.5 w-full">
+          <svelte:component this={HelpCircle} class="h-5 w-5" /> Support
+        </a>
       </DropdownMenu.Item>
+      
       <DropdownMenu.Separator />
+      
+      <!-- Logout -->
       <DropdownMenu.Item>
-          <form action="/auth/logout" class="flex items-center gap-4 px-2.5">
-              <button type="submit" class="flex items-center gap-4 text-muted-foreground hover:text-foreground">
-                  <svelte:component this={LogOut} class="h-5 w-5" />
-                  Logout
-              </button>
-          </form>
+        <form action="/auth/logout" class="flex items-center gap-4 px-2.5">
+          <button type="submit" class="flex items-center gap-4 text-muted-foreground hover:text-foreground">
+            <svelte:component this={LogOut} class="h-5 w-5" />
+            Logout
+          </button>
+        </form>
       </DropdownMenu.Item>
     </DropdownMenu.Content>
   </DropdownMenu.Root>
+  
