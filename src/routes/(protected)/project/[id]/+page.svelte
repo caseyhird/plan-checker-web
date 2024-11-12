@@ -4,60 +4,12 @@
   import CodesDisplayCard from "./CodesDisplayCard.svelte";
   import { type ProjectType } from "$lib/ent/projects/schema.js";
   import { Pencil } from "lucide-svelte";
+  import CheckListTable from "./CheckListTable.svelte";
 
-  import cheeseAnalysis1 from "./analysis_2024-10-17_21-50-24_plans_5214DiamnondHts.json";
-  import cheeseAnalysis2 from "./analysis_2024-10-18_08-26-44_plans_5214DiamnondHts.json";
-  import cheeseAnalysis3 from "./analysis_2024-10-18_10-02-56_plans_311_2779_37th_Avenue.json";
-  import cheeseAnalysis4 from "./analysis_2024-10-18_10-18-55_plans_311_2779_37th_Avenue.json";
-  import cheeseAnalysisElectrical from "./analysis_2024-10-18_14-13-45_plans_5214DiamnondHts_san_francisco-ca-electrical.json";
-  import cheeseAnalysisGreen from "./analysis_2024-10-18_14-17-44_plans_5214DiamnondHts_san_francisco-ca-green.json";
-
-  export let data;
+  export let data: { project: ProjectType };
   let project: ProjectType = data.project as ProjectType;
   let currentIndex = 0;
   let isGalleryOpen = false;
-
-  // CHEESE
-  const tabs = [
-    {
-      name: "Planning",
-      analysis:
-        project.id === "34df2324-a660-4b3e-82ee-8281afbd48a2"
-          ? cheeseAnalysis4
-          : cheeseAnalysis2,
-      prefix: "SFPC Art 1.2",
-    },
-    {
-      name: "Building",
-      analysis: cheeseAnalysis1,
-      prefix: "SFBC",
-    },
-    {
-      name: "Green",
-      analysis: cheeseAnalysisGreen,
-      prefix: "SFGBC",
-    },
-    {
-      name: "Fire",
-      analysis: cheeseAnalysis4,
-      prefix: "SFFC",
-    },
-    {
-      name: "Electrical",
-      analysis: cheeseAnalysisElectrical,
-      prefix: "SFEC",
-    },
-    {
-      name: "Mechanical",
-      analysis: cheeseAnalysis2,
-      prefix: "SFMC",
-    },
-    {
-      name: "Plumbing",
-      analysis: cheeseAnalysis3,
-      prefix: "SFPC Art 1.2",
-    },
-  ];
 
   let fileURLs: string[] = project.fileUrls ?? [];
   const isPDF = fileURLs.every((url) => url.endsWith(".pdf"));
@@ -85,19 +37,6 @@
     if (currentIndex > 0) currentIndex--;
   };
 
-  // Parse the analysis into separate arrays for "Not Up to Code" and "Up to Code"
-  const cheeseParse = (analysis: string) => {
-    // loop through json
-    const json = JSON.parse(analysis);
-    const notUpToCode = json.filter(
-      (item: any) => item.status === "FAIL" || item.status === "WARNING",
-    );
-    const upToCode = json.filter((item: any) => item.status === "PASS");
-
-    return { notUpToCode, upToCode };
-  };
-
-  // const { notUpToCode, upToCode } = cheeseParse(cheeseAnalysis);
 </script>
 
 <div class="container mx-auto p-4">
@@ -150,29 +89,7 @@
     </div>
   </div>
 
-  <Tabs.Root value="Planning">
-    <Tabs.List class="grid w-full grid-cols-7">
-      {#each tabs as tab}
-        <Tabs.Trigger value={tab.name}>{tab.name}</Tabs.Trigger>
-      {/each}
-    </Tabs.List>
-    {#each tabs as tab}
-      <Tabs.Content value={tab.name}>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <CodesDisplayCard
-            codeResults={cheeseParse(JSON.stringify(tab.analysis)).notUpToCode}
-            title="Not Up to Code"
-            prefix={tab.prefix}
-          />
-          <CodesDisplayCard
-            codeResults={cheeseParse(JSON.stringify(tab.analysis)).upToCode}
-            title="Up to Code"
-            prefix={tab.prefix}
-          />
-        </div>
-      </Tabs.Content>
-    {/each}
-  </Tabs.Root>
+  <CheckListTable />
 </div>
 
 <!-- Expanded Gallery Modal -->
