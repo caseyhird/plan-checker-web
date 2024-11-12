@@ -1,11 +1,8 @@
 <script lang="ts">
   import { Button } from "$lib/components/ui/button/index.js";
-  import * as Tabs from "$lib/components/ui/tabs/index.js";
-  import CodesDisplayCard from "./CodesDisplayCard.svelte";
   import { type ProjectType } from "$lib/ent/projects/schema.js";
   import { Pencil } from "lucide-svelte";
   import CheckListTable from "./CheckListTable.svelte";
-
   export let data: { project: ProjectType };
   let project: ProjectType = data.project as ProjectType;
   let currentIndex = 0;
