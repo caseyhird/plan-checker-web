@@ -3,7 +3,7 @@
     import * as DropdownMenu from "$lib/components/ui/dropdown-menu/index.js";
     import { Checkbox } from "$lib/components/ui/checkbox/index.js";
 
-    import dummyChecklist from "./example_results_combined.json";
+    import dummyChecklist from "./example_results_combined_1918.json";
 
     // TODO: sync types with backend
     type ApplicabilityResult = {
@@ -71,10 +71,9 @@
         return item.result.result
             .filter(
                 (requirement) =>
-                    requirement.applies === true &&
-                    requirement.complies !== true,
+                    requirement.applies === true,
             )
-            .map((requirement) => requirement.reason)
+            .map((requirement) => `${requirement.source}: ${requirement.reason}`)
             .join("\n");
     }
 

@@ -83,6 +83,18 @@
           ? new Date(project.creationTime).toLocaleDateString()
           : "N/A"}
       </p>
+      <p>
+        <strong>Zoning Districts:</strong>
+        {project.zoningDistricts?.join(", ")}
+      </p>
+      <p>
+        <strong>Height Bulk Districts:</strong>
+        {project.heightBulkDistricts?.join(", ")}
+      </p>
+      <p>
+        <strong>Special Use Districts:</strong>
+        {project.specialUseDistricts?.join(", ")}
+      </p>
     </div>
   </div>
 
