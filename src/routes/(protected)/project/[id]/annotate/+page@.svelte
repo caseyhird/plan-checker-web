@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import TextBox from "./TextBox.svelte";
+  import type * as PDFJS from "pdfjs-dist";
   import { saveTextAnnotation } from "./PDFUtils.client.js";
   import Sidebar from "./Sidebar.svelte";
   import {
@@ -17,8 +18,6 @@
     Type,
     Image,
     Save,
-    ChevronLeft,
-    ChevronRight,
     LoaderCircle,
     PanelLeftOpen,
     PanelLeftClose,
@@ -30,20 +29,21 @@
 
   export let data;
 
-  let isLoading = false;
   let isSaving = false;
   let isSidebarVisible = true;
 
   // PDF viewer
-  let canvas: HTMLCanvasElement;
-  let ctx: CanvasRenderingContext2D | null = null;
   let pdfDoc: PDFDocumentProxy | null = null;
-  let pageNum = 1;
-  let pageRendering = false;
-  let pageNumPending: number | null = null;
+  let currentPage = 1;
   // TODO: make this dynamic based on page size
-  let scale = 1;
-  let pageCount = 0;
+  let scale = 0.45;
+  let numPages = 0;
+  let containerRect: DOMRect;
+  let pageRefs: HTMLDivElement[] = [];
+
+// Refs
+let containerElement: HTMLDivElement;
+
 
   // Annotations
   let currentTool = ToolType.None;
@@ -53,9 +53,11 @@
     Object.values(CodeType).map((code) => [code, true]),
   ) as Record<CodeType, boolean>;
 
+  // TODO: fix annotations
+  
   // Derived state
   $: displayedAnnotations = allAnnotations
-    .filter((a) => a.pageNum === pageNum)
+    .filter((a) => a.pageNum === currentPage)
     .filter(isTextAnnotation)
     .filter((a) => checkedCodeTypes[a.code]);
 
@@ -65,59 +67,80 @@
   // Container for text boxes
   let textBoxContainer: HTMLElement | null = null;
 
-  async function loadPdfJs() {
-    const pdfjs = await import("pdfjs-dist");
-    pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.js";
-    return pdfjs;
-  }
 
-  async function renderPage(num: number) {
-    if (!pdfDoc || !ctx) return;
+   // Initialize pdf.js
+   const initPDFJS = async () => {
+        const pdfjs = await import("pdfjs-dist");
+        pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.js";
+        return pdfjs;
+    };
 
-    pageRendering = true;
-    try {
-      const page = await pdfDoc.getPage(num);
-      const viewport = page.getViewport({ scale });
-      canvas.height = viewport.height;
-      canvas.width = viewport.width;
+    // Load PDF document
+    const loadPDF = async (pdfjs: typeof PDFJS) => {
+        try {
+            const loadingTask = pdfjs.getDocument(data.pdfURL);
+            const pdf = await loadingTask.promise;
+            pdfDoc = pdf;
+            numPages = pdf.numPages;
+            pageRefs = Array(numPages).fill(null);
 
-      const renderContext = {
-        canvasContext: ctx,
-        viewport,
-      };
+            // Render all pages
+            for (let i = 1; i <= numPages; i++) {
+                await renderPage(i);
+            }
+        } catch (error) {
+            console.error("Error loading PDF:", error);
+        }
+    };
 
-      await page.render(renderContext).promise;
-      pageRendering = false;
+    const renderPage = async (pageNumber: number) => {
+        if (!pdfDoc || !pageRefs[pageNumber - 1]) return;
 
-      if (pageNumPending !== null) {
-        renderPage(pageNumPending);
-        pageNumPending = null;
-      }
-    } catch (error) {
-      console.error("Error rendering page:", error);
-      pageRendering = false;
-    }
-  }
+        try {
+            const page = await pdfDoc.getPage(pageNumber);
+            const canvas = document.createElement("canvas");
+            const context = canvas.getContext("2d");
+            if (!context) return;
 
-  function queueRenderPage(num: number) {
-    if (pageRendering) {
-      pageNumPending = num;
-    } else {
-      renderPage(num);
-    }
-  }
+            // TODO: adjust scale for page size
 
-  function onPrevPage() {
-    if (pageNum <= 1) return;
-    pageNum = pageNum - 1;
-    queueRenderPage(pageNum);
-  }
+            const viewport = page.getViewport({ scale });
+            canvas.height = viewport.height;
+            canvas.width = viewport.width;
 
-  function onNextPage() {
-    if (pageNum >= pageCount) return;
-    pageNum = pageNum + 1;
-    queueRenderPage(pageNum);
-  }
+            const renderContext = {
+                canvasContext: context,
+                viewport: viewport,
+            };
+
+            await page.render(renderContext);
+
+            // Clear existing content and append new canvas
+            const pageContainer = pageRefs[pageNumber - 1];
+            const existingCanvas = pageContainer.querySelector("canvas");
+            if (existingCanvas) {
+                pageContainer.removeChild(existingCanvas);
+            }
+            pageContainer.appendChild(canvas);
+        } catch (error) {
+            console.error(`Error rendering page ${pageNumber}:`, error);
+        }
+    };
+
+    const handleScroll = () => {
+        if (!containerElement || !pdfDoc) return;
+
+        const scrollPosition = containerElement.scrollTop;
+        const pageHeight = containerElement.scrollHeight / numPages;
+        const screenCenter = scrollPosition + window.innerHeight / 2;
+
+        // Calculate which page is closest to the middle of the screen
+        const newPage = Math.floor(screenCenter / pageHeight) + 1;
+
+        if (newPage !== currentPage) {
+            currentPage = newPage;
+        }
+    };
 
   function handleToolSelect(tool: ToolType) {
     currentTool = currentTool === tool ? ToolType.None : tool;
@@ -138,9 +161,9 @@
     // If wasn't active, use currentTool
     if (currentTool !== ToolType.Text) return;
 
-    canvasRect = canvas.getBoundingClientRect();
-    const x = event.clientX - canvasRect.left;
-    const y = event.clientY - canvasRect.top;
+    containerRect = containerElement.getBoundingClientRect();
+    const x = event.clientX - containerRect.left;
+    const y = event.clientY - containerRect.top;
 
     createTextBox(x, y);
   }
@@ -158,7 +181,7 @@
       y: y - 5,
       width: 100,
       height: 30,
-      pageNum,
+      pageNum: currentPage,
       fontSize: 16,
       fontFamily: "Helvetica",
     };
@@ -183,14 +206,13 @@
       const pdfLibDoc = await PDFDocument.load(pdfBytes);
 
       const pages = pdfLibDoc.getPages();
-      const currentPage = pages[pageNum - 1];
 
       const pageAnnotations = allAnnotations.filter(
-        (a) => a.pageNum === pageNum,
+        (a) => a.pageNum === currentPage,
       );
       for (const annotation of pageAnnotations) {
         if (isTextAnnotation(annotation)) {
-          await saveTextAnnotation(annotation, pdfLibDoc, currentPage);
+          await saveTextAnnotation(annotation, pdfLibDoc, pages[currentPage - 1]);
         }
       }
 
@@ -209,26 +231,9 @@
   }
 
   onMount(async () => {
-    try {
-      isLoading = true;
-      const pdfjs = await loadPdfJs();
-      ctx = canvas.getContext("2d");
-
-      // Add cache bust to pdfURL to prevent browser from using cached version
-      // TODO: this is a hack, find a better way
-      const pdfUrlWithCacheBust = `${data.pdfURL}?t=${Date.now()}`;
-      const response = await fetch(pdfUrlWithCacheBust);
-      const pdfBytes = await response.arrayBuffer();
-      const loadedPdf = await pdfjs.getDocument(pdfBytes).promise;
-      pdfDoc = loadedPdf;
-      pageCount = loadedPdf.numPages;
-
-      renderPage(pageNum);
-      isLoading = false;
-    } catch (error) {
-      console.error("Error initializing PDF viewer:", error);
-    }
-  });
+        const pdfjs = await initPDFJS();
+        await loadPDF(pdfjs);
+    });
 
   // use cheeseAnalysis2 for sidebar and create map from pagenum to array of recommendations
   let cheeseAnalysis: Record<number, any[]> = {};
@@ -236,6 +241,13 @@
   for (let i = 1; i <= 10; i++) {
     cheeseAnalysis[i] = a.filter((a: any) => parseInt(a.source_page) === i);
   }
+
+  $: if (pageRefs.length === numPages && pageRefs.every((ref) => ref)) {
+        // Render all pages when refs are available
+        for (let i = 1; i <= numPages; i++) {
+            renderPage(i);
+        }
+    }
 </script>
 
 <div class="page-layout">
@@ -253,23 +265,6 @@
           <PanelLeftOpen />
         {/if}
       </button>
-      <div class="navigation">
-        <button
-          class="icon-button"
-          on:click={onPrevPage}
-          disabled={pageNum <= 1}
-        >
-          <ChevronLeft />
-        </button>
-        <span>Page {pageNum} of {pageCount}</span>
-        <button
-          class="icon-button"
-          on:click={onNextPage}
-          disabled={pageNum >= pageCount}
-        >
-          <ChevronRight />
-        </button>
-      </div>
 
       <div class="tools">
         {#if currentTool === ToolType.Text}
@@ -318,21 +313,43 @@
       <Sidebar
         bind:checkedCodeTypes
         annotations={displayedAnnotations}
-        cheeseAnalysis2={cheeseAnalysis[pageNum]}
+        cheeseAnalysis2={cheeseAnalysis[currentPage]}
       />
     {/if}
 
     <div class="pdf-viewer" class:with-sidebar={isSidebarVisible}>
-      <div class="canvas-container" role="presentation">
-        {#if isLoading}
-          <div class="loading-indicator">Loading...</div>
-        {/if}
-        <canvas bind:this={canvas} on:click={handleCanvasClick} />
+      <div
+        class="relative w-full h-full max-h-full mx-auto bg-white rounded-lg shadow-lg"
+      >
+        <!-- PDF Container -->
+        <!-- svelte-ignore a11y-click-events-have-key-events -->
+        <!-- svelte-ignore a11y-no-static-element-interactions -->
+        <div
+          bind:this={containerElement}
+          on:scroll={handleScroll}
+          on:click={handleCanvasClick}
+          class="h-full max-h-full overflow-y-auto relative"
+        >
+          <!-- Pages -->
+          <div class="p-4 flex flex-col items-center gap-8">
+            {#each Array(numPages) as _, i}
+              <div class="relative" bind:this={pageRefs[i]}>
+                <!-- Page number indicator -->
+                <div
+                  class="absolute top-0 left-0 bg-gray-800 text-white px-2 py-1 text-sm rounded-br"
+                >
+                  Page {i + 1}
+                </div>
 
-        <div class="text-box-container" bind:this={textBoxContainer}>
-          {#each displayedAnnotations as annotation (annotation.id)}
-            <TextBox bind:data={annotation} onDelete={deleteTextBox} />
-          {/each}
+                <!-- Annotations for this page -->
+                <div class="text-box-container" bind:this={textBoxContainer}>
+                  {#each displayedAnnotations as annotation (annotation.id)}
+                    <TextBox bind:data={annotation} onDelete={deleteTextBox} />
+                  {/each}
+                </div>
+              </div>
+            {/each}
+          </div>
         </div>
       </div>
     </div>
@@ -381,7 +398,6 @@
     margin-left: 25%;
   }
 
-  .navigation,
   .tools {
     display: flex;
     gap: 0.5rem;
@@ -408,16 +424,6 @@
     background-color: #d0d0d0;
   }
 
-  .canvas-container {
-    position: relative;
-    width: fit-content;
-    margin: 0 auto;
-  }
-
-  canvas {
-    border: 1px solid #ccc;
-  }
-
   .text-box-container {
     position: absolute;
     top: 0;
@@ -427,10 +433,4 @@
     pointer-events: none;
   }
 
-  .loading-indicator {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-  }
 </style>
