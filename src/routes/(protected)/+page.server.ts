@@ -6,7 +6,7 @@ import { newProjectZodSchema } from '$lib/ent/projects/schema.js';
 import { type NewProjectType, type ProjectType } from '$lib/ent/projects/schema.js';
 import { fail, redirect, type RequestEvent } from '@sveltejs/kit';
 import { saveFiles } from '$lib/server/supabase_file_storage.js';		
-import { generateAnalysis, type AnalysisResult } from '$lib/server/ml_api.js';
+import { startAnalysisTask } from '$lib/server/ml_api.js';
 import { getPotentialCollaborators, getProfile } from '$lib/ent/profiles/read_api.server.js';
 import type { ProfileType } from '$lib/ent/profiles/schema.js';
 
@@ -54,31 +54,27 @@ export const actions = {
 			return fail(401, { error: 'Unauthorized: User not logged in' });
 		}
 
-		// TODO: make concurrent
-		let analysis: AnalysisResult;
-		const useMLAPI = import.meta.env.VITE_ML_API_USE_API === 'true';
-		if (useMLAPI) {
-			analysis = await generateAnalysis(form.data.files);
-		} else {
-			// CHEESE
-			analysis = { response: "cheese", error: null };
-		}
 		const fileUrls = await saveFiles(form.data.files, locals.user.id);
-
-		if (analysis?.error) {
-			return fail(500, { error: analysis.error });
-		}
 
 		let project: NewProjectType = {
 			...form.data,
-			analysis: analysis.response,
+			analysis: "", // TODO: otherwise defaults to [] which pydantic doesn't like
 			fileUrls,
 			ownerId: locals.user.id // TODO: handle with db default?
 		};
 		const new_project = await createProject(project);
-		if (new_project) {
-			throw redirect(303, `/project/${new_project.id}`);
+		if (!new_project) {
+			return fail(500, { error: 'Failed to create project' });
 		}
-        // TODO: return something?
+
+		const useMLAPI = import.meta.env.VITE_ML_API_USE_API === 'true';
+		if (useMLAPI) {
+			const analysisTask = await startAnalysisTask(new_project.id);
+			if (analysisTask?.error) {
+				return fail(500, { error: analysisTask.error });
+			}
+		}
+
+		throw redirect(303, `/project/${new_project.id}`);
     }
 };

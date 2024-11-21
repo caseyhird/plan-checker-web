@@ -34,8 +34,19 @@ export type NewProjectType = typeof projects.$inferInsert;
 export type UpdateProjectType = Partial<Omit<NewProjectType, 'id'>> & { id: string };
 
 // Zod schema
+// NOTE: seems arrays are not supported by drizzle-zod right now https://github.com/drizzle-team/drizzle-orm/issues/1609
 export const newProjectZodSchema = createInsertSchema(projects)
-    .omit({ id: true, creationTime: true, fileUrls: true })
-    .extend({
-        files: z.array(z.instanceof(File)),
-    });
+	.omit({
+		id: true,
+		creationTime: true,
+		fileUrls: true,
+		zoningDistricts: true,
+		heightBulkDistricts: true,
+		specialUseDistricts: true
+	})
+	.extend({
+		files: z.array(z.instanceof(File)),
+		zoningDistricts: z.array(z.string()),
+		heightBulkDistricts: z.array(z.string()),
+		specialUseDistricts: z.array(z.string()),
+	});
