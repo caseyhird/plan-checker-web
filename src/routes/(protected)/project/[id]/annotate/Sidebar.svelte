@@ -3,17 +3,16 @@
     import { Checkbox } from "$lib/components/ui/checkbox/index.js";
     import { writable } from "svelte/store";
 
-    // import type { TextAnnotation } from "./types.client.js";
     import {
         Tabs,
         TabsList,
         TabsContent,
         TabsTrigger,
     } from "$lib/components/ui/tabs/index.js";
-    import { ChevronDown, ChevronUp } from "lucide-svelte";
+    import { ChevronDown, ChevronUp, MessageSquare } from "lucide-svelte";
 
     import { Send, Bot } from "lucide-svelte";
-    // export let annotations: TextAnnotation[] = [];
+
     export let checkedCodeTypes: Record<CodeType, boolean>;
     export let cheeseAnalysis2: any;
 
@@ -76,6 +75,28 @@
                 },
             ]);
         }
+    }
+
+    // Function to start a chat with recommendation details
+    function startRecommendationChat(recommendation: any) {
+        // Construct the chat prompt from recommendation details
+        const chatPrompt = `
+        Please provide some context for why you gave this recommendation for the provided plans.
+
+        \`\`\`
+        Code: ${recommendation.code} \n
+        Summary: ${stripHtml(recommendation.summary)} \n
+        Comment: ${recommendation.comment} \n
+        Recommendation: ${recommendation.recommendation || 'No specific recommendation provided'}
+        \`\`\`
+        `.trim();
+
+        // Set the chat message and send it
+        chatMessage = chatPrompt;
+        handleSendMessage();
+
+        // Switch to the chat tab
+        tab = Tab.Chat;
     }
 
     // Track expanded state for each code type
@@ -205,7 +226,6 @@
                 style="position: relative; height: 100%; width: 100%; overflow-y: scroll; flex-grow: 1;"
             >
                 <div class="space-y-2">
-                    <!-- Code Type Tabs -->
                     {#each Object.values(CodeType) as code (code)}
                         <div class="border border-gray-200 rounded-lg bg-white">
                             <button
@@ -240,37 +260,53 @@
                                 {/if}
                             </button>
 
-                            <!-- Recommendations -->
                             {#if expandedCodeItems[code] && checkedCodeTypes[code]}
                                 <div
                                     class="border border-gray-200 rounded-lg bg-white"
                                 >
                                     {#each cheeseAnalysis.notUpToCode as recommendation}
-                                        <button
-                                            on:click={() =>
-                                                toggleRecommendation(
-                                                    recommendation,
-                                                )}
-                                            class="w-full flex items-center justify-between p-4 hover:bg-gray-50"
+                                        <div 
+                                            class="recommendation-item relative w-full flex items-center justify-between p-4 hover:bg-gray-50"
                                         >
-                                            {recommendation.code}:
-                                            {stripHtml(recommendation.summary)}
-                                            {#if !recommendation.isExpanded && checkedCodeTypes[code]}
-                                                <ChevronDown
-                                                    class="w-4 h-4 text-gray-500 transition-transform duration-200 {recommendation.isExpanded
-                                                        ? 'rotate-180'
-                                                        : ''}"
-                                                />
-                                            {:else if checkedCodeTypes[code]}
-                                                <ChevronUp
-                                                    class="w-4 h-4 text-gray-500 transition-transform duration-200 {!recommendation.isExpanded
-                                                        ? 'rotate-180'
-                                                        : ''}"
-                                                />
-                                            {/if}
-                                        </button>
+                                            <button
+                                                on:click={() =>
+                                                    toggleRecommendation(
+                                                        recommendation,
+                                                    )}
+                                                class="flex-1 text-left flex items-center justify-between w-full"
+                                            >
+                                                <span>
+                                                    {recommendation.code}:
+                                                    {stripHtml(recommendation.summary)}
+                                                </span>
+                                                {#if !recommendation.isExpanded}
+                                                    <ChevronDown
+                                                        class="w-4 h-4 text-gray-500 transition-transform duration-200 {recommendation.isExpanded
+                                                            ? 'rotate-180'
+                                                            : ''}"
+                                                    />
+                                                {:else}
+                                                    <ChevronUp
+                                                        class="w-4 h-4 text-gray-500 transition-transform duration-200 {!recommendation.isExpanded
+                                                            ? 'rotate-180'
+                                                            : ''}"
+                                                    />
+                                                {/if}
+                                            </button>
 
-                                        {#if recommendation.isExpanded && checkedCodeTypes[code]}
+                                            <div 
+                                                class="recommendation-chat-button absolute right-0 top-1/2 transform -translate-y-1/2 mr-12 opacity-0 transition-opacity duration-200"
+                                            >
+                                                <button
+                                                    on:click={() => startRecommendationChat(recommendation)}
+                                                    class="flex items-center gap-1 bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600"
+                                                >
+                                                    <MessageSquare class="w-4 h-4" />
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        {#if recommendation.isExpanded}
                                             <div class="p-4 pt-0">
                                                 <p>
                                                     <b>Comment:</b>
@@ -297,6 +333,7 @@
     </Tabs>
 </aside>
 
+
 <style>
     .sidebar {
         position: absolute;
@@ -311,6 +348,10 @@
         overflow-y: auto;
         z-index: 10;
         transition: margin-left 0.3s ease;
+    }
+
+    .recommendation-item:hover .recommendation-chat-button {
+        opacity: 1;
     }
 
     button {

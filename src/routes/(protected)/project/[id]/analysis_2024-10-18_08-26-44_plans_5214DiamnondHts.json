@@ -1,6 +1,6 @@
 [
     {
-        "code": "Sec. 121.2",
+        "code": "121.2",
         "comment": "The project is proposing 1,358 SF of non-residential use, which is less than the 3,000 SF limit for NC-1 districts. The project is therefore compliant with this code.",
         "summary": "Project size compliant",
         "status": "PASS",
@@ -8,7 +8,7 @@
         "source_page": 8
     },
     {
-        "code": "Sec. 122",
+        "code": "122",
         "comment": "The plans state that the building height is 29.3' and that no changes are proposed. This is compliant with the height and bulk limits established by Article 2.5 of the code.",
         "summary": "Building height compliant",
         "status": "PASS",
@@ -16,7 +16,7 @@
         "source_page": 1
     },
     {
-        "code": "Sec. 132",
+        "code": "132",
         "comment": "The plans do not show any front setbacks, and the code requires a minimum front setback equal to the depth of the adjacent building with the shortest front setback. This code is therefore not being met.",
         "summary": "No front setback",
         "status": "FAIL",
@@ -25,7 +25,7 @@
         "source_page": 6
     },
     {
-        "code": "Sec. 134",
+        "code": "134",
         "comment": "The plans do not show any rear yards, and the code requires a rear yard equal to 25% of the total depth of the lot on which the building is situated, but in no case less than 15 feet. This code is therefore not being met.",
         "summary": "No rear yard",
         "status": "FAIL",
@@ -34,7 +34,7 @@
         "source_page": 6
     },
     {
-        "code": "Sec. 136.1",
+        "code": "136.1",
         "comment": "The plans show an awning, and the code states that awnings are permitted only for Limited Commercial Uses in Residential and Residential Enclave Districts. This code is therefore not being met.",
         "summary": "Awning not allowed",
         "status": "FAIL",
@@ -43,7 +43,7 @@
         "source_page": 7
     },
     {
-        "code": "Sec. 145.1",
+        "code": "145.1",
         "comment": "The plans show a parking space within 25 feet of the building, and the code requires a 25-foot setback for off-street parking at street grade. This code is therefore not being met.",
         "summary": "Parking setback not met",
         "status": "FAIL",
@@ -52,7 +52,7 @@
         "source_page": 6
     },
     {
-        "code": "Sec. 145.1",
+        "code": "145.1",
         "comment": "The plans show a garage door, and the code requires that street-facing garage structures and garage doors may not extend closer to the street than a primary building facade unless the garage structure and garage door are consistent with the features listed in Section 136 of this Code. This code is therefore not being met.",
         "summary": "Garage door setback",
         "status": "FAIL",
@@ -61,7 +61,7 @@
         "source_page": 6
     },
     {
-        "code": "Sec. 145.1",
+        "code": "145.1",
         "comment": "The plans show a garage door, and the code requires that street-facing garage structures and garage doors may not extend closer to the street than a primary building facade unless the garage structure and garage door are consistent with the features listed in Section 136 of this Code. This code is therefore not being met.",
         "summary": "Garage door setback",
         "status": "FAIL",
@@ -70,7 +70,7 @@
         "source_page": 8
     },
     {
-        "code": "Sec. 145.1",
+        "code": "145.1",
         "comment": "The plans show a garage door, and the code requires that street-facing garage structures and garage doors may not extend closer to the street than a primary building facade unless the garage structure and garage door are consistent with the features listed in Section 136 of this Code. This code is therefore not being met.",
         "summary": "Garage door setback",
         "status": "FAIL",
@@ -79,7 +79,7 @@
         "source_page": 8
     },
     {
-        "code": "Sec. 145.4",
+        "code": "145.4",
         "comment": "The plans show a proposed floor plan for a pilates studio, and the code requires active commercial uses on the ground floor of all street frontages listed in subsection (b) above. This code is therefore not being met.",
         "summary": "No commercial use",
         "status": "FAIL",
