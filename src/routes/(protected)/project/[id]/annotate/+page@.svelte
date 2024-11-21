@@ -38,12 +38,10 @@
   // TODO: make this dynamic based on page size
   let scale = 0.45;
   let numPages = 0;
-  let containerRect: DOMRect;
   let pageRefs: HTMLDivElement[] = [];
 
-// Refs
-let containerElement: HTMLDivElement;
-
+  // Refs
+  let containerElement: HTMLDivElement;
 
   // Annotations
   let currentTool = ToolType.None;
@@ -54,118 +52,144 @@ let containerElement: HTMLDivElement;
   ) as Record<CodeType, boolean>;
 
   // TODO: fix annotations
-  
+
   // Derived state
+  // TODO: smarter way of showing annotations
   $: displayedAnnotations = allAnnotations
-    .filter((a) => a.pageNum === currentPage)
+    .filter((a) => Math.abs(a.pageNum - currentPage) <= 1)
     .filter(isTextAnnotation)
     .filter((a) => checkedCodeTypes[a.code]);
 
-  // Mouse position tracking
-  let canvasRect = { left: 0, top: 0 };
-
   // Container for text boxes
-  let textBoxContainer: HTMLElement | null = null;
+  let textBoxContainers: HTMLElement[] = [];
 
+  // Initialize pdf.js
+  const initPDFJS = async () => {
+    const pdfjs = await import("pdfjs-dist");
+    pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.js";
+    return pdfjs;
+  };
 
-   // Initialize pdf.js
-   const initPDFJS = async () => {
-        const pdfjs = await import("pdfjs-dist");
-        pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.js";
-        return pdfjs;
-    };
+  // Load PDF document
+  const loadPDF = async (pdfjs: typeof PDFJS) => {
+    try {
+      const loadingTask = pdfjs.getDocument(data.pdfURL);
+      const pdf = await loadingTask.promise;
+      pdfDoc = pdf;
+      numPages = pdf.numPages;
+      pageRefs = Array(numPages).fill(null);
+      textBoxContainers = Array(numPages).fill(null);
 
-    // Load PDF document
-    const loadPDF = async (pdfjs: typeof PDFJS) => {
-        try {
-            const loadingTask = pdfjs.getDocument(data.pdfURL);
-            const pdf = await loadingTask.promise;
-            pdfDoc = pdf;
-            numPages = pdf.numPages;
-            pageRefs = Array(numPages).fill(null);
+      // Render all pages
+      for (let i = 1; i <= numPages; i++) {
+        await renderPage(i);
+      }
+    } catch (error) {
+      console.error("Error loading PDF:", error);
+    }
+  };
 
-            // Render all pages
-            for (let i = 1; i <= numPages; i++) {
-                await renderPage(i);
-            }
-        } catch (error) {
-            console.error("Error loading PDF:", error);
-        }
-    };
+  const renderPage = async (pageNumber: number) => {
+    if (!pdfDoc || !pageRefs[pageNumber - 1]) return;
 
-    const renderPage = async (pageNumber: number) => {
-        if (!pdfDoc || !pageRefs[pageNumber - 1]) return;
+    try {
+      const page = await pdfDoc.getPage(pageNumber);
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
+      if (!context) return;
 
-        try {
-            const page = await pdfDoc.getPage(pageNumber);
-            const canvas = document.createElement("canvas");
-            const context = canvas.getContext("2d");
-            if (!context) return;
+      // TODO: adjust scale for page size
 
-            // TODO: adjust scale for page size
+      const viewport = page.getViewport({ scale });
+      canvas.height = viewport.height;
+      canvas.width = viewport.width;
 
-            const viewport = page.getViewport({ scale });
-            canvas.height = viewport.height;
-            canvas.width = viewport.width;
+      const renderContext = {
+        canvasContext: context,
+        viewport: viewport,
+      };
 
-            const renderContext = {
-                canvasContext: context,
-                viewport: viewport,
-            };
+      await page.render(renderContext);
 
-            await page.render(renderContext);
+      canvas.addEventListener("mouseup", (event) => {
+        handlePageMouseUp(event, pageNumber - 1);
+      });
 
-            // Clear existing content and append new canvas
-            const pageContainer = pageRefs[pageNumber - 1];
-            const existingCanvas = pageContainer.querySelector("canvas");
-            if (existingCanvas) {
-                pageContainer.removeChild(existingCanvas);
-            }
-            pageContainer.appendChild(canvas);
-        } catch (error) {
-            console.error(`Error rendering page ${pageNumber}:`, error);
-        }
-    };
+      // Clear existing content and append new canvas
+      const pageContainer = pageRefs[pageNumber - 1];
+      const existingCanvas = pageContainer.querySelector("canvas");
+      if (existingCanvas) {
+        pageContainer.removeChild(existingCanvas);
+      }
+      pageContainer.appendChild(canvas);
+    } catch (error) {
+      console.error(`Error rendering page ${pageNumber}:`, error);
+    }
+  };
 
-    const handleScroll = () => {
-        if (!containerElement || !pdfDoc) return;
+  const handleScroll = () => {
+    if (!containerElement || !pdfDoc) return;
 
-        const scrollPosition = containerElement.scrollTop;
-        const pageHeight = containerElement.scrollHeight / numPages;
-        const screenCenter = scrollPosition + window.innerHeight / 2;
+    const scrollPosition = containerElement.scrollTop;
+    const pageHeight = containerElement.scrollHeight / numPages;
+    const screenCenter = scrollPosition + window.innerHeight / 2;
 
-        // Calculate which page is closest to the middle of the screen
-        const newPage = Math.floor(screenCenter / pageHeight) + 1;
+    // Calculate which page is closest to the middle of the screen
+    const newPage = Math.floor(screenCenter / pageHeight) + 1;
 
-        if (newPage !== currentPage) {
-            currentPage = newPage;
-        }
-    };
+    if (newPage !== currentPage) {
+      currentPage = newPage;
+    }
+  };
 
   function handleToolSelect(tool: ToolType) {
     currentTool = currentTool === tool ? ToolType.None : tool;
   }
 
-  function handleCanvasClick(event: MouseEvent) {
-    // Check if we have a non-passive annotation, and set all to passive
+  // Replaces onclick (when combined with mouseup) and allows child to stop propagation
+  /* function handlePageMouseDown(event: MouseEvent, index: number) {
+    document.addEventListener(
+      "mouseup",
+      handlePageMouseUp.bind(null, event, index),
+    );
+  } */
+
+  function handlePageMouseUp(event: MouseEvent, index: number) {
+    document.removeEventListener(
+      "mouseup", handlePageMouseUp.bind(null, event, index));
+    // if we have an active annotation, pass this on to canvas
     const wasActive = allAnnotations.some(
       (a) => a.state !== AnnotationState.Passive,
     );
+    if (wasActive) return;
+
+    // otherwise, if text tool is active, create textbox
+    if (currentTool !== ToolType.Text) return;
+
+    const textBoxContainer = textBoxContainers[index];
+    if (!textBoxContainer) return;
+
+    const rect = textBoxContainer.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+
+    // TODO: fix position
+    createTextBox(x, y);
+    event.stopPropagation();
+  }
+
+  // Replaces onclick (when combined with mouseup) and allows child to stop propagation
+  function handlePDFViewerMouseDown() {
+    document.addEventListener("mouseup", handlePDFViewerMouseUp);
+  }
+
+  function handlePDFViewerMouseUp() {
+    document.removeEventListener("mouseup", handlePDFViewerMouseUp);
+    // Set all annotations to passive
     allAnnotations = allAnnotations.map((a) => ({
       ...a,
       state: AnnotationState.Passive,
     }));
-    // If was just active, return after setting all to passive
-    if (wasActive) return;
-
-    // If wasn't active, use currentTool
-    if (currentTool !== ToolType.Text) return;
-
-    containerRect = containerElement.getBoundingClientRect();
-    const x = event.clientX - containerRect.left;
-    const y = event.clientY - containerRect.top;
-
-    createTextBox(x, y);
   }
 
   function createTextBox(x: number, y: number) {
@@ -174,7 +198,7 @@ let containerElement: HTMLDivElement;
       author: data.name,
       id,
       type: "text",
-      text: "",
+      text: "add text",
       state: AnnotationState.Passive,
       code: currentCode,
       x: x - 5,
@@ -212,7 +236,11 @@ let containerElement: HTMLDivElement;
       );
       for (const annotation of pageAnnotations) {
         if (isTextAnnotation(annotation)) {
-          await saveTextAnnotation(annotation, pdfLibDoc, pages[currentPage - 1]);
+          await saveTextAnnotation(
+            annotation,
+            pdfLibDoc,
+            pages[currentPage - 1],
+          );
         }
       }
 
@@ -231,9 +259,9 @@ let containerElement: HTMLDivElement;
   }
 
   onMount(async () => {
-        const pdfjs = await initPDFJS();
-        await loadPDF(pdfjs);
-    });
+    const pdfjs = await initPDFJS();
+    await loadPDF(pdfjs);
+  });
 
   // use cheeseAnalysis2 for sidebar and create map from pagenum to array of recommendations
   let cheeseAnalysis: Record<number, any[]> = {};
@@ -243,11 +271,11 @@ let containerElement: HTMLDivElement;
   }
 
   $: if (pageRefs.length === numPages && pageRefs.every((ref) => ref)) {
-        // Render all pages when refs are available
-        for (let i = 1; i <= numPages; i++) {
-            renderPage(i);
-        }
+    // Render all pages when refs are available
+    for (let i = 1; i <= numPages; i++) {
+      renderPage(i);
     }
+  }
 </script>
 
 <div class="page-layout">
@@ -327,13 +355,16 @@ let containerElement: HTMLDivElement;
         <div
           bind:this={containerElement}
           on:scroll={handleScroll}
-          on:click={handleCanvasClick}
+          on:mousedown={handlePDFViewerMouseDown}
           class="h-full max-h-full overflow-y-auto relative"
         >
           <!-- Pages -->
           <div class="p-4 flex flex-col items-center gap-8">
             {#each Array(numPages) as _, i}
-              <div class="relative" bind:this={pageRefs[i]}>
+              <div
+                class="relative"
+                bind:this={pageRefs[i]}
+              >
                 <!-- Page number indicator -->
                 <div
                   class="absolute top-0 left-0 bg-gray-800 text-white px-2 py-1 text-sm rounded-br"
@@ -342,8 +373,11 @@ let containerElement: HTMLDivElement;
                 </div>
 
                 <!-- Annotations for this page -->
-                <div class="text-box-container" bind:this={textBoxContainer}>
-                  {#each displayedAnnotations as annotation (annotation.id)}
+                <div
+                  class="text-box-container"
+                  bind:this={textBoxContainers[i]}
+                >
+                  {#each displayedAnnotations.filter((a) => a.pageNum === i + 1) as annotation (annotation.id)}
                     <TextBox bind:data={annotation} onDelete={deleteTextBox} />
                   {/each}
                 </div>
@@ -432,5 +466,4 @@ let containerElement: HTMLDivElement;
     height: 100%;
     pointer-events: none;
   }
-
 </style>
