@@ -98,7 +98,7 @@
     </div>
   </div>
 
-  <CheckListTable />
+  <CheckListTable projectAnalysis={project.analysis} />
 </div>
 
 <!-- Expanded Gallery Modal -->
