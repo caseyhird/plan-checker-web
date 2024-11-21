@@ -1,7 +1,12 @@
+<svelte:options accessors={true}/>
 <script lang="ts">
     import * as Table from "$lib/components/ui/table/index.js";
     import * as DropdownMenu from "$lib/components/ui/dropdown-menu/index.js";
     import { Checkbox } from "$lib/components/ui/checkbox/index.js";
+    import { jsPDF } from "jspdf";
+    import 'jspdf-autotable';
+
+    export const accessors = true;
 
     import dummyChecklist from "./example_results_combined_1918.json";
 
@@ -94,6 +99,55 @@
     $: filteredData = data.filter((item) =>
         selectedStatuses.includes(getComplianceStatus(item)),
     );
+
+    // First define the functions
+    function exportToCSV() {
+        const headers = ['Compliance Status', 'Planning Code Section', 'Comments'];
+        const csvContent = [
+            headers.join(','),
+            ...filteredData.map(item => [
+                getComplianceStatus(item),
+                item.code_section,
+                `"${getComments(item).replace(/"/g, '""')}"`
+            ].join(','))
+        ].join('\n');
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.setAttribute('href', url);
+        link.setAttribute('download', 'checklist_export.csv');
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    function exportToPDF() {
+        const doc = new jsPDF();
+        
+        const tableData = filteredData.map(item => [
+            getComplianceStatus(item),
+            item.code_section,
+            getComments(item)
+        ]);
+
+        doc.setFontSize(18);
+        doc.text('San Francisco Planning Code Checklist', 14, 22);
+
+        (doc as any).autoTable({
+            startY: 30,
+            head: [['Compliance Status', 'Planning Code Section', 'Comments']],
+            body: tableData,
+            theme: 'striped'
+        });
+
+        doc.save('checklist_export.pdf');
+    }
+
+    // Then export them
+    export { exportToCSV, exportToPDF };
+
 </script>
 
 <Table.Root>

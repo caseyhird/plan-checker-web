@@ -3,6 +3,12 @@
   import { type ProjectType } from "$lib/ent/projects/schema.js";
   import { Pencil } from "lucide-svelte";
   import CheckListTable from "./CheckListTable.svelte";
+  import * as DropdownMenu from "$lib/components/ui/dropdown-menu";
+  import { Download } from "lucide-svelte";
+  let tableExports: {
+        exportToCSV: (data: Array<any>) => void;
+        exportToPDF: (data: Array<any>) => void;
+    };
   export let data: { project: ProjectType };
   let project: ProjectType = data.project as ProjectType;
   let currentIndex = 0;
@@ -65,7 +71,7 @@
           variant="ghost"
           class="bg-blue-500 hover:bg-blue-600 hover:text-white text-white rounded"
         >
-          Annotate
+          Review
           <Pencil class="w-4 h-4 ml-2" />
         </Button>
       </div>
@@ -98,7 +104,27 @@
     </div>
   </div>
 
-  <CheckListTable />
+  <!-- Export Buttons -->
+  <div class="flex justify-end mb-4">
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger asChild let:builder>
+        <Button variant="outline" builders={[builder]}>
+          <Download class="mr-2 h-4 w-4" />
+          Export
+        </Button>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Content>
+        <DropdownMenu.Item on:click={() => tableExports.exportToCSV([])}>
+          Export as CSV
+        </DropdownMenu.Item>
+        <DropdownMenu.Item on:click={() => tableExports.exportToPDF([])}>
+          Export as PDF
+        </DropdownMenu.Item>
+      </DropdownMenu.Content>
+    </DropdownMenu.Root>
+  </div>
+  <!-- Checklist Table -->
+  <CheckListTable bind:this={tableExports} />
 </div>
 
 <!-- Expanded Gallery Modal -->
