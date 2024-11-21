@@ -5,36 +5,10 @@
     import { Checkbox } from "$lib/components/ui/checkbox/index.js";
     import { jsPDF } from "jspdf";
     import 'jspdf-autotable';
+    import type { Checklist, Result } from "./types.client.ts";
 
     export const accessors = true;
 
-    // TODO: sync types with backend
-    type ApplicabilityResult = {
-        type: "applicability";
-        result: {
-            applicable: boolean;
-            is_waived: boolean;
-            explanation: string;
-        };
-    };
-    type RequirementsResult = {
-        type: "requirements";
-        result: Array<{
-            requirement: string;
-            applies: boolean;
-            complies: boolean | null;
-            reason: string;
-            code_source: string;
-            project_source: string;
-            page_number: number | null;
-        }>;
-    };
-    type ErrorResult = {
-        type: "error";
-        result: string;
-    };
-    type Result = ApplicabilityResult | RequirementsResult | ErrorResult;
-    type Checklist = Record<string, Result>;
 
     enum ComplianceStatus {
         Compliant = "Compliant",

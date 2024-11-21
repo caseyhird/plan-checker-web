@@ -2,7 +2,7 @@
     import { CodeType } from "./types.client.js";
     import { Checkbox } from "$lib/components/ui/checkbox/index.js";
     import { writable } from "svelte/store";
-
+    import type { Checklist, RequirementsResult } from "../types.client.ts";
     import {
         Tabs,
         TabsList,
@@ -13,8 +13,32 @@
 
     import { Send, Bot } from "lucide-svelte";
 
+    type CodeSectionDisplay = RequirementsResult & { isExpanded: boolean };
+
+    export let projectId: string;
     export let checkedCodeTypes: Record<CodeType, boolean>;
-    export let cheeseAnalysis2: any;
+    export let projectAnalysisJSON: any;
+    export let pageNumber: number;
+
+    function parseProjectAnalysis(
+        projectAnalysisJSON: any,
+    ): Record<string, CodeSectionDisplay> {
+        const analysis = projectAnalysisJSON as Checklist;
+        // keep only requirements type results
+        const stuff = Object.fromEntries(
+            Object.entries(analysis).filter(
+                ([_, result]) => result.type === "requirements",
+            ),
+        ) as Record<string, RequirementsResult>;
+        // add "is expanded" field
+        return Object.fromEntries(
+            Object.entries(stuff).map(([key, result]) => [
+                key,
+                { ...result, isExpanded: false },
+            ]),
+        ) as Record<string, CodeSectionDisplay>;
+    }
+    $: displayedAnalysis = parseProjectAnalysis(projectAnalysisJSON);
 
     enum Tab {
         Recommendations = "recommendations",
@@ -24,18 +48,21 @@
 
     // Chat-related state
     let chatMessage = "";
+    let chatCodeSection = "";
     let chatHistory = writable<
-        Array<{ type: "user" | "assistant"; message: string }>
+        Array<{ role: "user" | "assistant"; content: string }>
     >([]);
 
     // Function to handle sending messages
     async function handleSendMessage() {
         if (!chatMessage.trim()) return;
 
+        const prevChatHistory = $chatHistory;
+
         // Add user message to chat history
         chatHistory.update((history) => [
             ...history,
-            { type: "user", message: chatMessage },
+            { role: "user", content: chatMessage },
         ]);
 
         // Store the message and clear the input
@@ -43,14 +70,22 @@
         chatMessage = "";
 
         try {
-            // Here you would typically make an API call to your backend
-            // This is a placeholder response - replace with actual API call
-            const response = await fetch("/api/chat", {
+            const baseUrl =
+                import.meta.env.VITE_ML_API_USE_API === "true"
+                    ? import.meta.env.VITE_LOCAL_ML_API_URL
+                    : import.meta.env.VITE_ML_API_URL;
+            const url = `${baseUrl}/${import.meta.env.VITE_ML_API_CHAT_PROJECT_ENDPOINT}`;
+            const response = await fetch(url, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
                 },
-                body: JSON.stringify({ message: userMessage }),
+                body: JSON.stringify({
+                    project_id: projectId,
+                    question: userMessage,
+                    section_id: chatCodeSection,
+                    message_history: prevChatHistory,
+                }),
             });
 
             if (!response.ok) {
@@ -62,15 +97,15 @@
             // Add assistant's response to chat history
             chatHistory.update((history) => [
                 ...history,
-                { type: "assistant", message: data.response },
+                { role: "assistant", content: data.answer },
             ]);
         } catch (error) {
             // Add error message to chat history
             chatHistory.update((history) => [
                 ...history,
                 {
-                    type: "assistant",
-                    message:
+                    role: "assistant",
+                    content:
                         "I apologize, but I'm having trouble responding right now. Please try again.",
                 },
             ]);
@@ -78,21 +113,27 @@
     }
 
     // Function to start a chat with recommendation details
-    function startRecommendationChat(recommendation: any) {
+    function startRecommendationChat(
+        codeSection: string,
+        requirements: RequirementsResult,
+    ) {
         // Construct the chat prompt from recommendation details
+        const results = requirements.result;
+        const resultsString = results
+            .map(
+                (r) =>
+                    `Requirement: ${r.requirement}\nApplies: ${r.applies}\nComplies: ${r.complies}\nReason: ${r.reason}`,
+            )
+            .join("\n");
         const chatPrompt = `
-        Please provide some context for why you gave this recommendation for the provided plans.
+        Please provide some context for why you gave this analysis for the provided plans.
 
-        \`\`\`
-        Code: ${recommendation.code} \n
-        Summary: ${stripHtml(recommendation.summary)} \n
-        Comment: ${recommendation.comment} \n
-        Recommendation: ${recommendation.recommendation || 'No specific recommendation provided'}
-        \`\`\`
+        ${resultsString}
         `.trim();
 
         // Set the chat message and send it
         chatMessage = chatPrompt;
+        chatCodeSection = codeSection;
         handleSendMessage();
 
         // Switch to the chat tab
@@ -111,13 +152,14 @@
     }
 
     // Toggle expansion state for an item
-    function toggleRecommendation(rec: any) {
+    function toggleCodeSection(codeSection: string) {
         // Create a new copy of the analysis
-        cheeseAnalysis = {
-            ...cheeseAnalysis,
-            notUpToCode: cheeseAnalysis.notUpToCode.map((item: any) =>
-                item === rec ? { ...item, isExpanded: !item.isExpanded } : item,
-            ),
+        displayedAnalysis = {
+            ...displayedAnalysis,
+            [codeSection]: {
+                ...displayedAnalysis[codeSection],
+                isExpanded: !displayedAnalysis[codeSection].isExpanded,
+            },
         };
     }
 
@@ -125,29 +167,6 @@
     function stripHtml(html: string) {
         return html.replace(/<[^>]*>?/g, "");
     }
-
-    // Parse the analysis into separate arrays for "Not Up to Code" and "Up to Code"
-    const cheeseParse = (analysis: any[]) => {
-        // loop through json
-        if (!analysis || analysis.length === 0) {
-            return { notUpToCode: [], upToCode: [] };
-        }
-        const recommendations = analysis.map((item: any) => ({
-            ...item,
-            isExpanded: false,
-        }));
-        const notUpToCode = recommendations.filter(
-            (item: any) => item.status === "FAIL" || item.status === "WARNING",
-        );
-        const upToCode = recommendations.filter(
-            (item: any) => item.status === "PASS",
-        );
-
-        return { notUpToCode, upToCode };
-    };
-
-    let cheeseAnalysis: any = null;
-    $: cheeseAnalysis = cheeseParse(cheeseAnalysis2);
 </script>
 
 <aside class="sidebar">
@@ -170,17 +189,17 @@
                 <div class="flex-1 overflow-y-auto mb-4 space-y-4">
                     {#each $chatHistory.filter((chat) => true) as chat}
                         <div
-                            class="flex {chat.type === 'user'
+                            class="flex {chat.role === 'user'
                                 ? 'justify-end'
                                 : 'justify-start'}"
                         >
                             <div
-                                class="max-w-[80%] rounded-lg p-3 {chat.type ===
+                                class="max-w-[80%] rounded-lg p-3 {chat.role ===
                                 'user'
                                     ? 'bg-blue-500 text-white'
                                     : 'bg-gray-100'}"
                             >
-                                {chat.message}
+                                {chat.content}
                             </div>
                         </div>
                     {/each}
@@ -260,67 +279,72 @@
                                 {/if}
                             </button>
 
-                            {#if expandedCodeItems[code] && checkedCodeTypes[code]}
+                            {#if code === CodeType.Planning && expandedCodeItems[code] && checkedCodeTypes[code]}
                                 <div
                                     class="border border-gray-200 rounded-lg bg-white"
                                 >
-                                    {#each cheeseAnalysis.notUpToCode as recommendation}
-                                        <div 
+                                    {#each Object.entries(displayedAnalysis) as [codeSection, requirements]}
+                                        <div
                                             class="recommendation-item relative w-full flex items-center justify-between p-4 hover:bg-gray-50"
                                         >
                                             <button
                                                 on:click={() =>
-                                                    toggleRecommendation(
-                                                        recommendation,
+                                                    toggleCodeSection(
+                                                        codeSection,
                                                     )}
                                                 class="flex-1 text-left flex items-center justify-between w-full"
                                             >
                                                 <span>
-                                                    {recommendation.code}:
-                                                    {stripHtml(recommendation.summary)}
+                                                    {codeSection}:
+                                                    {stripHtml("TODO summary")}
                                                 </span>
-                                                {#if !recommendation.isExpanded}
+                                                {#if !requirements.isExpanded}
                                                     <ChevronDown
-                                                        class="w-4 h-4 text-gray-500 transition-transform duration-200 {recommendation.isExpanded
+                                                        class="w-4 h-4 text-gray-500 transition-transform duration-200 {requirements.isExpanded
                                                             ? 'rotate-180'
                                                             : ''}"
                                                     />
                                                 {:else}
                                                     <ChevronUp
-                                                        class="w-4 h-4 text-gray-500 transition-transform duration-200 {!recommendation.isExpanded
+                                                        class="w-4 h-4 text-gray-500 transition-transform duration-200 {!requirements.isExpanded
                                                             ? 'rotate-180'
                                                             : ''}"
                                                     />
                                                 {/if}
                                             </button>
 
-                                            <div 
-                                                class="recommendation-chat-button absolute right-0 top-1/2 transform -translate-y-1/2 mr-12 opacity-0 transition-opacity duration-200"
+                                            <div
+                                                class="recommendation-chat-button bg-blue-500 hover:bg-blue-600 absolute right-0 top-1/2 transform -translate-y-1/2 mr-12"
                                             >
                                                 <button
-                                                    on:click={() => startRecommendationChat(recommendation)}
-                                                    class="flex items-center gap-1 bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600"
+                                                    on:click={() =>
+                                                        startRecommendationChat(
+                                                            codeSection,
+                                                            requirements,
+                                                        )}
+                                                    class="flex items-center gap-1 bg-blue-500 text-white px-2 py-1"
                                                 >
-                                                    <MessageSquare class="w-4 h-4" />
+                                                    <MessageSquare
+                                                        class="w-4 h-4"
+                                                    />
                                                 </button>
                                             </div>
                                         </div>
 
-                                        {#if recommendation.isExpanded}
-                                            <div class="p-4 pt-0">
-                                                <p>
-                                                    <b>Comment:</b>
-                                                    {recommendation["comment"]}
-                                                </p>
-                                                {#if recommendation["recommendation"]}
+                                        {#if requirements.isExpanded}
+                                            {#each requirements.result.filter((r) => r.page_number === null || (r.page_number === pageNumber && r.applies && r.complies !== true)) as requirement}
+                                                <div class="p-4 pt-0">
                                                     <p>
-                                                        <b>Recommendation:</b>
-                                                        {recommendation[
-                                                            "recommendation"
+                                                        <b>Requirement:</b>
+                                                        {requirement[
+                                                            "requirement"
                                                         ]}
+                                                        <br />
+                                                        <b>Reason:</b>
+                                                        {requirement["reason"]}
                                                     </p>
-                                                {/if}
-                                            </div>
+                                                </div>
+                                            {/each}
                                         {/if}
                                     {/each}
                                 </div>
@@ -332,7 +356,6 @@
         {/if}
     </Tabs>
 </aside>
-
 
 <style>
     .sidebar {

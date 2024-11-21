@@ -329,12 +329,7 @@
 
   <main class="main-content">
     {#if isSidebarVisible}
-      <!-- <Sidebar
-        bind:checkedCodeTypes
-        annotations={displayedAnnotations}
-        cheeseAnalysis2={cheeseAnalysis[pageNum]}
-      /> -->
-      <Sidebar bind:checkedCodeTypes cheeseAnalysis2={cheeseAnalysis[currentPage]} />
+      <Sidebar projectId={data.projectId} bind:checkedCodeTypes projectAnalysisJSON={data.analysis} pageNumber={currentPage} />
     {/if}
 
     <div class="pdf-viewer" class:with-sidebar={isSidebarVisible}>
