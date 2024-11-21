@@ -29,8 +29,11 @@ export async function load({ params, locals }: RequestEvent) {
         }
 
         return {
+            // TODO: jsut grab from url on client?
+            projectId: params.id,
             pdfURL,
             name: profile.firstName + ' ' + profile.lastName,
+            analysis: project.analysis,
         };
     } catch (err) {
         console.error(err);

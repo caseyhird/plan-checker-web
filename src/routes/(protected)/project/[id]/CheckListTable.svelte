@@ -2,34 +2,7 @@
     import * as Table from "$lib/components/ui/table/index.js";
     import * as DropdownMenu from "$lib/components/ui/dropdown-menu/index.js";
     import { Checkbox } from "$lib/components/ui/checkbox/index.js";
-
-    // TODO: sync types with backend
-    type ApplicabilityResult = {
-        type: "applicability";
-        result: {
-            applicable: boolean;
-            is_waived: boolean;
-            explanation: string;
-        };
-    };
-    type RequirementsResult = {
-        type: "requirements";
-        result: Array<{
-            requirement: string;
-            applies: boolean;
-            complies: boolean | null;
-            reason: string;
-            code_source: string;
-            project_source: string;
-            page_number: number | null;
-        }>;
-    };
-    type ErrorResult = {
-        type: "error";
-        result: string;
-    };
-    type Result = ApplicabilityResult | RequirementsResult | ErrorResult;
-    type Checklist = Record<string, Result>;
+    import type { Checklist, Result } from "./types.client.ts";
 
     enum ComplianceStatus {
         Compliant = "Compliant",
