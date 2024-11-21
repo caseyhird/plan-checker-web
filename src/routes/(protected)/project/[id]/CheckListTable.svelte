@@ -109,10 +109,10 @@
         const headers = ['Compliance Status', 'Planning Code Section', 'Comments'];
         const csvContent = [
             headers.join(','),
-            ...filteredData.map(item => [
-                getComplianceStatus(item),
-                item.code_section,
-                `"${getComments(item).replace(/"/g, '""')}"`
+            ...Object.entries(filteredData).map(([section_id, result]) => [
+                getComplianceStatus(result),
+                section_id,
+                `"${getComments(result).replace(/"/g, '""')}"`
             ].join(','))
         ].join('\n');
 
@@ -127,13 +127,34 @@
         document.body.removeChild(link);
     }
 
+    function formatCommentsForPDF(result: Result): any {
+        if (result.type === "error") {
+            return "(Model Error) " + result.result;
+        }
+        if (result.type === "applicability") {
+            return result.result.explanation;
+        }
+        
+        return result.result
+            .filter((requirement) => requirement.applies === true)
+            .map((requirement) => (
+                `Requirement: ${requirement.requirement}\n` +
+                `Applies: ${requirement.applies}\n` +
+                `Compliance: ${requirement.complies ?? 'null'}\n` +
+                `Reason: ${requirement.reason}\n` +
+                `Code Source: ${requirement.code_source}\n` +
+                `Project Source: ${requirement.project_source}\n` +
+                `Page Number: ${requirement.page_number ?? 'null'}\n\n`
+            )).join('');
+    }
+
     function exportToPDF() {
         const doc = new jsPDF();
         
-        const tableData = filteredData.map(item => [
-            getComplianceStatus(item),
-            item.code_section,
-            getComments(item)
+        const tableData = Object.entries(filteredData).map(([section_id, result]) => [
+            getComplianceStatus(result),
+            section_id,
+            formatCommentsForPDF(result)
         ]);
 
         doc.setFontSize(18);
@@ -143,7 +164,35 @@
             startY: 30,
             head: [['Compliance Status', 'Planning Code Section', 'Comments']],
             body: tableData,
-            theme: 'striped'
+            theme: 'striped',
+            styles: {
+                cellPadding: 3,
+                fontSize: 10,
+                overflow: 'linebreak',
+                cellWidth: 'wrap'
+            },
+            columnStyles: {
+                0: { cellWidth: 40 },
+                1: { cellWidth: 40 },
+                2: { cellWidth: 'auto' }
+            },
+            didParseCell: function(data: any) {
+                if (data.column.index === 2 && data.row.index > 0) {
+                    // Split the text into lines
+                    const lines = data.cell.text.split('\n');
+                    // Process each line
+                    data.cell.text = lines.map(line => {
+                        const colonIndex = line.indexOf(':');
+                        if (colonIndex !== -1) {
+                            return [
+                                { text: line.substring(0, colonIndex + 1), bold: true },
+                                { text: line.substring(colonIndex + 1) }
+                            ];
+                        }
+                        return line;
+                    }).flat();
+                }
+            }
         });
 
         doc.save('checklist_export.pdf');
