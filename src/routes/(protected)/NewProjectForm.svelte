@@ -4,6 +4,7 @@
     import * as Form from "$lib/components/ui/form/index.js";
     import { Input } from "$lib/components/ui/input/index.js";
     import { Textarea } from "$lib/components/ui/textarea/index.js";
+
     import {
         type SuperValidated,
         type Infer,
@@ -13,6 +14,7 @@
     import { enhance } from "$app/forms";
     import { page } from "$app/stores";
     import { newProjectZodSchema } from "$lib/ent/projects/schema.js";
+    import FormArrayField from "$lib/components/FormArrayField.svelte";
     // import * as Command from "$lib/components/ui/command/index.js"; // Import ShadCN components
 
     export let data: SuperValidated<Infer<typeof newProjectZodSchema>>;
@@ -20,10 +22,6 @@
 
     let isLoading: boolean = false;
     let submitError: string | null = null;
-
-    let suggestions: Array<any> = []; // stores address suggestions
-    let loadingSuggestions: boolean = false; // loading state for suggestions
-    let debounceTimeout: any = null; // reference for the debounce timeout
 
     // form setup
     const formInfo = superForm(data, {
@@ -37,54 +35,6 @@
         if (files) {
             $formData.files = [...$formData.files, ...files];
         }
-    };
-
-    // Fetch address suggestions from Nominatim API
-    const fetchSuggestions = async (query: string) => {
-        console.log("Fetching suggestions for query:", query);
-        if (!query) {
-            suggestions = [];
-            return;
-        }
-
-        loadingSuggestions = true;
-
-        try {
-            const response = await fetch(
-                // `https://nominatim.openstreetmap.org/search?street=${encodeURIComponent(query)}&city=San%20Francisco&state=California&country=United%20States&format=json&addressdetails=1&limit=5`,
-                `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query + ", San Francisco, California, United States")}&format=json&addressdetails=1&limit=5`,
-            );
-
-            const data = await response.json();
-
-            suggestions = data; // store results
-        } catch (error) {
-            console.error("Error fetching suggestions:", error);
-        } finally {
-            loadingSuggestions = false;
-        }
-    };
-
-    // Handle input change in address field with debounce
-    const handleAddressChange = (event: Event) => {
-        const input = event.target as HTMLInputElement;
-        const address = input.value;
-
-        // Clear any existing debounce timeout
-        if (debounceTimeout) {
-            clearTimeout(debounceTimeout);
-        }
-
-        // Set a new debounce timeout to delay the API call
-        debounceTimeout = setTimeout(() => {
-            fetchSuggestions(address);
-        }, 400); // Delay of 500ms before making the API call
-    };
-
-    // Handle suggestion selection
-    const handleSuggestionSelect = (suggestion: any) => {
-        $formData.address = suggestion.display_name; // Set the input value to the selected suggestion
-        // suggestions = []; // Clear suggestions to hide dropdown
     };
 </script>
 
@@ -138,44 +88,6 @@
                 <Form.FieldErrors />
             </Form.Field>
 
-            <!-- Change address field to Google Places API -->
-            <!-- <Form.Field form={formInfo} name="address">
-                <Form.Control let:attrs>
-                    <Form.Label>Address</Form.Label>
-
-                    <Command.Root
-                        class="max-w-[450px] rounded-lg border shadow-md"
-                    >
-                        <Input
-                            placeholder="Type an address..."
-                            {...attrs}
-                            bind:value={address}
-                            class="border rounded w-full p-2"
-                            on:input={handleAddressChange}
-                        />
-                        <Command.List>
-                            <Command.Group heading="Suggestions">
-                                {#each suggestions as suggestion (suggestion.place_id)}
-                                    <Command.Item
-                                        on:click={() =>
-                                            handleSuggestionSelect(suggestion)}
-                                    >
-                                        {suggestion.display_name}
-                                    </Command.Item>
-                                {/each}
-                            </Command.Group>
-                        </Command.List>
-                    </Command.Root>
-
-                    {#if suggestions.length === 0 && address !== ""}
-                        <div class="mt-2 text-gray-500">
-                            No suggestions found
-                        </div>
-                    {/if}
-                </Form.Control>
-                <Form.FieldErrors />
-            </Form.Field> -->
-
             <Form.Field form={formInfo} name="description">
                 <Form.Control let:attrs>
                     <Form.Label>Description</Form.Label>
@@ -187,6 +99,33 @@
                 </Form.Control>
                 <Form.FieldErrors />
             </Form.Field>
+
+            <FormArrayField
+                {formInfo}
+                bind:formArray={$formData.zoningDistricts}
+                name="zoningDistricts"
+                label="Zoning Districts"
+                placeholder="Enter a zoning district"
+                addButtonLabel="Add Zoning District"
+            />
+
+            <FormArrayField
+                {formInfo}
+                bind:formArray={$formData.heightBulkDistricts}
+                name="heightBulkDistricts"
+                label="Height Bulk Districts"
+                placeholder="Enter a height bulk district"
+                addButtonLabel="Add Height Bulk District"
+            />
+
+            <FormArrayField
+                {formInfo}
+                bind:formArray={$formData.specialUseDistricts}
+                name="specialUseDistricts"
+                label="Special Use Districts"
+                placeholder="Enter a special use district"
+                addButtonLabel="Add Special Use District"
+            />
 
             <Form.Field form={formInfo} name="files">
                 <Form.Control let:attrs>

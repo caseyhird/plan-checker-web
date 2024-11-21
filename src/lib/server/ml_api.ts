@@ -1,23 +1,26 @@
 export type AnalysisResult = { response: string, error: string | null };
 
-export async function generateAnalysis(files: File[]): Promise<AnalysisResult> {
-    const form = new FormData();
-    files.forEach((file) => {
-        form.append('files', file, file.name);
-    });
-
+export async function startAnalysisTask(projectId: string): Promise<AnalysisResult> {
     try {
         // Send files to FastAPI service
-        const url = import.meta.env.VITE_ML_API_USE_LOCAL === 'true' ? 
+        const urlBase = import.meta.env.VITE_ML_API_USE_LOCAL === 'true' ? 
             import.meta.env.VITE_LOCAL_ML_API_URL : import.meta.env.VITE_ML_API_URL;
+        const url = `${urlBase}/${import.meta.env.VITE_ML_API_ANALYZE_PROJECT_ENDPOINT}`;
         if (!url) {
             return { response: '', error: 'ML API URL not set' };
         }
 
+        // TODO: get actual template id
         const response = await fetch(url, {
             method: 'POST',
-            body: form,
-        });
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              project_id: projectId,
+              template_id: "7ab5dcc5-d48e-43b1-a6bf-fc7ad656fabd"
+            })
+          });
 
         if (!response.ok) {
             throw new Error('Error from FastAPI service');
