@@ -8,8 +8,6 @@
 
     export const accessors = true;
 
-    import dummyChecklist from "./example_results_combined_1918.json";
-
     // TODO: sync types with backend
     type ApplicabilityResult = {
         type: "applicability";
@@ -23,20 +21,20 @@
         type: "requirements";
         result: Array<{
             requirement: string;
-            source: string;
             applies: boolean;
             complies: boolean | null;
             reason: string;
+            code_source: string;
+            project_source: string;
+            page_number: number | null;
         }>;
     };
     type ErrorResult = {
         type: "error";
         result: string;
     };
-    type ChecklistItem = {
-        code_section: string;
-        result: ApplicabilityResult | RequirementsResult | ErrorResult;
-    };
+    type Result = ApplicabilityResult | RequirementsResult | ErrorResult;
+    type Checklist = Record<string, Result>;
 
     enum ComplianceStatus {
         Compliant = "Compliant",
@@ -45,15 +43,17 @@
         Unknown = "Unknown",
     }
 
-    function getComplianceStatus(item: ChecklistItem): ComplianceStatus {
-        if (item.result.type === "error") {
+    export let projectAnalysis: any;
+
+    function getComplianceStatus(result: Result): ComplianceStatus {
+        if (result.type === "error") {
             return ComplianceStatus.Unknown;
         }
-        if (item.result.type === "applicability") {
+        if (result.type === "applicability") {
             return ComplianceStatus.NotApplicable;
         }
         // Check all requirements
-        for (const requirement of item.result.result) {
+        for (const requirement of result.result) {
             if (requirement.complies === false) {
                 return ComplianceStatus.NonCompliant;
             }
@@ -64,26 +64,27 @@
         return ComplianceStatus.Compliant;
     }
 
-    function getComments(item: ChecklistItem): string {
-        if (item.result.type === "error") {
-            return "(Model Error) " + item.result.result;
+    function getComments(result: Result): string {
+        if (result.type === "error") {
+            return "(Model Error) " + result.result;
         }
         if (
-            item.result.type === "applicability"
+            result.type === "applicability"
         ) {
-            return item.result.result.explanation;
+            return result.result.explanation;
         }
-        return item.result.result
+        return result.result
             .filter(
                 (requirement) =>
                     requirement.applies === true,
             )
-            .map((requirement) => `${requirement.source}: ${requirement.reason}`)
-            .join("\n");
+            .map((requirement) => `Requirement: ${requirement.requirement}<br>Applies: ${requirement.applies}<br>Compliance: ${requirement.complies}<br>Reason: ${requirement.reason}<br>Code Source: ${requirement.code_source}<br>Project Source: ${requirement.project_source}<br>Page Number: ${requirement.page_number}<br>`)
+            .join("<br>");
     }
 
-    // TODO: get data from backend
-    let data: Array<ChecklistItem> = dummyChecklist as Array<ChecklistItem>;
+    // TODO: add some test data matching this format
+    // const useTestData = import.meta.env.VITE_SHOW_TEST_DATA === 'true';
+    let data: Checklist = projectAnalysis as Checklist;
         
     let selectedStatuses: ComplianceStatus[] = [
         ComplianceStatus.NonCompliant,
@@ -96,8 +97,11 @@
         selectedStatuses = selectedStatuses.filter((s) => s !== status);
     }
 
-    $: filteredData = data.filter((item) =>
-        selectedStatuses.includes(getComplianceStatus(item)),
+    // filter but keep as dict
+    $: filteredData = Object.fromEntries(
+        Object.entries(data).filter(([_, result]) =>
+            selectedStatuses.includes(getComplianceStatus(result)),
+        ),
     );
 
     // First define the functions
@@ -180,13 +184,16 @@
         </Table.Row>
     </Table.Header>
     <Table.Body>
-        {#each filteredData as item}
+        {#if Object.keys(data).length === 0}
+            Pending...
+        {/if}
+        {#each Object.entries(filteredData) as [section_id, result]}
             <Table.Row>
                 <Table.Cell>
-                    {getComplianceStatus(item)}
+                    {getComplianceStatus(result)}
                 </Table.Cell>
-                <Table.Cell>{item.code_section}</Table.Cell>
-                <Table.Cell>{getComments(item)}</Table.Cell>
+                <Table.Cell>{section_id}</Table.Cell>
+                <Table.Cell>{@html getComments(result)}</Table.Cell>
             </Table.Row>
         {/each}
     </Table.Body>

@@ -18,7 +18,7 @@ export async function startAnalysisTask(projectId: string): Promise<AnalysisResu
             },
             body: JSON.stringify({
               project_id: projectId,
-              template_id: "7ab5dcc5-d48e-43b1-a6bf-fc7ad656fabd"
+              template_id: "a6199824-32c2-47b4-a4a7-3650deaadb37"
             })
           });
 

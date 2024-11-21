@@ -38,7 +38,7 @@ export const actions = {
         cookies.set(ACCESS_TOKEN_COOKIE_NAME, data.session.access_token, {
             path: '/',
             httpOnly: true,
-            secure: import.meta.env.VITE_NODE_ENV === 'production',
+            secure: import.meta.env.VITE_MODE === 'production',
             sameSite: 'strict',
             maxAge: 60 * 60 * 24 * 7, // 7 days
         });
