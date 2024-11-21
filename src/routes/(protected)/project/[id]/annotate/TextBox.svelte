@@ -37,6 +37,8 @@
     const handleMouseDown = (event: MouseEvent) => {
         mouseDown = { x: event.clientX, y: event.clientY };
         document.addEventListener('mousemove', handleMove);
+        event.stopPropagation();
+        event.preventDefault();
     };
 
     const handleResizeMouseDown = (event: MouseEvent, handle: ResizeHandle) => {
@@ -73,6 +75,8 @@
                 break;
         }
         document.removeEventListener('mousemove', handleMove);
+        event.stopPropagation();
+        event.preventDefault();
     };
 
     function handleResizeMouseUp(event: MouseEvent) {
