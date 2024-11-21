@@ -124,7 +124,7 @@
     </DropdownMenu.Root>
   </div>
   <!-- Checklist Table -->
-  <CheckListTable bind:this={tableExports} />
+  <CheckListTable bind:this={tableExports} projectAnalysis={project.analysis}/>
 </div>
 
 <!-- Expanded Gallery Modal -->
