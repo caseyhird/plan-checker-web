@@ -52,7 +52,7 @@
                 (requirement) =>
                     requirement.applies === true,
             )
-            .map((requirement) => `Requirement: ${requirement.requirement}<br>Applies: ${requirement.applies}<br>Compliance: ${requirement.complies}<br>Reason: ${requirement.reason}<br>Code Source: ${requirement.code_source}<br>Project Source: ${requirement.project_source}<br>Page Number: ${requirement.page_number}<br>`)
+            .map((requirement) => `<b>Comment:</b> ${requirement.comment}<br>${requirement.recommendation ? `<b>Recommendation:</b> ${requirement.recommendation}` : ""}<br>`)
             .join("<br>");
     }
 
@@ -112,13 +112,9 @@
         return result.result
             .filter((requirement) => requirement.applies === true)
             .map((requirement) => (
-                `Requirement: ${requirement.requirement}\n` +
-                `Applies: ${requirement.applies}\n` +
-                `Compliance: ${requirement.complies ?? 'null'}\n` +
-                `Reason: ${requirement.reason}\n` +
-                `Code Source: ${requirement.code_source}\n` +
-                `Project Source: ${requirement.project_source}\n` +
-                `Page Number: ${requirement.page_number ?? 'null'}\n\n`
+                `Summary: ${requirement.summary}\n` +
+                `Comment: ${requirement.comment}\n` +
+                `Recommendation: ${requirement.recommendation}\n`
             )).join('');
     }
 
@@ -155,7 +151,7 @@
                     // Split the text into lines
                     const lines = data.cell.text.split('\n');
                     // Process each line
-                    data.cell.text = lines.map(line => {
+                    data.cell.text = lines.map((line: string) => {
                         const colonIndex = line.indexOf(':');
                         if (colonIndex !== -1) {
                             return [

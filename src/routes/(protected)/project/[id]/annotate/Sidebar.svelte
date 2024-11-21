@@ -2,7 +2,7 @@
     import { CodeType } from "./types.client.js";
     import { Checkbox } from "$lib/components/ui/checkbox/index.js";
     import { writable } from "svelte/store";
-    import type { Checklist, RequirementsResult } from "../types.client.ts";
+    import type { Checklist, RequirementsResultItem } from "../types.client.ts";
     import {
         Tabs,
         TabsList,
@@ -13,7 +13,11 @@
 
     import { Send, Bot } from "lucide-svelte";
 
-    type CodeSectionDisplay = RequirementsResult & { isExpanded: boolean };
+    type CodeSectionDisplay = RequirementsResultItem & {
+        id: number;
+        isExpanded: boolean;
+        codeSection: string;
+    };
 
     export let projectId: string;
     export let checkedCodeTypes: Record<CodeType, boolean>;
@@ -22,21 +26,24 @@
 
     function parseProjectAnalysis(
         projectAnalysisJSON: any,
-    ): Record<string, CodeSectionDisplay> {
+    ): CodeSectionDisplay[] {
         const analysis = projectAnalysisJSON as Checklist;
-        // keep only requirements type results
-        const stuff = Object.fromEntries(
-            Object.entries(analysis).filter(
-                ([_, result]) => result.type === "requirements",
-            ),
-        ) as Record<string, RequirementsResult>;
-        // add "is expanded" field
-        return Object.fromEntries(
-            Object.entries(stuff).map(([key, result]) => [
-                key,
-                { ...result, isExpanded: false },
-            ]),
-        ) as Record<string, CodeSectionDisplay>;
+        let sections: CodeSectionDisplay[] = [];
+        let id = 0;
+        for (const [codeSection, result] of Object.entries(analysis)) {
+            if (result.type === "requirements") {
+                for (const resultItem of result.result) {
+                    sections.push({
+                        ...resultItem,
+                        id: id++,
+                        codeSection,
+                        isExpanded: true,
+                    });
+                    id++;
+                }
+            }
+        }
+        return sections;
     }
     $: displayedAnalysis = parseProjectAnalysis(projectAnalysisJSON);
 
@@ -113,27 +120,16 @@
     }
 
     // Function to start a chat with recommendation details
-    function startRecommendationChat(
-        codeSection: string,
-        requirements: RequirementsResult,
-    ) {
-        // Construct the chat prompt from recommendation details
-        const results = requirements.result;
-        const resultsString = results
-            .map(
-                (r) =>
-                    `Requirement: ${r.requirement}\nApplies: ${r.applies}\nComplies: ${r.complies}\nReason: ${r.reason}`,
-            )
-            .join("\n");
+    function startRecommendationChat(displaySection: CodeSectionDisplay) {
         const chatPrompt = `
         Please provide some context for why you gave this analysis for the provided plans.
 
-        ${resultsString}
+        ${`Comment: ${displaySection.comment}\nRecommendation: ${displaySection.recommendation}`}
         `.trim();
 
         // Set the chat message and send it
         chatMessage = chatPrompt;
-        chatCodeSection = codeSection;
+        chatCodeSection = displaySection.codeSection;
         handleSendMessage();
 
         // Switch to the chat tab
@@ -152,15 +148,14 @@
     }
 
     // Toggle expansion state for an item
-    function toggleCodeSection(codeSection: string) {
+    function toggleCodeSection(itemID: number) {
         // Create a new copy of the analysis
-        displayedAnalysis = {
-            ...displayedAnalysis,
-            [codeSection]: {
-                ...displayedAnalysis[codeSection],
-                isExpanded: !displayedAnalysis[codeSection].isExpanded,
-            },
-        };
+        displayedAnalysis = displayedAnalysis.map((item) => {
+            if (item.id === itemID) {
+                return { ...item, isExpanded: !item.isExpanded };
+            }
+            return item;
+        });
     }
 
     // Strip HTML tags from a string
@@ -283,30 +278,30 @@
                                 <div
                                     class="border border-gray-200 rounded-lg bg-white"
                                 >
-                                    {#each Object.entries(displayedAnalysis) as [codeSection, requirements]}
+                                    {#each displayedAnalysis as item}
                                         <div
                                             class="recommendation-item relative w-full flex items-center justify-between p-4 hover:bg-gray-50"
                                         >
                                             <button
                                                 on:click={() =>
                                                     toggleCodeSection(
-                                                        codeSection,
+                                                        item.id,
                                                     )}
                                                 class="flex-1 text-left flex items-center justify-between w-full"
                                             >
                                                 <span>
-                                                    {codeSection}:
-                                                    {stripHtml("TODO summary")}
+                                                    {item.codeSection}:
+                                                    {stripHtml(item.summary)}
                                                 </span>
-                                                {#if !requirements.isExpanded}
+                                                {#if !item.isExpanded}
                                                     <ChevronDown
-                                                        class="w-4 h-4 text-gray-500 transition-transform duration-200 {requirements.isExpanded
+                                                        class="w-4 h-4 text-gray-500 transition-transform duration-200 {item.isExpanded
                                                             ? 'rotate-180'
                                                             : ''}"
                                                     />
                                                 {:else}
                                                     <ChevronUp
-                                                        class="w-4 h-4 text-gray-500 transition-transform duration-200 {!requirements.isExpanded
+                                                        class="w-4 h-4 text-gray-500 transition-transform duration-200 {!item.isExpanded
                                                             ? 'rotate-180'
                                                             : ''}"
                                                     />
@@ -319,8 +314,7 @@
                                                 <button
                                                     on:click={() =>
                                                         startRecommendationChat(
-                                                            codeSection,
-                                                            requirements,
+                                                            item,
                                                         )}
                                                     class="flex items-center gap-1 bg-blue-500 text-white px-2 py-1"
                                                 >
@@ -331,20 +325,16 @@
                                             </div>
                                         </div>
 
-                                        {#if requirements.isExpanded}
-                                            {#each requirements.result.filter((r) => r.page_number === null || (r.page_number === pageNumber && r.applies && r.complies !== true)) as requirement}
-                                                <div class="p-4 pt-0">
-                                                    <p>
-                                                        <b>Requirement:</b>
-                                                        {requirement[
-                                                            "requirement"
-                                                        ]}
-                                                        <br />
-                                                        <b>Reason:</b>
-                                                        {requirement["reason"]}
-                                                    </p>
-                                                </div>
-                                            {/each}
+                                        {#if item.isExpanded}
+                                            <div class="p-4 pt-0">
+                                                <p>
+                                                    <b>Comment:</b>
+                                                    {item["comment"]}
+                                                    <br />
+                                                    <b>Recommendation:</b>
+                                                    {item["recommendation"]}
+                                                </p>
+                                            </div>
                                         {/if}
                                     {/each}
                                 </div>

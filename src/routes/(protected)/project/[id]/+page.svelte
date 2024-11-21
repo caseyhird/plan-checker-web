@@ -3,7 +3,7 @@
   import { type ProjectType } from "$lib/ent/projects/schema.js";
   import { Pencil } from "lucide-svelte";
   import CheckListTable from "./CheckListTable.svelte";
-  import * as DropdownMenu from "$lib/components/ui/dropdown-menu";
+  import * as DropdownMenu from "$lib/components/ui/dropdown-menu/index.js";
   import { Download } from "lucide-svelte";
   let tableExports: {
         exportToCSV: (data: Array<any>) => void;

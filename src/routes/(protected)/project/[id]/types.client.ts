@@ -8,10 +8,11 @@ type ApplicabilityResult = {
     };
 };
 export type RequirementsResultItem = {
-    requirement: string;
+    comment: string;
     applies: boolean;
     complies: boolean | null;
-    reason: string;
+    recommendation: string | null;
+    summary: string;
     code_source: string;
     project_source: string;
     page_number: number | null;
