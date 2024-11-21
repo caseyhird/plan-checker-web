@@ -315,11 +315,12 @@
 
   <main class="main-content">
     {#if isSidebarVisible}
-      <Sidebar
+      <!-- <Sidebar
         bind:checkedCodeTypes
         annotations={displayedAnnotations}
         cheeseAnalysis2={cheeseAnalysis[pageNum]}
-      />
+      /> -->
+      <Sidebar bind:checkedCodeTypes cheeseAnalysis2={cheeseAnalysis[pageNum]} />
     {/if}
 
     <div class="pdf-viewer" class:with-sidebar={isSidebarVisible}>
@@ -368,6 +369,7 @@
     display: flex;
     overflow: hidden;
     position: relative;
+    height: 100vh;
   }
 
   .pdf-viewer {

@@ -1,8 +1,9 @@
 <script lang="ts">
     import { CodeType } from "./types.client.js";
     import { Checkbox } from "$lib/components/ui/checkbox/index.js";
+    import { writable } from "svelte/store";
 
-    import type { TextAnnotation } from "./types.client.js";
+    // import type { TextAnnotation } from "./types.client.js";
     import {
         Tabs,
         TabsList,
@@ -11,9 +12,65 @@
     } from "$lib/components/ui/tabs/index.js";
     import { ChevronDown, ChevronUp } from "lucide-svelte";
 
-    export let annotations: TextAnnotation[] = [];
+    import { Send, Bot } from "lucide-svelte";
+    // export let annotations: TextAnnotation[] = [];
     export let checkedCodeTypes: Record<CodeType, boolean>;
     export let cheeseAnalysis2: any;
+
+    // Chat-related state
+    let chatMessage = "";
+    let chatHistory = writable<
+        Array<{ type: "user" | "assistant"; message: string }>
+    >([]);
+
+    // Function to handle sending messages
+    async function handleSendMessage() {
+        if (!chatMessage.trim()) return;
+
+        // Add user message to chat history
+        chatHistory.update((history) => [
+            ...history,
+            { type: "user", message: chatMessage },
+        ]);
+
+        // Store the message and clear the input
+        const userMessage = chatMessage;
+        chatMessage = "";
+
+        try {
+            // Here you would typically make an API call to your backend
+            // This is a placeholder response - replace with actual API call
+            const response = await fetch("/api/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ message: userMessage }),
+            });
+
+            if (!response.ok) {
+                throw new Error("Failed to get response");
+            }
+
+            const data = await response.json();
+
+            // Add assistant's response to chat history
+            chatHistory.update((history) => [
+                ...history,
+                { type: "assistant", message: data.response },
+            ]);
+        } catch (error) {
+            // Add error message to chat history
+            chatHistory.update((history) => [
+                ...history,
+                {
+                    type: "assistant",
+                    message:
+                        "I apologize, but I'm having trouble responding right now. Please try again.",
+                },
+            ]);
+        }
+    }
 
     // Track expanded state for each code type
     let expandedCodeItems = Object.fromEntries(
@@ -67,75 +124,70 @@
 </script>
 
 <aside class="sidebar">
-    <Tabs value="annotations" class="w-full">
+    <Tabs
+        value="chat"
+        style="position: relative; height: 100%; width: 100%; overflow-y: scroll; padding: 0px; display: flex; flex-direction: column;"
+    >
         <TabsList class="w-full mb-4">
-            <TabsTrigger value="annotations" class="flex-1">
-                Annotations
-            </TabsTrigger>
-            <TabsTrigger value="recommendations" class="flex-1">
-                Recommendations
-            </TabsTrigger>
+            <TabsTrigger value="chat" class="flex-1">Chat</TabsTrigger>
+            <TabsTrigger value="recommendations" class="flex-1">Recommendations</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="annotations" class="mt-0">
-            <div class="space-y-2">
-                {#each Object.values(CodeType) as code (code)}
-                    <div class="border border-gray-200 rounded-lg bg-white">
-                        <!-- Accordion Header -->
-                        <button
-                            on:click={() => toggleItem(code)}
-                            class="w-full flex items-center justify-between p-4 hover:bg-gray-50"
+        <TabsContent
+            value="chat"
+            style="position: relative; height: 100%; width: 100%; overflow-y: scroll; flex-grow: 1; display: flex; flex-direction: column;"
+        >
+            <div class="flex-1 overflow-y-auto mb-4 space-y-4">
+                {#each $chatHistory.filter(chat => true) as chat}
+                    <div
+                        class="flex {chat.type === 'user'
+                            ? 'justify-end'
+                            : 'justify-start'}"
+                    >
+                        <div
+                            class="max-w-[80%] rounded-lg p-3 {chat.type ===
+                            'user'
+                                ? 'bg-blue-500 text-white'
+                                : 'bg-gray-100'}"
                         >
-                            <div class="flex items-center gap-3 w-full">
-                                <Checkbox
-                                    id={code}
-                                    bind:checked={checkedCodeTypes[code]}
-                                />
-                                <label for={code} class="flex-1">{code}</label>
-                            </div>
-                            {#if !expandedCodeItems[code] && checkedCodeTypes[code]}
-                                <ChevronDown
-                                    class="w-4 h-4 text-gray-500 transition-transform duration-200 {expandedCodeItems[
-                                        code
-                                    ]
-                                        ? 'rotate-180'
-                                        : ''}"
-                                />
-                            {:else if checkedCodeTypes[code]}
-                                <ChevronUp
-                                    class="w-4 h-4 text-gray-500 transition-transform duration-200 {!expandedCodeItems[
-                                        code
-                                    ]
-                                        ? 'rotate-180'
-                                        : ''}"
-                                />
-                            {/if}
-                        </button>
-
-                        <!-- Accordion Content -->
-                        {#if expandedCodeItems[code] && checkedCodeTypes[code]}
-                            <div
-                                class="border border-gray-200 rounded-lg bg-white"
-                            >
-                                <ul class="space-y-2">
-                                    {#each annotations.filter((a) => a.code === code) as annotation (annotation.id)}
-                                        <li
-                                            class="text-sm text-gray-600 bg-gray-50 p-3 rounded-md"
-                                        >
-                                            {annotation.author}: {stripHtml(
-                                                annotation.text,
-                                            )}
-                                        </li>
-                                    {/each}
-                                </ul>
-                            </div>
-                        {/if}
+                            {chat.message}
+                        </div>
                     </div>
                 {/each}
             </div>
+
+            <div class="border-t pt-4 space-y-4 position-absolute bottom-0">
+                <div class="flex items-center gap-2" style="padding: 5px;">
+                    <input
+                        type="text"
+                        bind:value={chatMessage}
+                        placeholder="Type your message..."
+                        class="flex-1 p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        on:keydown={(e) =>
+                            e.key === "Enter" && handleSendMessage()}
+                    />
+                    <button
+                        on:click={handleSendMessage}
+                        class="p-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        style="width: 40px; height: 40px;"
+                    >
+                        <Send class="w-4 h-4" />
+                    </button>
+                </div>
+
+                <div
+                    class="flex items-center justify-center gap-2 text-gray-500"
+                >
+                    <Bot class="w-5 h-5" />
+                    <span class="text-sm">Powered by AI Assistant</span>
+                </div>
+            </div>
         </TabsContent>
 
-        <TabsContent value="recommendations" class="mt-0">
+        <TabsContent
+            value="recommendations"
+            style="position: relative; height: 100%; width: 100%; overflow-y: scroll; flex-grow: 1;"
+        >
             <div class="space-y-2">
                 <!-- Code Type Tabs -->
                 {#each Object.values(CodeType) as code (code)}
@@ -231,7 +283,7 @@
         position: absolute;
         top: 0;
         left: 0;
-        width: 25%;
+        width: 25vw;
         height: 100%;
         background-color: #f5f5f5;
         padding: 1rem;
@@ -240,10 +292,25 @@
         overflow-y: auto;
         z-index: 10;
         transition: margin-left 0.3s ease;
-        height: 100%;
     }
 
-    ul {
+    .tabs-content {
+        position: relative;
+        height: 100%;
+        width: 100%;
+        overflow-y: scroll;
+        padding: 0px;
+    }
+
+    .chat-history {
+        flex: 1;
+        overflow-y: auto;
+        margin-bottom: 4rem;
+        position: absolute;
+        bottom: 0;
+    }
+
+    /* ul {
         list-style-type: none;
         padding: 0;
         margin: 0;
@@ -251,7 +318,7 @@
 
     li {
         margin-bottom: 0.5rem;
-    }
+    } */
 
     button {
         width: 100%;
