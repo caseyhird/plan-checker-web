@@ -79,7 +79,7 @@
     );
 
     // First define the functions
-    function exportToCSV() {
+    function exportToCSV(data: Array<any> = []) {
         const headers = ['Compliance Status', 'Planning Code Section', 'Comments'];
         const csvContent = [
             headers.join(','),
@@ -112,13 +112,12 @@
         return result.result
             .filter((requirement) => requirement.applies === true)
             .map((requirement) => (
-                `Summary: ${requirement.summary}\n` +
                 `Comment: ${requirement.comment}\n` +
                 `Recommendation: ${requirement.recommendation}\n`
             )).join('');
     }
 
-    function exportToPDF() {
+    function exportToPDF(data: Array<any> = []) {
         const doc = new jsPDF();
         
         const tableData = Object.entries(filteredData).map(([section_id, result]) => [
