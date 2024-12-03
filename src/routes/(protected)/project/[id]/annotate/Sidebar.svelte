@@ -22,7 +22,7 @@
     export let projectId: string;
     export let checkedCodeTypes: Record<CodeType, boolean>;
     export let projectAnalysisJSON: any;
-    export let pageNumber: number;
+    // export let pageNumber: number;
 
     function parseProjectAnalysis(
         projectAnalysisJSON: any,

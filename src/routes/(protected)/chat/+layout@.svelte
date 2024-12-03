@@ -3,47 +3,92 @@
     import Turtle from "lucide-svelte/icons/turtle";
     import CircleHelp from "lucide-svelte/icons/circle-help";
     import CornerDownLeft from "lucide-svelte/icons/corner-down-left";
+    import Ellipsis from "lucide-svelte/icons/ellipsis";
 
     import { Button } from "$lib/components/ui/button/index.js";
+    import * as DropdownMenu from "$lib/components/ui/dropdown-menu/index.js";
     import * as Tooltip from "$lib/components/ui/tooltip/index.js";
     import { Input } from "$lib/components/ui/input/index.js";
     import { Textarea } from "$lib/components/ui/textarea/index.js";
     import { Label } from "$lib/components/ui/label/index.js";
     import * as Select from "$lib/components/ui/select/index.js";
     import ProfileIcon from "$lib/components/profile/profile-icon.svelte";
+    import type { LayoutData } from "./$types.js";
+    import { goto } from "$app/navigation";
 
-    const dummyConversations = [
-        { id: 1, title: "Conversation 1" },
-        { id: 2, title: "Conversation 2" },
-        { id: 3, title: "Conversation 3" },
-    ];
+    export let data: LayoutData;
 
-    const selectedConversation = null;
+    async function createNewConversation() {
+        const response = await fetch(`/chat/create`, { method: "POST" });
+        const responseData = await response.json();
+        goto(`/chat/${responseData.id}`);
+    }
+
+    async function deleteConversation(id: string) {
+        await fetch(`/chat/${id}`, { method: "DELETE" });
+        data.conversations = data.conversations.filter(
+            (conversation) => conversation.id !== id,
+        );
+    }
 </script>
 
 <div class="grid h-screen w-full grid-cols-[25%_75%]">
     <aside class="h-full border-r p-1">
         <div class="border-0">
-            <Button class="m-2" variant="outline" size="icon" aria-label="Home">
+            <Button
+                on:click={createNewConversation}
+                class="m-2"
+                variant="outline"
+                size="icon"
+                aria-label="Home"
+            >
                 <SquarePlus class="size-5" />
             </Button>
         </div>
         <nav class="grid gap-1 p-2">
-            {#each dummyConversations as conversation}
-                <Tooltip.Root>
-                    <Tooltip.Trigger asChild>
-                        <Button
-                            variant="ghost"
-                            class="bg-muted hover:bg-gray-300 rounded-lg"
-                            aria-label={conversation.title}
-                        >
-                            {conversation.title}
-                        </Button>
-                    </Tooltip.Trigger>
-                    <Tooltip.Content side="right" sideOffset={5}>
-                        {conversation.title}
-                    </Tooltip.Content>
-                </Tooltip.Root>
+            {#each data.conversations as conversation}
+                {@const isSelected = data.selectedConversationID === conversation.id}
+                <div class="flex items-center justify-between w-full space-x-2">
+                    <Tooltip.Root>
+                        <Tooltip.Trigger asChild>
+                            <Button
+                                variant="ghost"
+                                class="bg-muted {isSelected ? 'bg-gray-300' : ''} hover:bg-gray-300 rounded-lg text-left truncate flex-grow"
+                                aria-label={conversation.title ??
+                                    "Untitled Conversation"}
+                                on:click={() => {
+                                    goto(`/chat/${conversation.id}`);
+                                }}
+                            >
+                                {conversation.title ?? "Untitled Conversation"}
+                            </Button>
+                        </Tooltip.Trigger>
+                        <Tooltip.Content side="right" sideOffset={5}>
+                            {conversation.title ?? "Untitled Conversation"}
+                        </Tooltip.Content>
+                    </Tooltip.Root>
+
+                    <DropdownMenu.Root>
+                        <DropdownMenu.Trigger asChild let:builder>
+                            <Button
+                                builders={[builder]}
+                                variant="ghost"
+                                class="p-2 rounded-full hover:bg-gray-300"
+                                aria-label="Options"
+                                size="icon"
+                            >
+                                <Ellipsis class="size-5" />
+                            </Button>
+                        </DropdownMenu.Trigger>
+                        <DropdownMenu.Content>
+                            <DropdownMenu.Item
+                                on:click={() =>
+                                    deleteConversation(conversation.id)}
+                                >Delete</DropdownMenu.Item
+                            >
+                        </DropdownMenu.Content>
+                    </DropdownMenu.Root>
+                </div>
             {/each}
         </nav>
         <div class="p-2 mt-12">
@@ -102,7 +147,14 @@
         <header
             class="bg-background sticky top-0 z-10 flex h-[57px] items-center gap-1 border-b px-4"
         >
-            <h1 class="text-xl font-semibold">{selectedConversation?.title ?? "New Conversation"}</h1>
+            <h1 class="text-xl font-semibold">
+                {data.selectedConversationID
+                    ? data.conversations.find(
+                          (conversation) =>
+                              conversation.id === data.selectedConversationID,
+                      )?.title
+                    : "New Conversation"}
+            </h1>
             <div class="ml-auto gap-1.5 text-sm">
                 <ProfileIcon name={"data.name"} />
             </div>

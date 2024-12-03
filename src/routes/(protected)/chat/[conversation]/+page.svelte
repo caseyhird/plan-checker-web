@@ -1,28 +1,20 @@
 <script lang="ts">
-    // Get contents for this conversation
+    import type { PageData } from "./$types.js";
 
-    const dummyConversation = {
-        id: 1,
-        title: "Conversation 1",
-    };
-
-    const dummyMessages = [
-        { createdAt: 1, content: "Hello, how are you?", role: "user" },
-        { createdAt: 2, content: "I'm fine, thank you!", role: "assistant" },
-    ];
-    $: sortedMessages = dummyMessages.sort((a, b) => a.createdAt - b.createdAt);
+    export let data: PageData;
+    $: sortedMessages = data.conversation.messages.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
 </script>
 
 <div>
     <div class="flex-1 overflow-y-auto mb-4 space-y-4">
         {#each sortedMessages as message}
             <div
-                class="flex {message.role === 'user'
+                class="flex {message.type === 'user'
                     ? 'justify-end'
                     : 'justify-start'}"
             >
                 <div
-                    class="max-w-[80%] rounded-lg p-3 {message.role ===
+                    class="max-w-[80%] rounded-lg p-3 {message.type ===
                     'user'
                         ? 'bg-blue-500 text-white'
                         : 'bg-gray-100'}"
