@@ -1,0 +1,141 @@
+<script lang="ts">
+  import SquarePlus from "lucide-svelte/icons/square-plus";
+  import Bot from "lucide-svelte/icons/bot";
+  import SquareTerminal from "lucide-svelte/icons/square-terminal";
+  import CodeXML from "lucide-svelte/icons/code-xml";
+  import Settings2 from "lucide-svelte/icons/settings-2";
+  import Book from "lucide-svelte/icons/book";
+  import Turtle from "lucide-svelte/icons/turtle";
+  import Share from "lucide-svelte/icons/share";
+  import CircleHelp from "lucide-svelte/icons/circle-help";
+  import CornerDownLeft from "lucide-svelte/icons/corner-down-left";
+
+  import { Button } from "$lib/components/ui/button/index.js";
+  import * as Tooltip from "$lib/components/ui/tooltip/index.js";
+  import { Input } from "$lib/components/ui/input/index.js";
+  import { Textarea } from "$lib/components/ui/textarea/index.js";
+  import { Label } from "$lib/components/ui/label/index.js";
+  import * as Select from "$lib/components/ui/select/index.js";
+    import ProfileIcon from "$lib/components/profile/profile-icon.svelte";
+
+  const dummyConversations = [
+    { id: 1, title: "Conversation 1" },
+    { id: 2, title: "Conversation 2" },
+    { id: 3, title: "Conversation 3" },
+  ];
+</script>
+
+<div class="grid h-screen w-full grid-cols-[25%_75%]">
+  <aside class="h-full border-r p-1">
+    <div class="border-0">
+      <Button class="m-2" variant="outline" size="icon" aria-label="Home">
+        <SquarePlus class="size-5" />
+      </Button>
+    </div>
+    <nav class="grid gap-1 p-2">
+      {#each dummyConversations as conversation}
+        <Tooltip.Root>
+          <Tooltip.Trigger asChild>
+            <Button
+              variant="ghost"
+              class="bg-muted hover:bg-gray-300 rounded-lg"
+              aria-label={conversation.title}
+            >
+              {conversation.title}
+            </Button>
+          </Tooltip.Trigger>
+          <Tooltip.Content side="right" sideOffset={5}>
+            {conversation.title}
+          </Tooltip.Content>
+        </Tooltip.Root>
+      {/each}
+    </nav>
+    <div class="p-2 mt-12">
+      <form class="grid w-full items-start gap-6">
+        <fieldset class="grid gap-6 rounded-lg border p-4">
+          <legend class="-ml-1 px-1 text-sm font-medium"> Settings </legend>
+          <div class="grid gap-3">
+            <Label for="address">Address</Label>
+            <Input
+              id="address"
+              type="address"
+              placeholder="49 South Van Ness..."
+            />
+          </div>
+          <div class="grid gap-3">
+            <Label for="model">Code types</Label>
+            <Select.Root>
+              <Select.Trigger
+                id="code-type"
+                class="items-start [&_[data-description]]:hidden"
+              >
+                <Select.Value placeholder="Choose code types" />
+              </Select.Trigger>
+              <Select.Content>
+                <Select.Item value="quantum">
+                  <div class="text-muted-foreground flex items-start gap-3">
+                    <Turtle class="size-5" />
+                    <div class="grid gap-0.5">
+                      <p>
+                        Neural
+                        <span class="text-foreground font-medium">
+                          Quantum
+                        </span>
+                      </p>
+                      <p class="text-xs" data-description>
+                        The most powerful model for complex computations.
+                      </p>
+                    </div>
+                  </div>
+                </Select.Item>
+              </Select.Content>
+            </Select.Root>
+          </div>
+        </fieldset>
+      </form>
+    </div>
+  </aside>
+  <div class="flex flex-col">
+    <header
+      class="bg-background sticky top-0 z-10 flex h-[57px] items-center gap-1 border-b px-4"
+    >
+      <h1 class="text-xl font-semibold">Stream</h1>
+      <div class="ml-auto gap-1.5 text-sm">
+        <ProfileIcon name={"data.name"} />
+      </div>
+    </header>
+    <div class="flex-1 overflow-auto p-4"></div>
+    <main class="overflow-auto p-4">
+      <div
+        class="bg-muted/50 relative flex h-full min-h-[50vh] flex-col rounded-xl p-4 lg:col-span-2"
+      >
+        <div class="flex-1" />
+        <form
+          class="bg-background focus-within:ring-ring relative overflow-hidden rounded-lg border focus-within:ring-1"
+        >
+          <Label for="message" class="sr-only">Message</Label>
+          <Textarea
+            id="message"
+            placeholder="Type your message here..."
+            class="min-h-12 resize-none border-0 m-2 shadow-none focus-visible:ring-0"
+          />
+          <div class="flex items-center p-3 pt-0">
+            <Tooltip.Root>
+              <Tooltip.Trigger asChild let:builder>
+                <Button variant="ghost" size="icon" builders={[builder]}>
+                  <CircleHelp class="size-4" />
+                  <span class="sr-only">Help</span>
+                </Button>
+              </Tooltip.Trigger>
+              <Tooltip.Content side="top">Help</Tooltip.Content>
+            </Tooltip.Root>
+            <Button type="submit" size="sm" class="ml-auto gap-1.5">
+              Send Message
+              <CornerDownLeft class="size-3.5" />
+            </Button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+</div>
