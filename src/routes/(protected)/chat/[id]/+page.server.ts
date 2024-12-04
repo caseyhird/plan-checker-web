@@ -1,4 +1,4 @@
-import { getConversationWithMessages } from '$lib/ent/conversations/read_api.server.js';
+import { getConversationsForProfile, getConversationWithMessages } from '$lib/ent/conversations/read_api.server.js';
 import { createMessage } from '$lib/ent/messages/write_api_server.js';
 import { getProfile } from '$lib/ent/profiles/read_api.server.js';
 import type { ProfileType } from '$lib/ent/profiles/schema.js';
@@ -24,9 +24,14 @@ export async function load({ locals, params }: RequestEvent) {
         throw redirect(302, '/chat');
     }
 
+    const conversations = await getConversationsForProfile(locals.user.id);
+	const sortedConversations = conversations.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
 	return {
 		profile,
 		conversation,
+		conversations: sortedConversations,
+        selectedConversationID: conversationID,
 	};
 }
 
