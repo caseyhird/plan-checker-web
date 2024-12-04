@@ -40,7 +40,7 @@
             {#each data.conversations as conversation}
                 {@const isSelected =
                     data.selectedConversationID === conversation.id}
-                <div class="flex space-x-2  mt-2">
+                <div class="flex space-x-2 mt-2">
                     <Tooltip.Root>
                         <Tooltip.Trigger asChild>
                             <Button
@@ -48,8 +48,7 @@
                                 class="bg-muted {isSelected
                                     ? 'bg-gray-300'
                                     : ''} hover:bg-gray-300 rounded-lg text-left truncate flex-grow"
-                                aria-label={conversation.title ??
-                                    "Untitled"}
+                                aria-label={conversation.title ?? "Untitled"}
                                 on:click={() => {
                                     goto(`/chat/${conversation.id}`);
                                 }}
@@ -139,7 +138,7 @@
             </form>
         </div>
     </aside>
-    <div class="flex flex-col">
+    <div class="flex flex-col min-h-full">
         <header
             class="bg-background sticky top-0 z-10 flex h-[57px] items-center gap-1 border-b px-4"
         >
@@ -152,7 +151,11 @@
                     : "New Conversation"}
             </h1>
             <div class="ml-auto gap-1.5 text-sm">
-                <ProfileIcon name={"data.name"} />
+                <ProfileIcon
+                    name={(data.profile.firstName ?? "") +
+                        " " +
+                        (data.profile.lastName ?? "")}
+                />
             </div>
         </header>
         <slot />

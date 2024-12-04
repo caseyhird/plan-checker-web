@@ -284,9 +284,7 @@
                                         >
                                             <button
                                                 on:click={() =>
-                                                    toggleCodeSection(
-                                                        item.id,
-                                                    )}
+                                                    toggleCodeSection(item.id)}
                                                 class="flex-1 text-left flex items-center justify-between w-full"
                                             >
                                                 <span>

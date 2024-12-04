@@ -1,22 +1,8 @@
 <script lang="ts">
     import type { PageData } from "./$types.js";
-    import { Button } from "$lib/components/ui/button/index.js";
-    import { Textarea } from "$lib/components/ui/textarea/index.js";
-    import { Label } from "$lib/components/ui/label/index.js";
-    import * as Tooltip from "$lib/components/ui/tooltip/index.js";
-
-    import CircleHelp from "lucide-svelte/icons/circle-help";
-    import CornerDownLeft from "lucide-svelte/icons/corner-down-left";
-
     import MessageInputBox from "../MessageInputBox.svelte";
 
     export let data: PageData;
-
-    let message = ("");
-
-    async function sendMessage() {
-        console.log("Sending message", message);
-    }
 
     $: sortedMessages = data.conversation.messages.sort(
         (a, b) =>
@@ -24,7 +10,7 @@
     );
 </script>
 
-<div class="flex-1 overflow-auto p-4">
+<div class="flex-1 overflow-scroll p-4">
     <div>
         <div class="flex-1 overflow-y-auto mb-4 space-y-4">
             {#each sortedMessages as message}
@@ -47,4 +33,6 @@
     </div>
 </div>
 
-<MessageInputBox action="?/sendMessage" method="POST" />
+<div class="border-t py-4 px-1 space-y-4 position-absolute bottom-0">
+    <MessageInputBox action="?/sendMessage" method="POST" />
+</div>
