@@ -4,15 +4,15 @@ import { fail } from "@sveltejs/kit";
 import type { RequestEvent } from "@sveltejs/kit";
 
 export async function DELETE({ params }: RequestEvent) {
-	if (!params.conversation) {
+	if (!params.id) {
 		return fail(400, { error: 'Conversation ID is required' });
 	}
-	const conversation = await getConversation(params.conversation);
+	const conversation = await getConversation(params.id);
 	if (!conversation) {
 		return fail(404, { error: 'Conversation not found' });
 	}
 
-	await deleteConversation(params.conversation);
+	await deleteConversation(params.id);
 
 	return new Response(null, { status: 204 });
 }

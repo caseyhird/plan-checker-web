@@ -1,1 +1,5 @@
-<!-- Nothing in conversation for root path -->
+<script lang="ts">
+    import MessageInputBox from "./MessageInputBox.svelte";
+</script>
+
+<MessageInputBox action="?/startConversation" method="POST" />

@@ -1,15 +1,12 @@
 <script lang="ts">
     import SquarePlus from "lucide-svelte/icons/square-plus";
     import Turtle from "lucide-svelte/icons/turtle";
-    import CircleHelp from "lucide-svelte/icons/circle-help";
-    import CornerDownLeft from "lucide-svelte/icons/corner-down-left";
     import Ellipsis from "lucide-svelte/icons/ellipsis";
 
     import { Button } from "$lib/components/ui/button/index.js";
     import * as DropdownMenu from "$lib/components/ui/dropdown-menu/index.js";
     import * as Tooltip from "$lib/components/ui/tooltip/index.js";
     import { Input } from "$lib/components/ui/input/index.js";
-    import { Textarea } from "$lib/components/ui/textarea/index.js";
     import { Label } from "$lib/components/ui/label/index.js";
     import * as Select from "$lib/components/ui/select/index.js";
     import ProfileIcon from "$lib/components/profile/profile-icon.svelte";
@@ -17,12 +14,6 @@
     import { goto } from "$app/navigation";
 
     export let data: LayoutData;
-
-    async function createNewConversation() {
-        const response = await fetch(`/chat/create`, { method: "POST" });
-        const responseData = await response.json();
-        goto(`/chat/${responseData.id}`);
-    }
 
     async function deleteConversation(id: string) {
         await fetch(`/chat/${id}`, { method: "DELETE" });
@@ -36,7 +27,7 @@
     <aside class="h-full border-r p-1">
         <div class="border-0">
             <Button
-                on:click={createNewConversation}
+                on:click={() => goto("/chat")}
                 class="m-2"
                 variant="outline"
                 size="icon"
@@ -45,26 +36,31 @@
                 <SquarePlus class="size-5" />
             </Button>
         </div>
-        <nav class="grid gap-1 p-2">
+        <nav class="gap-1 p-2">
             {#each data.conversations as conversation}
-                {@const isSelected = data.selectedConversationID === conversation.id}
-                <div class="flex items-center justify-between w-full space-x-2">
+                {@const isSelected =
+                    data.selectedConversationID === conversation.id}
+                <div class="flex space-x-2  mt-2">
                     <Tooltip.Root>
                         <Tooltip.Trigger asChild>
                             <Button
                                 variant="ghost"
-                                class="bg-muted {isSelected ? 'bg-gray-300' : ''} hover:bg-gray-300 rounded-lg text-left truncate flex-grow"
+                                class="bg-muted {isSelected
+                                    ? 'bg-gray-300'
+                                    : ''} hover:bg-gray-300 rounded-lg text-left truncate flex-grow"
                                 aria-label={conversation.title ??
-                                    "Untitled Conversation"}
+                                    "Untitled"}
                                 on:click={() => {
                                     goto(`/chat/${conversation.id}`);
                                 }}
                             >
-                                {conversation.title ?? "Untitled Conversation"}
+                                <span class="truncate">
+                                    {conversation.title ?? "Untitled"}
+                                </span>
                             </Button>
                         </Tooltip.Trigger>
                         <Tooltip.Content side="right" sideOffset={5}>
-                            {conversation.title ?? "Untitled Conversation"}
+                            {conversation.title ?? "Untitled"}
                         </Tooltip.Content>
                     </Tooltip.Root>
 
@@ -159,44 +155,6 @@
                 <ProfileIcon name={"data.name"} />
             </div>
         </header>
-        <div class="flex-1 overflow-auto p-4">
-            <slot />
-        </div>
-        <main class="overflow-auto p-4">
-            <div
-                class="bg-muted/50 relative flex h-full min-h-[50vh] flex-col rounded-xl p-4 lg:col-span-2"
-            >
-                <div class="flex-1" />
-                <form
-                    class="bg-background focus-within:ring-ring relative overflow-hidden rounded-lg border focus-within:ring-1"
-                >
-                    <Label for="message" class="sr-only">Message</Label>
-                    <Textarea
-                        id="message"
-                        placeholder="Type your message here..."
-                        class="min-h-12 resize-none border-0 m-2 shadow-none focus-visible:ring-0"
-                    />
-                    <div class="flex items-center p-3 pt-0">
-                        <Tooltip.Root>
-                            <Tooltip.Trigger asChild let:builder>
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    builders={[builder]}
-                                >
-                                    <CircleHelp class="size-4" />
-                                    <span class="sr-only">Help</span>
-                                </Button>
-                            </Tooltip.Trigger>
-                            <Tooltip.Content side="top">Help</Tooltip.Content>
-                        </Tooltip.Root>
-                        <Button type="submit" size="sm" class="ml-auto gap-1.5">
-                            Send Message
-                            <CornerDownLeft class="size-3.5" />
-                        </Button>
-                    </div>
-                </form>
-            </div>
-        </main>
+        <slot />
     </div>
 </div>

@@ -15,7 +15,7 @@ export const load = async ({ locals, params }: RequestEvent) => {
 	}
 
     const conversations = await getConversationsForProfile(locals.user.id);
-	const selectedConversationID = params.conversation;
+	const selectedConversationID = params.id;
 
 	return {
 		profile,
