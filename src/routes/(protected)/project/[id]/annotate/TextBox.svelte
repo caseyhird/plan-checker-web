@@ -205,7 +205,7 @@
         contenteditable={data.state === AnnotationState.Editing}
         on:input={handleInput}
         on:keydown={handleKeyDown}
-    />
+    ></div>
 
     {#if [AnnotationState.Selected, AnnotationState.Moving, AnnotationState.Resizing].includes(data.state)}
         <button 
@@ -215,9 +215,9 @@
             <X size={16} />
         </button>
         <!-- Resize handles -->
-        <div role="button" tabindex="-1" class="resize-handle top-left" on:mousedown={(e) => handleResizeMouseDown(e, ResizeHandle.TopLeft)} />
-        <div role="button" tabindex="-1" class="resize-handle bottom-left" on:mousedown={(e) => handleResizeMouseDown(e, ResizeHandle.BottomLeft)} />
-        <div role="button" tabindex="-1" class="resize-handle bottom-right" on:mousedown={(e) => handleResizeMouseDown(e, ResizeHandle.BottomRight)} />
+        <div role="button" tabindex="-1" class="resize-handle top-left" on:mousedown={(e) => handleResizeMouseDown(e, ResizeHandle.TopLeft)}></div>
+        <div role="button" tabindex="-1" class="resize-handle bottom-left" on:mousedown={(e) => handleResizeMouseDown(e, ResizeHandle.BottomLeft)}></div>
+        <div role="button" tabindex="-1" class="resize-handle bottom-right" on:mousedown={(e) => handleResizeMouseDown(e, ResizeHandle.BottomRight)}></div>
     {/if}
 </div>
 
