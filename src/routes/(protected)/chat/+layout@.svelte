@@ -24,7 +24,7 @@
 </script>
 
 <div class="grid h-screen w-full grid-cols-[25%_75%]">
-    <aside class="h-full border-r p-1">
+    <div class="h-full min-h-full border-r p-1 flex flex-col">
         <div class="border-0">
             <Button
                 on:click={() => goto("/chat")}
@@ -36,7 +36,7 @@
                 <SquarePlus class="size-5" />
             </Button>
         </div>
-        <nav class="gap-1 p-2">
+        <nav class="gap-1 p-2 flex-grow overflow-scroll">
             {#each data.conversations as conversation}
                 {@const isSelected =
                     data.selectedConversationID === conversation.id}
@@ -86,7 +86,7 @@
                 </div>
             {/each}
         </nav>
-        <div class="p-2 mt-12">
+        <div class="p-2 mt-2 border-t mb-5 position-absolute bottom-0">
             <form class="grid w-full items-start gap-6">
                 <fieldset class="grid gap-6 rounded-lg border p-4">
                     <legend class="-ml-1 px-1 text-sm font-medium">
@@ -137,7 +137,7 @@
                 </fieldset>
             </form>
         </div>
-    </aside>
+    </div>
     <div class="flex flex-col min-h-full">
         <header
             class="bg-background sticky top-0 z-10 flex h-[57px] items-center gap-1 border-b px-4"
