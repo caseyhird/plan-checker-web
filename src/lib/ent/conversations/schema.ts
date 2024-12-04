@@ -8,6 +8,8 @@ export const conversations = pgTable("conversations", {
 	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
 	profileId: uuid("profile_id").notNull(),
 	title: text(),
+	address: text(),
+	description: text(),
 },
 (table) => {
 	return {

@@ -15,11 +15,12 @@ export const load = async ({ locals, params }: RequestEvent) => {
 	}
 
     const conversations = await getConversationsForProfile(locals.user.id);
+	const sortedConversations = conversations.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 	const selectedConversationID = params.id;
 
 	return {
 		profile,
-		conversations,
+		conversations: sortedConversations,
 		selectedConversationID,
 	};
 };

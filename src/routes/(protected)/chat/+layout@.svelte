@@ -86,7 +86,7 @@
                 </div>
             {/each}
         </nav>
-        <div class="p-2 mt-2 border-t mb-5 position-absolute bottom-0">
+        <!-- <div class="p-2 mt-2 border-t mb-5 position-absolute bottom-0">
             <form class="grid w-full items-start gap-6">
                 <fieldset class="grid gap-6 rounded-lg border p-4">
                     <legend class="-ml-1 px-1 text-sm font-medium">
@@ -136,7 +136,7 @@
                     </div>
                 </fieldset>
             </form>
-        </div>
+        </div> -->
     </div>
     <div class="flex flex-col min-h-full">
         <header

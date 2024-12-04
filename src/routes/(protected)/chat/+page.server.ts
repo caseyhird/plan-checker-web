@@ -5,9 +5,12 @@ import { fail, redirect, type RequestEvent } from "@sveltejs/kit";
 export const actions = {
     startConversation: async ({ request, locals }: RequestEvent) => {
 		const formData = await request.formData();
+        const address = formData.get('address') as string;
+        const description = formData.get('description') as string;
         const messageContent = formData.get('message') as string;
-        if (!messageContent) {
-            return fail(400, { error: 'Message content is required' });
+
+        if (!address || !description || !messageContent) {
+            return fail(400, { error: 'Address, description, and message are required' });
         }
         
         if (!locals.user) {
@@ -15,9 +18,7 @@ export const actions = {
 		}
 
         // TODO: generate title
-        // for now generate random title
-        const title = crypto.randomUUID();
-        const conversation = await createConversation({profileId: locals.user.id, title});
+        const conversation = await createConversation({profileId: locals.user.id, title: address, address, description});
         
 		if (!conversation) {
 			return fail(500, { error: 'Failed to create conversation' });
