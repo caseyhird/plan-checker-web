@@ -14,7 +14,7 @@
 
     import CircleHelp from "lucide-svelte/icons/circle-help";
     import CornerDownLeft from "lucide-svelte/icons/corner-down-left";
-    import { onMount } from "svelte";
+    import { onMount, tick } from "svelte";
 
     let { data } = $props<{ data: PageData }>();
 
@@ -28,10 +28,17 @@
     let messageContent = $state<string>("");
     let isResponding = $state<boolean>(false);
     let streamResponse = $state<string>("");
+    let messagesContainer = $state<HTMLDivElement>();
 
     $effect(() => {
         // Reset messages whenever the data changes
         messages = data.conversation.messages;
+        // Use nextTick to ensure DOM has updated
+        tick().then(() => {
+            if (messagesContainer) {
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+        });
     });
 
     async function* mockStreamEndpoint(messages: MessageType[]) {
@@ -91,6 +98,10 @@
             method: "POST",
             body: JSON.stringify(message),
         });
+
+        if (messagesContainer) {
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
     }
 
     async function getStreamResponse() {
@@ -117,6 +128,10 @@
                 done = streamDone;
                 if (value) {
                     streamResponse = streamResponse + decoder.decode(value);
+                    if (messagesContainer) {
+                        messagesContainer.scrollTop =
+                            messagesContainer.scrollHeight;
+                    }
                 }
             }
         } catch (error) {
@@ -131,7 +146,7 @@
         }
     }
 
-    async function handleSubmit(_: MouseEvent) {
+    async function handleSubmit() {
         const messageContentInput = messageContent.trim();
         if (messageContentInput === "") {
             return;
@@ -140,12 +155,16 @@
         await saveMessage({ type: "user", content: messageContentInput });
         messageContent = "";
 
-        await getStreamResponse();  
+        await getStreamResponse();
     }
 
     onMount(async () => {
+        if (messagesContainer) {
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
         // If latest message is from user, this conversation was just started
         // In this case send the message to the agent
+        // This is meant for when a conversation is first started
         if (messages[messages.length - 1].type === "user") {
             await getStreamResponse();
         }
@@ -217,7 +236,10 @@
                 />
             </div>
         </header>
-        <div class="flex-1 overflow-scroll p-4">
+        <div
+            bind:this={messagesContainer}
+            class="flex-1 overflow-scroll scroll-behavior-smooth p-4"
+        >
             <div>
                 <div class="flex-1 overflow-y-auto mb-4 space-y-4">
                     {#each messages as message}
@@ -263,6 +285,13 @@
                         placeholder="Type your message here..."
                         class="min-h-12 resize-none border-0 m-2 shadow-none focus-visible:ring-0"
                         bind:value={messageContent}
+                        on:keydown={async (e: KeyboardEvent) => {
+                            // Check if the pressed key is Enter and not the Shift key
+                            if (e.key === 'Enter' && !e.shiftKey) {
+                                e.preventDefault(); // Prevent default Enter key behavior
+                                await handleSubmit(); // Call your submit function
+                            }
+                        }}
                     />
                     <div class="flex items-center p-3 pt-0">
                         <Tooltip.Root>
