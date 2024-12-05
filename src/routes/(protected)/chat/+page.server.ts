@@ -54,8 +54,6 @@ export const actions = {
             return fail(500, { error: 'Failed to create message' });
         }
 
-        // TODO: send message to agent
-
         throw redirect(303, `/chat/${conversation.id}`);
     }
 };

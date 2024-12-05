@@ -34,30 +34,3 @@ export async function load({ locals, params }: RequestEvent) {
         selectedConversationID: conversationID,
 	};
 }
-
-export const actions = {
-    sendMessage: async ({ request, locals, params }: RequestEvent) => {
-		const formData = await request.formData();
-        const messageContent = formData.get('message') as string;
-		const conversationId = params.id;
-		if (!conversationId) {
-			return fail(400, { error: 'Conversation ID is required' });
-		}
-        if (!messageContent) {
-            return fail(400, { error: 'Message content is required' });
-        }
-        
-        if (!locals.user) {
-			return fail(401, { error: 'Unauthorized: User not logged in' });
-		}
-
-        const message = await createMessage({conversationId, content: messageContent, type: "user"});
-        if (!message) {
-            return fail(500, { error: 'Failed to create message' });
-        }
-
-        // TODO: send message to agent
-
-        return { success: true };
-    }
-};

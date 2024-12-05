@@ -12,8 +12,13 @@
     import type { PageData } from "./$types.js";
     import { goto } from "$app/navigation";
     import ConversationsSidebar from "./ConversationsSidebar.svelte";
+    import { enhance } from "$app/forms";
+    import { LoaderCircle } from "lucide-svelte";
 
-    export let data: PageData;
+    let { data } = $props<{ data: PageData }>();
+    type ConversationType = PageData["conversations"][number];
+
+    let isSubmitting = $state(false);
 </script>
 
 <div class="grid h-screen w-full grid-cols-[25%_75%]">
@@ -40,7 +45,7 @@
             <h1 class="text-xl font-semibold">
                 {data.selectedConversationID
                     ? data.conversations.find(
-                          (conversation) =>
+                          (conversation: ConversationType) =>
                               conversation.id === data.selectedConversationID,
                       )?.title
                     : "New Conversation"}
@@ -64,7 +69,18 @@
                         >
                     </Card.Header>
                     <Card.Content>
-                        <form action="?/startConversation" method="POST">
+                        <form
+                            action="?/startConversation"
+                            method="POST"
+                            enctype="multipart/form-data"
+                            use:enhance={() => {
+                                isSubmitting = true;
+                                return async ({ update }) => {
+                                    await update();
+                                    isSubmitting = false;
+                                };
+                            }}
+                        >
                             <Label for="address"
                                 >Step (1) Provide the project <b>Address</b
                                 ></Label
@@ -74,6 +90,7 @@
                                 name="address"
                                 type="address"
                                 placeholder="49 South Van Ness..."
+                                disabled={isSubmitting}
                             />
                             <div class="pt-4">
                                 <Label for="description"
@@ -86,6 +103,7 @@
                                     name="description"
                                     placeholder="Project information here..."
                                     class="min-h-12 resize-none border-r shadow-none focus-visible:ring-0"
+                                    disabled={isSubmitting}
                                 />
                             </div>
                             <div class="pt-4">
@@ -98,6 +116,7 @@
                                     name="message"
                                     placeholder="Type your question here..."
                                     class="min-h-12 resize-none border-r shadow-none focus-visible:ring-0"
+                                    disabled={isSubmitting}
                                 />
                                 <div class="flex items-center pt-2">
                                     <Tooltip.Root>
@@ -120,9 +139,16 @@
                                         type="submit"
                                         size="sm"
                                         class="ml-auto gap-1.5"
+                                        disabled={isSubmitting}
                                     >
                                         Send Message
-                                        <CornerDownLeft class="size-3.5" />
+                                        {#if isSubmitting}
+                                            <LoaderCircle
+                                                class="mr-2 h-4 w-4 animate-spin"
+                                            />
+                                        {:else}
+                                            <CornerDownLeft class="size-3.5" />
+                                        {/if}
                                     </Button>
                                 </div>
                             </div>

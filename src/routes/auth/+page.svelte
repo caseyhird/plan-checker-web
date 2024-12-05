@@ -23,7 +23,8 @@
 			style="
 				background-image:
 					url(/login_image_3.jpg);"
-		/>
+		>
+		</div>
 		<!-- favs: 3, 6, 7 -->
 		<div
 			class="relative z-20 w-full flex justify-center text-lg font-medium"
