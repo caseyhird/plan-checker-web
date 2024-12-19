@@ -13,9 +13,6 @@ export const projects = pgTable("projects", {
 	fileUrls: text("file_urls").array(),
 	ownerId: uuid("owner_id").default(sql`auth.uid()`).notNull(),
 	address: text(),
-	zoningDistricts: text("zoning_districts").array(),
-	heightBulkDistricts: text("height_bulk_districts").array(),
-	specialUseDistricts: text("special_use_districts").array(),
 },
 (table) => {
 	return {
@@ -40,13 +37,7 @@ export const newProjectZodSchema = createInsertSchema(projects)
 		id: true,
 		creationTime: true,
 		fileUrls: true,
-		zoningDistricts: true,
-		heightBulkDistricts: true,
-		specialUseDistricts: true
 	})
 	.extend({
 		files: z.array(z.instanceof(File)),
-		zoningDistricts: z.array(z.string()),
-		heightBulkDistricts: z.array(z.string()),
-		specialUseDistricts: z.array(z.string()),
 	});

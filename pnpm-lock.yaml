@@ -11,9 +11,6 @@ importers:
       '@supabase/supabase-js':
         specifier: ^2.46.2
         version: 2.46.2
-      bits-ui:
-        specifier: ^0.21.16
-        version: 0.21.16(svelte@5.6.2)
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -35,9 +32,6 @@ importers:
       jspdf-autotable:
         specifier: ^3.8.4
         version: 3.8.4(jspdf@2.5.2)
-      lucide-svelte:
-        specifier: ^0.447.0
-        version: 0.447.0(svelte@5.6.2)
       pdf-lib:
         specifier: ^1.17.1
         version: 1.17.1
@@ -81,6 +75,12 @@ importers:
       autoprefixer:
         specifier: ^10.4.20
         version: 10.4.20(postcss@8.4.49)
+      bits-ui:
+        specifier: ^0.21.16
+        version: 0.21.16(svelte@5.6.2)
+      cmdk-sv:
+        specifier: ^0.0.18
+        version: 0.0.18(svelte@5.6.2)
       drizzle-kit:
         specifier: ^0.25.0
         version: 0.25.0
@@ -105,6 +105,9 @@ importers:
       globals:
         specifier: ^15.13.0
         version: 15.13.0
+      lucide-svelte:
+        specifier: ^0.447.0
+        version: 0.447.0(svelte@5.6.2)
       svelte:
         specifier: ^5.6.2
         version: 5.6.2
@@ -1342,6 +1345,11 @@ packages:
   clsx@2.1.1:
     resolution: {integrity: sha512-eYm0QWBtUrBWZWG0d386OGAw16Z995PiOVo2B7bjWSbHedGl5e0ZWaq65kOGgUSNesEIDkB9ISbTg/JK9dhCZA==}
     engines: {node: '>=6'}
+
+  cmdk-sv@0.0.18:
+    resolution: {integrity: sha512-istixiQSy9Ez/mQ4VXWB69btqNyDZckbd1XFEwR46Vw+n5zjdmvoWAcOTj0uX3FZXtw9ikwLVmfoW2nwwMClRg==}
+    peerDependencies:
+      svelte: ^4.0.0 || ^5.0.0-next.1
 
   color-convert@2.0.1:
     resolution: {integrity: sha512-RRECPsj7iu/xb5oKYcsFHSppFNnsj/52OVTRKb4zP5onXwVF3zVmmToNcOfGC+CRDpfK/U584fMg38ZHCaElKQ==}
@@ -3755,6 +3763,12 @@ snapshots:
     optional: true
 
   clsx@2.1.1: {}
+
+  cmdk-sv@0.0.18(svelte@5.6.2):
+    dependencies:
+      bits-ui: 0.21.16(svelte@5.6.2)
+      nanoid: 5.0.9
+      svelte: 5.6.2
 
   color-convert@2.0.1:
     dependencies:
