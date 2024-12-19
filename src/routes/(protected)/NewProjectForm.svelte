@@ -73,7 +73,7 @@
         // Set a new debounce timeout to delay the API call
         debounceTimeout = setTimeout(() => {
             fetchSuggestions(address);
-        }, 400); // Delay of 500ms before making the API call
+        }, 500); // Delay of 500ms before making the API call
     };
 
     // Handle suggestion selection
@@ -131,8 +131,9 @@
                             bind:value={$formData.address}
                             class="border rounded w-full p-2"
                             on:input={handleAddressChange}
+                            autocomplete="off"
                         />
-                        {#if suggestions.length > 0}
+                        {#if suggestions.length > 0 || loadingSuggestions}
                             <Command.List>
                                 <Command.Group heading="Suggestions">
                                     {#each suggestions as suggestion (suggestion.place_id)}
