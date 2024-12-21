@@ -1,7 +1,7 @@
 import type { RequestEvent } from '@sveltejs/kit';
 import { redirect } from '@sveltejs/kit';
-import type { ProfileType } from '$lib/ent/profiles/schema.js';
-import { getProfile } from '$lib/ent/profiles/read_api.server.js';
+import type { ProfileType } from '$lib/db/types.js';
+import { getProfile } from '$lib/db/read_api.server.js';
 
 // allow for header to be used in any page
 export const load = async ({ locals }: RequestEvent) => {

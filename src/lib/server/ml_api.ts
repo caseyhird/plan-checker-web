@@ -18,7 +18,7 @@ export async function startAnalysisTask(projectId: string): Promise<AnalysisResu
             },
             body: JSON.stringify({
               project_id: projectId,
-              template_id: "a6199824-32c2-47b4-a4a7-3650deaadb37"
+              template_id: "a6199824-32c2-47b4-a4a7-3650deaadb37" // TODO: select template in UI or based on profile?
             })
           });
 

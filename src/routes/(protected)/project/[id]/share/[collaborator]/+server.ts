@@ -1,6 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import type { RequestEvent } from './$types.d.ts';
-import { addCollaboratorToProject } from '$lib/ent/profilesToProjects/write_api.server.js';
+import { addCollaboratorToProject } from '$lib/db/write_api.server.js';
 
 export async function POST({ params }: RequestEvent) {
 	if (!params.id) {

@@ -1,14 +1,14 @@
-import { getProjectsForOwner, getProjectsForCollaborator } from '$lib/ent/projects/read_api.server.js';
-import { createProject } from '$lib/ent/projects/write_api.server.js';
+import { getProjectsForOwner, getProjectsForCollaborator } from '$lib/db/read_api.server.js';
+import { createProject } from '$lib/db/write_api.server.js';
 import { superValidate } from 'sveltekit-superforms';
 import { zod } from 'sveltekit-superforms/adapters';
-import { newProjectZodSchema } from '$lib/ent/projects/schema.js';
-import { type NewProjectType, type ProjectType } from '$lib/ent/projects/schema.js';
+import { newProjectZodSchema } from '$lib/db/types.js';
+import { type NewProjectType, type ProjectType } from '$lib/db/types.js';
 import { fail, redirect, type RequestEvent } from '@sveltejs/kit';
 import { saveFiles } from '$lib/server/supabase_file_storage.js';		
 import { startAnalysisTask } from '$lib/server/ml_api.js';
-import { getPotentialCollaborators, getProfile } from '$lib/ent/profiles/read_api.server.js';
-import type { ProfileType } from '$lib/ent/profiles/schema.js';
+import { getPotentialCollaborators, getProfile } from '$lib/db/read_api.server.js';
+import type { ProfileType } from '$lib/db/types.js';
 
 export async function load({ locals }: RequestEvent) {
 	if (!locals.user) {

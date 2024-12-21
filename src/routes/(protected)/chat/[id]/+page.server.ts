@@ -1,8 +1,7 @@
-import { getConversationsForProfile, getConversationWithMessages } from '$lib/ent/conversations/read_api.server.js';
-import { createMessage } from '$lib/ent/messages/write_api_server.js';
-import { getProfile } from '$lib/ent/profiles/read_api.server.js';
-import type { ProfileType } from '$lib/ent/profiles/schema.js';
-import { fail, redirect, type RequestEvent } from '@sveltejs/kit';
+import { getConversationsForProfile, getConversationWithMessages } from '$lib/db/read_api.server.js';
+import { getProfile } from '$lib/db/read_api.server.js';
+import type { ProfileType } from '$lib/db/types.js';
+import { redirect, type RequestEvent } from '@sveltejs/kit';
 
 export async function load({ locals, params }: RequestEvent) {
 	if (!locals.user) {

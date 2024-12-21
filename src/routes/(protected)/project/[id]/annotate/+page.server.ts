@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
 import type { RequestEvent } from './$types.d.ts';
-import { getProject } from '$lib/ent/projects/read_api.server.js';
-import { getProfile } from '$lib/ent/profiles/read_api.server.js';
+import { getProject } from '$lib/db/read_api.server.js';
+import { getProfile } from '$lib/db/read_api.server.js';
 import { fail } from '@sveltejs/kit';
 import { replaceFile } from '$lib/server/supabase_file_storage.js';
 

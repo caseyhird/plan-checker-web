@@ -4,7 +4,7 @@
     import { Button } from "$lib/components/ui/button/index.js";
     import Ellipsis from "lucide-svelte/icons/ellipsis";
     import { goto } from "$app/navigation";
-    import { type ProjectType } from "$lib/ent/projects/schema.js";
+    import { type ProjectType } from "$lib/db/types.js";
   
     export let currentProfileId: string;
     export let projects: {project: ProjectType, owner: {id: string, name: string}}[] = [];

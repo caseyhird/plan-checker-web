@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Button } from "$lib/components/ui/button/index.js";
-  import { type ProjectType } from "$lib/ent/projects/schema.js";
+  import { type ProjectType } from "$lib/db/types.js";
   import { Pencil } from "lucide-svelte";
   import CheckListTable from "./CheckListTable.svelte";
   import * as DropdownMenu from "$lib/components/ui/dropdown-menu/index.js";
@@ -88,18 +88,6 @@
         {project.creationTime
           ? new Date(project.creationTime).toLocaleDateString()
           : "N/A"}
-      </p>
-      <p>
-        <strong>Zoning Districts:</strong>
-        {project.zoningDistricts?.join(", ")}
-      </p>
-      <p>
-        <strong>Height Bulk Districts:</strong>
-        {project.heightBulkDistricts?.join(", ")}
-      </p>
-      <p>
-        <strong>Special Use Districts:</strong>
-        {project.specialUseDistricts?.join(", ")}
       </p>
     </div>
   </div>

@@ -1,5 +1,5 @@
-import { getProject } from '$lib/ent/projects/read_api.server.js';
-import { deleteProject } from '$lib/ent/projects/write_api.server.js';
+import { getProject } from '$lib/db/read_api.server.js';
+import { deleteProject } from '$lib/db/write_api.server.js';
 import { deleteFile } from '$lib/server/supabase_file_storage.js';
 import { fail } from '@sveltejs/kit';
 import type { RequestEvent } from './$types.d.ts';

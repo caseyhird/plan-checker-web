@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Search from "lucide-svelte/icons/search";
 	import { Input } from "$lib/components/ui/input/index.js";
-	import { type ProfileType } from "$lib/ent/profiles/schema.js";
+	import { type ProfileType } from "$lib/db/types.js";
 	export let profile: ProfileType;	
 	import ProfileIcon from "$lib/components/profile/profile-icon.svelte";
 

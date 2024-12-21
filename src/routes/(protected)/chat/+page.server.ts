@@ -1,9 +1,9 @@
-import { createConversation } from "$lib/ent/conversations/write_api.server.js";
-import { createMessage } from "$lib/ent/messages/write_api_server.js";
+import { createConversation } from "$lib/db/write_api.server.js";
+import { createMessage } from "$lib/db/write_api.server.js";
 import { fail, redirect, type RequestEvent } from "@sveltejs/kit";
-import type { ProfileType } from '$lib/ent/profiles/schema.js';
-import { getProfile } from '$lib/ent/profiles/read_api.server.js';
-import { getConversationsForProfile } from '$lib/ent/conversations/read_api.server.js';
+import type { ProfileType } from '$lib/db/types.js';
+import { getProfile } from '$lib/db/read_api.server.js';
+import { getConversationsForProfile } from '$lib/db/read_api.server.js';
 
 
 export const load = async ({ locals, params }: RequestEvent) => {

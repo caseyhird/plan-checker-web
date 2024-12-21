@@ -1,4 +1,4 @@
-import { createMessage } from "$lib/ent/messages/write_api_server.js";
+import { createMessage } from "$lib/db/write_api.server.js";
 import { fail } from "@sveltejs/kit";
 import type { RequestEvent } from "@sveltejs/kit";
 

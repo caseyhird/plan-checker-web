@@ -1,5 +1,5 @@
-import { getConversation } from "$lib/ent/conversations/read_api.server.js";
-import { deleteConversation } from "$lib/ent/conversations/write_api.server.js";
+import { getConversation } from "$lib/db/read_api.server.js";
+import { deleteConversation } from "$lib/db/write_api.server.js";
 import { fail } from "@sveltejs/kit";
 import type { RequestEvent } from "@sveltejs/kit";
 

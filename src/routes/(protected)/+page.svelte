@@ -6,7 +6,7 @@
 	import Modal from './Modal.svelte';
 	import NewProjectForm from './NewProjectForm.svelte';
 	import ShareProjectForm from './ShareProjectForm.svelte';
-    import type { ProjectType } from '$lib/ent/projects/schema.js';
+    import type { ProjectType } from '$lib/db/types.js';
 
 	
 	export let data;

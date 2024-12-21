@@ -14,7 +14,7 @@
     import { zodClient } from "sveltekit-superforms/adapters";
     import { enhance } from "$app/forms";
     import { page } from "$app/stores";
-    import { newProjectZodSchema } from "$lib/ent/projects/schema.js";
+    import { newProjectZodSchema } from "$lib/db/types.js";
 
     export let data: SuperValidated<Infer<typeof newProjectZodSchema>>;
     export let onSubmit;

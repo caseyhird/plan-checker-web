@@ -1,4 +1,4 @@
-import { getProject } from '$lib/ent/projects/read_api.server.js';
+import { getProject } from '$lib/db/read_api.server.js';
 import type { PageServerLoad, RequestEvent } from './$types.d.ts';
 
 export const load: PageServerLoad = async ({ params }: RequestEvent) => {

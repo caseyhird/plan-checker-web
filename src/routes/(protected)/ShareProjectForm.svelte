@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { type ProjectType } from "$lib/ent/projects/schema.js";
+    import { type ProjectType } from "$lib/db/types.js";
     import * as Select from "$lib/components/ui/select/index.js";
     import { Button } from "$lib/components/ui/button/index.js";
 
