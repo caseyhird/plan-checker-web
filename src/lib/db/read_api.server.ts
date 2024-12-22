@@ -1,8 +1,8 @@
-import { conversations, profiles, projects, profilesToProjects, planAnalysisTemplateItemAnswers, planAnalysisTemplateItems } from "$lib/drizzle/schema.js";
+import { conversations, profiles, projects, profilesToProjects, planAnalysisTemplateItemAnswers, planAnalysisTemplateItems, planAnalysisTemplates } from "$lib/drizzle/schema.js";
 import { messages } from "$lib/drizzle/schema.js";
 import { eq, ne } from "drizzle-orm";
 import { db } from "$lib/db/db.server.js";
-import { type ConversationType, type MessageType, type PlanAnalysisTemplateItemAnswerType, type PlanAnalysisTemplateItemType, type ProfileType, type ProjectType } from "./types.js";
+import { type ConversationType, type MessageType, type PlanAnalysisTemplateItemAnswerType, type PlanAnalysisTemplateItemType, type PlanAnalysisTemplateType, type ProfileType, type ProjectType } from "./types.js";
 
 /* Conversations */
 export const getConversation = async (conversationId: string): Promise<ConversationType | null> => {
@@ -100,6 +100,24 @@ export const getProjectsForCollaborator = async (collaboratorId: string): Promis
         return [];
     }
 };
+
+/* Templates */
+export const getTemplates = async (): Promise<PlanAnalysisTemplateType[]> => {
+    return await db.select().from(planAnalysisTemplates);
+}
+
+export const getTemplate = async (id: string): Promise<PlanAnalysisTemplateType | null> => {
+    const data = await db.select().from(planAnalysisTemplates).where(eq(planAnalysisTemplates.id, id));
+    if (data.length === 0) {
+        return null;
+    }
+    return data[0];
+}
+
+/* Template Items */
+export const getTemplateItems = async (templateId: string): Promise<PlanAnalysisTemplateItemType[]> => {
+    return await db.select().from(planAnalysisTemplateItems).where(eq(planAnalysisTemplateItems.templateId, templateId));
+}
 
 /* Plan Analysis Template Item Answers */
 export const getTempalateItemsWithAnswersForProject = async (projectId: string): Promise<{plan_analysis_template_items: PlanAnalysisTemplateItemType, plan_analysis_template_item_answers: PlanAnalysisTemplateItemAnswerType}[]> => {
