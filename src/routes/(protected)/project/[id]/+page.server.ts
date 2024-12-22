@@ -1,4 +1,4 @@
-import { getProject } from '$lib/db/read_api.server.js';
+import { getTempalateItemsWithAnswersForProject, getProject } from '$lib/db/read_api.server.js';
 import type { PageServerLoad, RequestEvent } from './$types.d.ts';
 
 export const load: PageServerLoad = async ({ params }: RequestEvent) => {
@@ -11,7 +11,10 @@ export const load: PageServerLoad = async ({ params }: RequestEvent) => {
         }
     }
 
+    const planAnalysisTemplateItemAnswers = await getTempalateItemsWithAnswersForProject(project.id);
+
 	return { 
-        project: project
+        project: project,
+        planAnalysisTemplateItemAnswers
     };
 }

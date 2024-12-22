@@ -1,68 +1,34 @@
-<svelte:options accessors={true}/>
+<svelte:options accessors={true} />
+
 <script lang="ts">
     import * as Table from "$lib/components/ui/table/index.js";
     import * as DropdownMenu from "$lib/components/ui/dropdown-menu/index.js";
+    import * as Popover from "$lib/components/ui/popover/index.js";
+    import { Button } from "$lib/components/ui/button/index.js";
     import { Checkbox } from "$lib/components/ui/checkbox/index.js";
     import { jsPDF } from "jspdf";
-    import 'jspdf-autotable';
+    import "jspdf-autotable";
     import type { Checklist, Result } from "./types.client.ts";
+    import type { PageData } from "./$types.d.ts";
+    import type {
+        PlanAnalysisTemplateItemType,
+        PlanAnalysisTemplateItemAnswerType,
+    } from "$lib/db/types.js";
 
     export const accessors = true;
+    export let data: PageData;
 
-
+    // TODO: sync this with backend and down to db
     enum ComplianceStatus {
-        Compliant = "Compliant",
-        NonCompliant = "Non-Compliant",
-        NotApplicable = "Not Applicable",
-        Unknown = "Unknown",
+        APPROVED = "approved",
+        REJECTED = "rejected",
+        NEEDS_MORE_INFORMATION = "needs more information",
+        ERROR = "error",
     }
 
-    export let projectAnalysis: any;
-
-    function getComplianceStatus(result: Result): ComplianceStatus {
-        if (result.type === "error") {
-            return ComplianceStatus.Unknown;
-        }
-        if (result.type === "applicability") {
-            return ComplianceStatus.NotApplicable;
-        }
-        // Check all requirements
-        for (const requirement of result.result) {
-            if (requirement.complies === false) {
-                return ComplianceStatus.NonCompliant;
-            }
-            if (requirement.applies === true && requirement.complies === null) {
-                return ComplianceStatus.Unknown;
-            }
-        }
-        return ComplianceStatus.Compliant;
-    }
-
-    function getComments(result: Result): string {
-        if (result.type === "error") {
-            return "(Model Error) " + result.result;
-        }
-        if (
-            result.type === "applicability"
-        ) {
-            return result.result.explanation;
-        }
-        return result.result
-            .filter(
-                (requirement) =>
-                    requirement.applies === true,
-            )
-            .map((requirement) => `<b>Comment:</b> ${requirement.comment}<br>${requirement.recommendation ? `<b>Recommendation:</b> ${requirement.recommendation}` : ""}<br>`)
-            .join("<br>");
-    }
-
-    // TODO: add some test data matching this format
-    // const useTestData = import.meta.env.VITE_SHOW_TEST_DATA === 'true';
-    let data: Checklist = projectAnalysis as Checklist;
-        
     let selectedStatuses: ComplianceStatus[] = [
-        ComplianceStatus.NonCompliant,
-        ComplianceStatus.Unknown,
+        ComplianceStatus.REJECTED,
+        ComplianceStatus.NEEDS_MORE_INFORMATION,
     ];
     function addStatus(status: ComplianceStatus) {
         selectedStatuses = [...selectedStatuses, status];
@@ -72,14 +38,21 @@
     }
 
     // filter but keep as dict
-    $: filteredData = Object.fromEntries(
-        Object.entries(data).filter(([_, result]) =>
-            selectedStatuses.includes(getComplianceStatus(result)),
-        ),
-    );
+    $: filteredResults = (data.planAnalysisTemplateItemAnswers ?? [])
+        .filter(
+            (result) =>
+                result.plan_analysis_template_item_answers.status !== null,
+        )
+        .filter((result) =>
+            selectedStatuses.includes(
+                result.plan_analysis_template_item_answers
+                    .status as ComplianceStatus,
+            ),
+        );
 
+    // TODO: fix exportToCSV
     // First define the functions
-    function exportToCSV(data: Array<any> = []) {
+    /* function exportToCSV(data: Array<any> = []) {
         const headers = ['Compliance Status', 'Planning Code Section', 'Comments'];
         const csvContent = [
             headers.join(','),
@@ -99,25 +72,18 @@
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+    } */
+
+    function formatResult(result: PlanAnalysisTemplateItemAnswerType): any {
+        if (result.status === "error") {
+            return "(Model Error) " + result.answer;
+        }
+
+        return `<b>Comment:</b> ${result.answer}<br><b>Recommendation:</b> ${result.recommendation}`;
     }
 
-    function formatCommentsForPDF(result: Result): any {
-        if (result.type === "error") {
-            return "(Model Error) " + result.result;
-        }
-        if (result.type === "applicability") {
-            return result.result.explanation;
-        }
-        
-        return result.result
-            .filter((requirement) => requirement.applies === true)
-            .map((requirement) => (
-                `Comment: ${requirement.comment}\n` +
-                `Recommendation: ${requirement.recommendation}\n`
-            )).join('');
-    }
-
-    function exportToPDF(data: Array<any> = []) {
+    // TODO: fix exportToPDF
+    /* function exportToPDF(data: Array<any> = []) {
         const doc = new jsPDF();
         
         const tableData = Object.entries(filteredData).map(([section_id, result]) => [
@@ -165,11 +131,10 @@
         });
 
         doc.save('checklist_export.pdf');
-    }
+    } */
 
     // Then export them
     export { exportToCSV, exportToPDF };
-
 </script>
 
 <Table.Root>
@@ -177,20 +142,21 @@
         <Table.Row>
             <Table.Head class="w-[100px]">
                 <DropdownMenu.Root>
-                    <DropdownMenu.Trigger>Compliance Status</DropdownMenu.Trigger>
+                    <DropdownMenu.Trigger
+                        >Compliance Status</DropdownMenu.Trigger
+                    >
                     <DropdownMenu.Content>
                         {#each Object.values(ComplianceStatus) as status}
                             {@const checked = selectedStatuses.includes(status)}
                             <div class="flex items-center gap-2">
-                            <Checkbox
-                                id={status}
-                                {checked}
-                                onCheckedChange={() =>
-                                    checked
-                                        ? removeStatus(status)
-                                        : addStatus(status)
-                                }
-                            />
+                                <Checkbox
+                                    id={status}
+                                    {checked}
+                                    onCheckedChange={() =>
+                                        checked
+                                            ? removeStatus(status)
+                                            : addStatus(status)}
+                                />
                                 <DropdownMenu.Item>{status}</DropdownMenu.Item>
                             </div>
                         {/each}
@@ -198,20 +164,35 @@
                 </DropdownMenu.Root>
             </Table.Head>
             <Table.Head>Planning Code Section</Table.Head>
-            <Table.Head class="text-right">Comments</Table.Head>
+            <Table.Head>Comments</Table.Head>
+            <Table.Head>Reasoning</Table.Head>
         </Table.Row>
     </Table.Header>
     <Table.Body>
         {#if Object.keys(data).length === 0}
             Pending...
         {/if}
-        {#each Object.entries(filteredData) as [section_id, result]}
+        {#each filteredResults as result}
             <Table.Row>
                 <Table.Cell>
-                    {getComplianceStatus(result)}
+                    {result.plan_analysis_template_item_answers.status}
                 </Table.Cell>
-                <Table.Cell>{section_id}</Table.Cell>
-                <Table.Cell>{@html getComments(result)}</Table.Cell>
+                <Table.Cell
+                    >{result.plan_analysis_template_items.title}</Table.Cell
+                >
+                <Table.Cell
+                    >{@html formatResult(
+                        result.plan_analysis_template_item_answers,
+                    )}</Table.Cell
+                >
+                <Table.Cell>
+                    <Popover.Root>
+                        <Popover.Trigger><Button variant="outline"> AI Reasoning</Button></Popover.Trigger>
+                        <Popover.Content>
+                            {result.plan_analysis_template_item_answers.reasoning}
+                        </Popover.Content>
+                    </Popover.Root>
+                </Table.Cell>
             </Table.Row>
         {/each}
     </Table.Body>

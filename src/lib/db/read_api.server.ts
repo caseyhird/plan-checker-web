@@ -1,8 +1,8 @@
-import { conversations, profiles, projects, profilesToProjects } from "$lib/drizzle/schema.js";
+import { conversations, profiles, projects, profilesToProjects, planAnalysisTemplateItemAnswers, planAnalysisTemplateItems } from "$lib/drizzle/schema.js";
 import { messages } from "$lib/drizzle/schema.js";
 import { eq, ne } from "drizzle-orm";
 import { db } from "$lib/db/db.server.js";
-import { type ConversationType, type MessageType, type ProfileType, type ProjectType } from "./types.js";
+import { type ConversationType, type MessageType, type PlanAnalysisTemplateItemAnswerType, type PlanAnalysisTemplateItemType, type ProfileType, type ProjectType } from "./types.js";
 
 /* Conversations */
 export const getConversation = async (conversationId: string): Promise<ConversationType | null> => {
@@ -45,7 +45,7 @@ export const getProfile = async (id: string): Promise<ProfileType | null> => {
 };
 
 // TODO: only colab with people in your organization
-export const getPotentialCollaborators = async (id: string): Promise<{id: string, name: string}[]> => {
+export const getPotentialCollaborators = async (id: string): Promise<{ id: string, name: string }[]> => {
     const data = await db.select().from(profiles).where(ne(profiles.id, id));
     return data.map(profile => ({
         id: profile.id,
@@ -78,17 +78,17 @@ export const getProjectsForOwner = async (ownerId: string): Promise<ProjectType[
     }
 };
 
-export const getProjectsForCollaborator = async (collaboratorId: string): Promise<{project: ProjectType, owner: {id: string, name: string}}[]> => {
+export const getProjectsForCollaborator = async (collaboratorId: string): Promise<{ project: ProjectType, owner: { id: string, name: string } }[]> => {
     try {
         // get project owner name as well
         const results = await db.select().from(projects).innerJoin(
-            profilesToProjects, 
+            profilesToProjects,
             eq(projects.id, profilesToProjects.projectId)
         ).where(eq(profilesToProjects.profileId, collaboratorId))
-        .innerJoin(profiles, eq(projects.ownerId, profiles.id));
-        
+            .innerJoin(profiles, eq(projects.ownerId, profiles.id));
+
         return results.map((result) => ({
-            project: result.projects, 
+            project: result.projects,
             owner: {
                 id: result.profiles.id,
                 name: (result.profiles.firstName ?? '') + ' ' + (result.profiles.lastName ?? '')
@@ -100,3 +100,10 @@ export const getProjectsForCollaborator = async (collaboratorId: string): Promis
         return [];
     }
 };
+
+/* Plan Analysis Template Item Answers */
+export const getTempalateItemsWithAnswersForProject = async (projectId: string): Promise<{plan_analysis_template_items: PlanAnalysisTemplateItemType, plan_analysis_template_item_answers: PlanAnalysisTemplateItemAnswerType}[]> => {
+    // get all answers for this project, joined with the template item for that answer
+    const data = await db.select().from(planAnalysisTemplateItemAnswers).innerJoin(planAnalysisTemplateItems, eq(planAnalysisTemplateItemAnswers.templateItemId, planAnalysisTemplateItems.id)).where(eq(planAnalysisTemplateItemAnswers.projectId, projectId));
+    return data;
+}

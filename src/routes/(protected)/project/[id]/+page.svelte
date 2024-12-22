@@ -5,11 +5,13 @@
   import CheckListTable from "./CheckListTable.svelte";
   import * as DropdownMenu from "$lib/components/ui/dropdown-menu/index.js";
   import { Download } from "lucide-svelte";
+  import type { PageData } from "./$types.d.ts";
+  
   let tableExports: {
         exportToCSV: (data: Array<any>) => void;
         exportToPDF: (data: Array<any>) => void;
     };
-  export let data: { project: ProjectType };
+  export let data: PageData;
   let project: ProjectType = data.project as ProjectType;
   let currentIndex = 0;
   let isGalleryOpen = false;
@@ -112,7 +114,7 @@
     </DropdownMenu.Root>
   </div>
   <!-- Checklist Table -->
-  <CheckListTable bind:this={tableExports} projectAnalysis={project.analysis}/>
+  <CheckListTable bind:this={tableExports} data={data}/>
 </div>
 
 <!-- Expanded Gallery Modal -->

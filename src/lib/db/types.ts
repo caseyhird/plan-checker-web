@@ -1,4 +1,4 @@
-import { conversations, messages, profiles, projects } from "$lib/drizzle/schema.js";
+import { conversations, messages, planAnalysisTemplateItemAnswers, planAnalysisTemplateItems, profiles, projects } from "$lib/drizzle/schema.js";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -30,3 +30,9 @@ export const newProjectZodSchema = createInsertSchema(projects)
 	.extend({
 		files: z.array(z.instanceof(File)),
 	});
+
+/* Plan Analysis Template Items */
+export type PlanAnalysisTemplateItemType = typeof planAnalysisTemplateItems.$inferSelect;
+
+/* Plan Analysis Template Item Answers */
+export type PlanAnalysisTemplateItemAnswerType = typeof planAnalysisTemplateItemAnswers.$inferSelect;
