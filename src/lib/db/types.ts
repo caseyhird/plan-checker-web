@@ -33,6 +33,8 @@ export const newProjectZodSchema = createInsertSchema(projects)
 
 /* Plan Analysis Templates */
 export type PlanAnalysisTemplateType = typeof planAnalysisTemplates.$inferSelect;
+export type NewPlanAnalysisTemplateType = typeof planAnalysisTemplates.$inferInsert;
+export const newPlanAnalysisTemplateZodSchema = createInsertSchema(planAnalysisTemplates);
 
 /* Plan Analysis Template Items */
 export type PlanAnalysisTemplateItemType = typeof planAnalysisTemplateItems.$inferSelect;

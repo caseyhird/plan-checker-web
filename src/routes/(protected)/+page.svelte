@@ -3,7 +3,7 @@
 	import ProjectsTable from './ProjectsTable.svelte';
 	import * as Card from "$lib/components/ui/card/index.js";
 	import * as Tabs from "$lib/components/ui/tabs/index.js";
-	import Modal from './Modal.svelte';
+	import Modal from '$lib/components/Modal.svelte';
 	import NewProjectForm from './NewProjectForm.svelte';
 	import ShareProjectForm from './ShareProjectForm.svelte';
     import type { ProjectType } from '$lib/db/types.js';

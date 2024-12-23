@@ -1,8 +1,8 @@
 import assert from 'assert';
 import { db } from '$lib/db/db.server.js';
-import { conversations, messages, profilesToProjects, projects } from '$lib/drizzle/schema.js';
+import { conversations, messages, planAnalysisTemplates, profilesToProjects, projects } from '$lib/drizzle/schema.js';
 import { eq } from 'drizzle-orm';
-import { type NewConversationType, type ConversationType, type NewMessageType, type MessageType, type UpdateProjectType, type ProjectType, type NewProjectType } from './types.js';
+import { type NewConversationType, type ConversationType, type NewMessageType, type MessageType, type UpdateProjectType, type ProjectType, type NewProjectType, type NewPlanAnalysisTemplateType, type PlanAnalysisTemplateType } from './types.js';
 
 /* Conversations */
 export const createConversation = async (conversation: NewConversationType): Promise<ConversationType | null> => {
@@ -74,4 +74,11 @@ export const updateProject = async (project: UpdateProjectType): Promise<Project
         console.error(error);
         return null;
     }
+}
+
+/* Plan Analysis Templates */
+export const createPlanAnalysisTemplate = async (template: NewPlanAnalysisTemplateType): Promise<PlanAnalysisTemplateType | null> => {
+    const data = await db.insert(planAnalysisTemplates).values(template).returning();
+    assert(data.length === 1, 'Expected exactly one plan analysis template to be created');
+    return data[0];
 }
