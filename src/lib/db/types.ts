@@ -38,6 +38,12 @@ export const newPlanAnalysisTemplateZodSchema = createInsertSchema(planAnalysisT
 
 /* Plan Analysis Template Items */
 export type PlanAnalysisTemplateItemType = typeof planAnalysisTemplateItems.$inferSelect;
+export type NewPlanAnalysisTemplateItemType = typeof planAnalysisTemplateItems.$inferInsert;
+export const newPlanAnalysisTemplateItemZodSchema = createInsertSchema(planAnalysisTemplateItems)
+	.omit({
+		id: true,
+		templateId: true,
+	});
 
 /* Plan Analysis Template Item Answers */
 export type PlanAnalysisTemplateItemAnswerType = typeof planAnalysisTemplateItemAnswers.$inferSelect;

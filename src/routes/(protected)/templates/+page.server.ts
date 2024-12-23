@@ -43,8 +43,8 @@ export const actions = {
 		let template: NewPlanAnalysisTemplateType = {
 			...form.data,
 		};
-		const new_template = await createPlanAnalysisTemplate(template);
-		if (!new_template) {
+		const newTemplate = await createPlanAnalysisTemplate(template);
+		if (!newTemplate) {
 			return fail(500, { error: 'Failed to create template' });
 		}
 
