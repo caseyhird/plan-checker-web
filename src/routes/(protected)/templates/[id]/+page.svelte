@@ -16,6 +16,15 @@
         validators: zodClient(newPlanAnalysisTemplateItemZodSchema),
     });
     const { form: formData } = formInfo;
+
+    let templateItems = data.templateItems;
+
+    const deleteTemplateItem = async (itemId: string) => {
+        templateItems = templateItems.filter(item => item.id !== itemId);
+        await fetch(`/templates/${itemId}`, {
+            method: 'DELETE',
+        });
+    }
 </script>
 
 <Table.Root>
@@ -25,10 +34,11 @@
             <Table.Head>Title</Table.Head>
             <Table.Head>Content</Table.Head>
             <Table.Head>Question</Table.Head>
+            <Table.Head></Table.Head>
         </Table.Row>
     </Table.Header>
     <Table.Body>
-        {#each data.templateItems as templateItem}
+        {#each templateItems as templateItem}
             <Table.Row>
                 <Table.Cell class="font-medium">{templateItem.type}</Table.Cell>
                 <Table.Cell class="font-medium">{templateItem.title}</Table.Cell
@@ -39,6 +49,9 @@
                 <Table.Cell class="font-medium"
                     >{templateItem.question}</Table.Cell
                 >
+                <Table.Cell>
+                    <Button variant="destructive" on:click={() => deleteTemplateItem(templateItem.id)}>Delete</Button>
+                </Table.Cell>
             </Table.Row>
         {/each}
     </Table.Body>

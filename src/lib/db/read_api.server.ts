@@ -119,6 +119,14 @@ export const getTemplateItems = async (templateId: string): Promise<PlanAnalysis
     return await db.select().from(planAnalysisTemplateItems).where(eq(planAnalysisTemplateItems.templateId, templateId));
 }
 
+export const getTemplateItem = async (id: string): Promise<PlanAnalysisTemplateItemType | null> => {
+    const data = await db.select().from(planAnalysisTemplateItems).where(eq(planAnalysisTemplateItems.id, id));
+    if (data.length === 0) {
+        return null;
+    }
+    return data[0];
+}
+
 /* Plan Analysis Template Item Answers */
 export const getTempalateItemsWithAnswersForProject = async (projectId: string): Promise<{plan_analysis_template_items: PlanAnalysisTemplateItemType, plan_analysis_template_item_answers: PlanAnalysisTemplateItemAnswerType}[]> => {
     // get all answers for this project, joined with the template item for that answer

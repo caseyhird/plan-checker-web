@@ -89,3 +89,8 @@ export const createPlanAnalysisTemplateItem = async (item: NewPlanAnalysisTempla
     assert(data.length === 1, 'Expected exactly one plan analysis template item to be created');
     return data[0];
 }
+
+export const deletePlanAnalysisTemplateItem = async (itemId: string): Promise<boolean> => {
+    await db.delete(planAnalysisTemplateItems).where(eq(planAnalysisTemplateItems.id, itemId));
+    return true;
+}
