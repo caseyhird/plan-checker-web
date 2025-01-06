@@ -29,6 +29,7 @@ export const newProjectZodSchema = createInsertSchema(projects)
 	})
 	.extend({
 		files: z.array(z.instanceof(File)),
+		templateId: z.string().optional(),
 	});
 
 /* Plan Analysis Templates */

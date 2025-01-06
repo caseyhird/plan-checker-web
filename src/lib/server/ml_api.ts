@@ -1,6 +1,6 @@
 export type AnalysisResult = { response: string, error: string | null };
 
-export async function startAnalysisTask(projectId: string): Promise<AnalysisResult> {
+export async function startAnalysisTask(projectId: string, templateId: string): Promise<AnalysisResult> {
     try {
         // Send files to FastAPI service
         const urlBase = import.meta.env.VITE_ML_API_USE_LOCAL === 'true' ? 
@@ -18,7 +18,7 @@ export async function startAnalysisTask(projectId: string): Promise<AnalysisResu
             },
             body: JSON.stringify({
               project_id: projectId,
-              template_id: "a6199824-32c2-47b4-a4a7-3650deaadb37" // TODO: select template in UI or based on profile?
+              template_id: templateId
             })
           });
 

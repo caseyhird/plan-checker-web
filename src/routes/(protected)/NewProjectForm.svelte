@@ -109,6 +109,18 @@
                 };
             }}
         >
+            <Form.Field form={formInfo} name="templateId">
+                <Form.Control let:attrs>
+                    <Form.Label>Template ID</Form.Label>
+                    <Input
+                        {...attrs}
+                        bind:value={$formData.templateId}
+                        class="border rounded w-full p-2"
+                    />
+                </Form.Control>
+                <Form.FieldErrors />
+            </Form.Field>
+
             <Form.Field form={formInfo} name="name">
                 <Form.Control let:attrs>
                     <Form.Label>Project Name</Form.Label>

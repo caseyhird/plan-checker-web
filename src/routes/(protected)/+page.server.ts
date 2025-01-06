@@ -69,7 +69,7 @@ export const actions = {
 
 		const useMLAPI = import.meta.env.VITE_ML_API_USE_API === 'true';
 		if (useMLAPI) {
-			const analysisTask = await startAnalysisTask(new_project.id);
+			const analysisTask = await startAnalysisTask(new_project.id, form.data.templateId as string);
 			if (analysisTask?.error) {
 				return fail(500, { error: analysisTask.error });
 			}
