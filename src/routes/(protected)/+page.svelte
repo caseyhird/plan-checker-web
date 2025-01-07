@@ -1,7 +1,6 @@
 <script lang="ts">
 	import ActionButtons from "./ActionButtons.svelte";
 	import ProjectsTable from "./ProjectsTable.svelte";
-	import * as Card from "$lib/components/ui/card/index.js";
 	import * as Tabs from "$lib/components/ui/tabs/index.js";
 	import Modal from "$lib/components/Modal.svelte";
 	import NewProjectForm from "./NewProjectForm.svelte";
@@ -29,18 +28,18 @@
 </script>
 
 <div class="flex flex-col h-full">
-	<!-- <Header profile={data.profile} /> -->
 	<div class="flex-1 overflow-hidden p-4">
 		<Tabs.Root value="All Projects" class="h-full flex flex-col">
 			<div class="flex items-center justify-between max-w-full mb-4">
 				<Tabs.List
-					class="bg-white dark:bg-slate-900 rounded-lg shadow p-1 flex gap-1"
+					class="bg-muted text-muted-foreground rounded-lg shadow-md p-1 flex gap-1"
 				>
 					{#each tabs as tab}
 						<Tabs.Trigger
 							value={tab.label}
 							class="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground
-						   hover:bg-primary/20 transition-colors rounded-md px-3 py-1 text-sm"
+								data-[state=inactive]:bg-muted data-[state=inactive]:text-muted-foreground
+								transition-all rounded-md px-4 py-2 text-sm font-medium"
 						>
 							{tab.label}
 						</Tabs.Trigger>
@@ -51,7 +50,7 @@
 			{#each tabs as tab}
 				<Tabs.Content value={tab.label} class="flex-1 overflow-hidden">
 					<div
-						class="h-full overflow-auto border-8 border-white rounded-lg"
+						class="h-full overflow-auto border border-border rounded-lg bg-card p-4 shadow-sm"
 					>
 						<ProjectsTable
 							currentProfileId={data.profile.id}
@@ -63,7 +62,7 @@
 									)?.project ?? null)}
 						/>
 					</div>
-					<div class="text-muted-foreground text-xs mt-4">
+					<div class="text-muted-foreground text-xs mt-4 text-center">
 						Showing <strong
 							>{tab.projects.length > 0 ? "1" : "0"}-{tab.projects
 								.length}</strong
@@ -97,3 +96,36 @@
 		</Modal>
 	{/if}
 </div>
+
+<style>
+	/* Overall container styles */
+	.flex-1 {
+		background: linear-gradient(
+			to bottom,
+			hsl(var(--background)),
+			hsl(var(--muted))
+		);
+		border-radius: var(--radius);
+	}
+
+	/* Tab styling */
+	[data-state="active"] {
+		font-weight: 600;
+		box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+	}
+
+	/* Table container */
+	.border {
+		border: 1px solid hsl(var(--border));
+	}
+
+	/* Text alignment and spacing */
+	.text-muted-foreground {
+		color: hsl(var(--muted-foreground));
+	}
+
+	/* Button transitions in ActionButtons */
+	.action-buttons button {
+		transition: all 0.2s ease-in-out;
+	}
+</style>

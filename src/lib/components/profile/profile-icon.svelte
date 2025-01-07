@@ -11,71 +11,76 @@
       builders={[builder]}
       variant="outline"
       size="icon"
-      class="overflow-hidden rounded-full border-1 border-black"
+      class="overflow-hidden rounded-full border-2 border-primary/80 p-0 hover:border-primary/90 transition-all"
     >
       <img
-        src={"/stream_logo_icon.jpeg"}
-        width={36}
-        height={36}
+        src="/stream_logo_icon.jpeg"
         alt="Avatar"
-        class="overflow-hidden rounded-full"
+        class="h-8 w-8 rounded-full object-cover"
       />
     </Button>
   </DropdownMenu.Trigger>
-  <DropdownMenu.Content align="end">
-    <DropdownMenu.Label>{name}</DropdownMenu.Label>
-    <DropdownMenu.Separator />
+  <DropdownMenu.Content
+    align="end"
+    class="bg-card text-card-foreground shadow-md rounded-md p-2 w-48"
+  >
+    <!-- Profile Name -->
+    <DropdownMenu.Label
+      class="px-3 py-1.5 text-sm font-medium text-primary-foreground"
+    >
+      {name}
+    </DropdownMenu.Label>
+    <DropdownMenu.Separator class="my-1 border-border" />
 
-    <!-- Home -->
-    <DropdownMenu.Item style="margin: 0px; padding: 0px; border: 0px;">
+    <!-- Navigation Items -->
+    <DropdownMenu.Item>
       <a
         href="/"
-        style="padding: 5px;"
-        class="text-muted-foreground hover:text-foreground flex items-center gap-4 px-2.5 w-full"
+        class="flex-1 text-muted-foreground hover:text-foreground flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-all"
       >
-        <svelte:component this={House} class="h-5 w-5" /> Home
+        <House class="h-4 w-4" /> Home
       </a>
     </DropdownMenu.Item>
 
-    <!-- Settings -->
-    <DropdownMenu.Item style="margin: 0px; padding: 0px; border: 0px;">
+    <DropdownMenu.Item>
       <a
         href="/settings"
-        style="padding: 5px;"
-        class="text-muted-foreground hover:text-foreground flex items-center gap-4 px-2.5 w-full"
+        class="flex-1 text-muted-foreground hover:text-foreground flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-all"
       >
-        <svelte:component this={Settings} class="h-5 w-5" /> Settings
+        <Settings class="h-4 w-4" /> Settings
       </a>
     </DropdownMenu.Item>
 
-    <!-- Support -->
-    <DropdownMenu.Item style="margin: 0px; padding: 0px; border: 0px;">
+    <DropdownMenu.Item>
       <a
         href="/support"
-        style="padding: 5px;"
-        class="text-muted-foreground hover:text-foreground flex items-center gap-4 px-2.5 w-full"
+        class="flex-1 text-muted-foreground hover:text-foreground flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-all"
       >
-        <svelte:component this={HelpCircle} class="h-5 w-5" /> Support
+        <HelpCircle class="h-4 w-4" /> Support
       </a>
     </DropdownMenu.Item>
 
-    <DropdownMenu.Separator />
+    <DropdownMenu.Separator class="my-1 border-border" />
 
     <!-- Logout -->
-    <DropdownMenu.Item style="margin: 0px; padding: 0px; border: 0px;">
+    <DropdownMenu.Item>
       <form
         action="/auth/logout"
-        style="padding: 5px;"
-        class="flex items-center gap-4 px-2.5"
+        class="flex items-center gap-3 px-3 py-2 rounded-md"
       >
-        <button
-          type="submit"
-          class="flex items-center gap-4 text-muted-foreground hover:text-foreground"
-        >
-          <svelte:component this={LogOut} class="h-5 w-5" />
+        <button type="submit" class="flex items-center gap-3 text-sm">
+          <LogOut class="h-4 w-4" />
           Logout
         </button>
       </form>
     </DropdownMenu.Item>
   </DropdownMenu.Content>
 </DropdownMenu.Root>
+
+<style>
+  /* Add a subtle hover effect for the avatar */
+  img:hover {
+    transform: scale(1.05);
+    transition: transform 0.2s ease-in-out;
+  }
+</style>

@@ -1,84 +1,127 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
- 
+
 @layer base {
  :root {
-  /* Give the site a little more “pop” with a brand color */
-  --primary: 203 60% 45%;            /* Slightly bluish/purple */
-  --primary-foreground: 0 0% 98%;    /* White text for contrast */
+  --primary: 220 60% 55%;           /* Vibrant bluish tone */
+  --primary-foreground: 0 0% 98%;   /* High contrast white */
 
-  /* Let’s warm up the muted color a bit */
-  --muted: 210 8% 94%;
-  --muted-foreground: 210 5% 30%;
+  /* Slightly more modern muted tone */
+  --muted: 210 12% 90%;
+  --muted-foreground: 210 7% 40%;
 
-  /* Keep the rest or tweak as you like */
-  --background: 0 0% 100%;
-  --foreground: 240 10% 3.9%;
- 
-  --popover: 0 0% 100%;
-  --popover-foreground: 240 10% 3.9%;
- 
-  --card: 0 0% 100%;
-  --card-foreground: 240 10% 3.9%;
- 
-  --border: 240 5.9% 90%;
-  --input: 240 5.9% 90%;
- 
-  --secondary: 240 4.8% 95.9%;
-  --secondary-foreground: 240 5.9% 10%;
- 
-  --accent: 240 4.8% 95.9%;
-  --accent-foreground: 240 5.9% 10%;
- 
-  --destructive: 0 84.2% 60.2%;
+  /* Updated background for softer contrast */
+  --background: 0 0% 98%;
+  --foreground: 240 10% 10%;
+
+  --popover: 0 0% 98%;
+  --popover-foreground: 240 10% 10%;
+
+  --card: 0 0% 98%;
+  --card-foreground: 240 10% 10%;
+
+  --border: 210 10% 80%;
+  --input: 210 10% 85%;
+
+  --secondary: 210 12% 95%;
+  --secondary-foreground: 210 7% 35%;
+
+  --accent: 220 60% 55%;           /* Matches primary color */
+  --accent-foreground: 0 0% 98%;
+
+  --destructive: 0 84.2% 55%;       /* Softer red for less aggressive visuals */
   --destructive-foreground: 0 0% 98%;
- 
-  --ring: 240 5% 64.9%;
- 
-  --radius: 0.5rem;
- }
- 
- .dark {
-  --primary: 242 60% 70%;            
+
+  --ring: 220 60% 50%;              /* Slightly toned down highlight */
+
+  --radius: 0.75rem;                /* Slightly rounded corners for a softer feel */
+}
+
+.dark {
+  --primary: 220 70% 60%;           
   --primary-foreground: 0 0% 98%;
 
-  --muted: 240 3.7% 15.9%;
-  --muted-foreground: 240 5% 64.9%;
+  --muted: 240 6% 20%;
+  --muted-foreground: 240 10% 70%;
 
-  --background: 240 10% 3.9%;
-  --foreground: 0 0% 98%;
- 
-  --popover: 240 10% 3.9%;
-  --popover-foreground: 0 0% 98%;
- 
-  --card: 240 10% 3.9%;
-  --card-foreground: 0 0% 98%;
- 
-  --border: 240 3.7% 15.9%;
-  --input: 240 3.7% 15.9%;
- 
-  --secondary: 240 3.7% 15.9%;
-  --secondary-foreground: 0 0% 98%;
- 
-  --accent: 240 3.7% 15.9%;
-  --accent-foreground: 0 0% 98%;
- 
-  --destructive: 0 62.8% 30.6%;
-  --destructive-foreground: 0 85.7% 97.3%;
- 
-  --ring: 240 3.7% 15.9%;
- }
+  --background: 240 10% 5%;
+  --foreground: 0 0% 95%;
+
+  --popover: 240 10% 5%;
+  --popover-foreground: 0 0% 95%;
+
+  --card: 240 10% 5%;
+  --card-foreground: 0 0% 95%;
+
+  --border: 240 7% 25%;
+  --input: 240 7% 25%;
+
+  --secondary: 240 7% 25%;
+  --secondary-foreground: 0 0% 90%;
+
+  --accent: 220 70% 60%;           
+  --accent-foreground: 0 0% 95%;
+
+  --destructive: 0 62.8% 40%;
+  --destructive-foreground: 0 85.7% 97%;
+
+  --ring: 220 70% 50%;
 }
- 
+}
+
 @layer base {
- * {
+* {
   @apply border-border;
- }
- body {
+}
+body {
   @apply bg-background text-foreground;
   font-feature-settings:
-   "rlig" 1,
-   "calt" 1;
- }
+    "rlig" 1,
+    "calt" 1;
+  font-family: 'Inter', sans-serif; /* Added modern sans-serif font */
+  line-height: 1.6;                 /* Increased line-height for better readability */
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Inter', sans-serif; /* Consistent font for headers */
+  font-weight: 600;                /* Slightly bolder headers */
+}
+
+table {
+  @apply border-collapse w-full text-left;
+  thead {
+    @apply bg-muted text-muted-foreground font-semibold;
+  }
+  tbody {
+    tr {
+      @apply border-b border-border hover:bg-muted;
+    }
+  }
+}
+
+input, textarea {
+  @apply px-4 py-2 border rounded-md w-full bg-input text-foreground;
+  &:focus {
+    @apply outline-none ring-2 ring-primary;
+  }
+}
+
+.tab {
+  @apply px-6 py-2 rounded-md font-medium;
+  color: hsl(var(--foreground));
+  background-color: hsl(var(--secondary));
+  &:hover {
+    background-color: hsl(var(--primary) / 1.05);
+    color: hsl(var(--primary-foreground));
+  }
+  &:.active {
+    background-color: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
+}
+
+.card {
+  @apply shadow-lg rounded-lg p-6 bg-card text-card-foreground;
+}
 }
