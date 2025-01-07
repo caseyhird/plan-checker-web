@@ -5,7 +5,7 @@
 @layer base {
  :root {
   /* Give the site a little more “pop” with a brand color */
-  --primary: 242 81% 61%;            /* Slightly bluish/purple */
+  --primary: 203 60% 45%;            /* Slightly bluish/purple */
   --primary-foreground: 0 0% 98%;    /* White text for contrast */
 
   /* Let’s warm up the muted color a bit */
