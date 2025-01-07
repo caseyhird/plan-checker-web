@@ -8,12 +8,9 @@
     import { Checkbox } from "$lib/components/ui/checkbox/index.js";
     import { jsPDF } from "jspdf";
     import "jspdf-autotable";
-    import type { Checklist, Result } from "./types.client.ts";
     import type { PageData } from "./$types.d.ts";
-    import type {
-        PlanAnalysisTemplateItemType,
-        PlanAnalysisTemplateItemAnswerType,
-    } from "$lib/db/types.js";
+    import type { PlanAnalysisTemplateItemAnswerType } from "$lib/db/types.js";
+    import { Loader2Icon } from "lucide-svelte";
 
     export const accessors = true;
     export let data: PageData;
@@ -26,10 +23,7 @@
         ERROR = "error",
     }
 
-    let selectedStatuses: ComplianceStatus[] = [
-        ComplianceStatus.REJECTED,
-        ComplianceStatus.NEEDS_MORE_INFORMATION,
-    ];
+    let selectedStatuses: ComplianceStatus[] = Object.values(ComplianceStatus);
     function addStatus(status: ComplianceStatus) {
         selectedStatuses = [...selectedStatuses, status];
     }
@@ -49,6 +43,9 @@
                     .status as ComplianceStatus,
             ),
         );
+    $: pendingResults = (data.planAnalysisTemplateItemAnswers ?? []).filter(
+        (result) => result.plan_analysis_template_item_answers.status === null,
+    );
 
     // TODO: fix exportToCSV
     // First define the functions
@@ -187,12 +184,29 @@
                 >
                 <Table.Cell>
                     <Popover.Root>
-                        <Popover.Trigger><Button variant="outline"> AI Reasoning</Button></Popover.Trigger>
+                        <Popover.Trigger
+                            ><Button variant="outline">
+                                AI Reasoning</Button
+                            ></Popover.Trigger
+                        >
                         <Popover.Content>
-                            {result.plan_analysis_template_item_answers.reasoning}
+                            {result.plan_analysis_template_item_answers
+                                .reasoning}
                         </Popover.Content>
                     </Popover.Root>
                 </Table.Cell>
+            </Table.Row>
+        {/each}
+        {#each pendingResults as result}
+            <Table.Row>
+                <Table.Cell>
+                    <Loader2Icon class="w-4 h-4 animate-spin" />
+                </Table.Cell>
+                <Table.Cell
+                    >{result.plan_analysis_template_items.title}</Table.Cell
+                >
+                <Table.Cell>Pending...</Table.Cell>
+                <Table.Cell>Pending...</Table.Cell>
             </Table.Row>
         {/each}
     </Table.Body>
