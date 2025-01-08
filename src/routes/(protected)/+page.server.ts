@@ -59,6 +59,7 @@ export const actions = {
 		let project: NewProjectType = {
 			...form.data,
 			analysis: "", // TODO: otherwise defaults to [] which pydantic doesn't like
+			name: "", // TODO: currently pydantic assumes nonnull
 			fileUrls,
 			ownerId: locals.user.id // TODO: handle with db default?
 		};
@@ -67,13 +68,20 @@ export const actions = {
 			return fail(500, { error: 'Failed to create project' });
 		}
 
+		// TODO: remove this once we have templates set up
+		const templateID = "99f9a18e-a518-4b22-8716-49dbc6c5bec1";
+
 		const useMLAPI = import.meta.env.VITE_ML_API_USE_API === 'true';
 		if (useMLAPI) {
-			const analysisTask = await startAnalysisTask(new_project.id, form.data.templateId as string);
+			console.log("starting analysis task for project", new_project.id);
+			const analysisTask = await startAnalysisTask(new_project.id, templateID);
+			console.log("analysis task started for project", new_project.id);
 			if (analysisTask?.error) {
 				return fail(500, { error: analysisTask.error });
 			}
 		}
+
+		console.log("redirecting to project", new_project.id);
 
 		throw redirect(303, `/project/${new_project.id}`);
     }

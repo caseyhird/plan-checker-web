@@ -52,6 +52,10 @@
     // TODO: replace with actual API call
     const getZoningInfo = async () => {
         console.log("Fetching zoning info for query:");
+        loadingZoningInfo = true;
+
+        // TODO: replace with actual API call
+        await new Promise((resolve) => setTimeout(resolve, 1000));
 
         zoningDistricts = ["NC-S - neighborhood commercial, shopping center"];
         heightBulkDistricts = ["40-X"];
@@ -59,19 +63,23 @@
             "Central Neighborhoods Large Residence",
             "Family and Senior Housing Opportunity SUD",
         ];
+
+        loadingZoningInfo = false;
     };
 
-    const handleAddressChange = () => {
+    const handleAddressChange = (e: InputEvent) => {
         // Clear any existing debounce timeout
         if (debounceTimeout) {
             clearTimeout(debounceTimeout);
         }
+        const address = (e.target as HTMLInputElement)  .value;
+        if (address.length === 0) {
+            return;
+        }
         // Set a new debounce timeout to delay the API call
-        loadingZoningInfo = true;
         debounceTimeout = setTimeout(() => {
             getZoningInfo();
-            loadingZoningInfo = false;
-        }, 1000); // Delay of 500ms before making the API call
+        }, 1000); // Delay of 1000ms before making the API call
     };
 </script>
 
