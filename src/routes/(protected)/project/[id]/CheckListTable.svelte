@@ -9,11 +9,11 @@
     import type { PageData } from "./$types.d.ts";
     import type { PlanAnalysisTemplateItemAnswerType } from "$lib/db/types.js";
     import { Loader2Icon } from "lucide-svelte";
-    import { CircleCheck } from 'lucide-svelte';
-    import { CircleX } from 'lucide-svelte';
-    import { CircleAlert } from 'lucide-svelte';
-    import { CircleOff } from 'lucide-svelte';
-
+    import { CircleCheck } from "lucide-svelte";
+    import { CircleX } from "lucide-svelte";
+    import { CircleAlert } from "lucide-svelte";
+    import { CircleOff } from "lucide-svelte";
+    import { Bot } from "lucide-svelte";
 
     export const accessors = true;
     export let data: PageData;
@@ -63,9 +63,7 @@
         <Table.Row>
             <Table.Head class="w-[100px]">
                 <DropdownMenu.Root>
-                    <DropdownMenu.Trigger
-                        >Compliance Status</DropdownMenu.Trigger
-                    >
+                    <DropdownMenu.Trigger>Status</DropdownMenu.Trigger>
                     <DropdownMenu.Content>
                         {#each Object.values(ComplianceStatus) as status}
                             {@const checked = selectedStatuses.includes(status)}
@@ -84,7 +82,7 @@
                     </DropdownMenu.Content>
                 </DropdownMenu.Root>
             </Table.Head>
-            <Table.Head>Planning Code Section</Table.Head>
+            <Table.Head>Subject</Table.Head>
             <Table.Head>Comments</Table.Head>
             <Table.Head>Reasoning</Table.Head>
         </Table.Row>
@@ -96,16 +94,34 @@
         {#each filteredResults as result}
             <Table.Row>
                 <Table.Cell>
-                    {@const status = result.plan_analysis_template_item_answers.status ?? ComplianceStatus.ERROR}
+                    {@const status =
+                        result.plan_analysis_template_item_answers.status ??
+                        ComplianceStatus.ERROR}
                     <div class="flex items-center gap-2">
                         {#if status === ComplianceStatus.APPROVED}
-                            <CircleCheck class="w-4 h-4" color="green" strokeWidth={3} />
+                            <CircleCheck
+                                class="w-4 h-4"
+                                color="green"
+                                strokeWidth={3}
+                            />
                         {:else if status === ComplianceStatus.REJECTED}
-                            <CircleX class="w-4 h-4" color="red" strokeWidth={3} />
+                            <CircleX
+                                class="w-4 h-4"
+                                color="red"
+                                strokeWidth={3}
+                            />
                         {:else if status === ComplianceStatus.NEEDS_MORE_INFORMATION}
-                            <CircleAlert class="w-8 h-8" color="orange" strokeWidth={3} />
+                            <CircleAlert
+                                class="w-8 h-8"
+                                color="orange"
+                                strokeWidth={3}
+                            />
                         {:else if status === ComplianceStatus.ERROR}
-                            <CircleOff class="w-8 h-8" color="gray" strokeWidth={3} />
+                            <CircleOff
+                                class="w-8 h-8"
+                                color="gray"
+                                strokeWidth={3}
+                            />
                         {/if}
                         {status.charAt(0).toUpperCase() + status.slice(1)}
                     </div>
@@ -121,7 +137,11 @@
                 <Table.Cell>
                     <Popover.Root>
                         <Popover.Trigger
-                            ><Button variant="outline">
+                            ><Button
+                                variant="outline"
+                                class="flex items-center gap-2"
+                            >
+                                <Bot />
                                 AI Reasoning</Button
                             ></Popover.Trigger
                         >
