@@ -6,11 +6,14 @@
     import * as Popover from "$lib/components/ui/popover/index.js";
     import { Button } from "$lib/components/ui/button/index.js";
     import { Checkbox } from "$lib/components/ui/checkbox/index.js";
-    import { jsPDF } from "jspdf";
-    import "jspdf-autotable";
     import type { PageData } from "./$types.d.ts";
     import type { PlanAnalysisTemplateItemAnswerType } from "$lib/db/types.js";
     import { Loader2Icon } from "lucide-svelte";
+    import { CircleCheck } from 'lucide-svelte';
+    import { CircleX } from 'lucide-svelte';
+    import { CircleAlert } from 'lucide-svelte';
+    import { CircleOff } from 'lucide-svelte';
+
 
     export const accessors = true;
     export let data: PageData;
@@ -31,7 +34,6 @@
         selectedStatuses = selectedStatuses.filter((s) => s !== status);
     }
 
-    // filter but keep as dict
     $: filteredResults = (data.planAnalysisTemplateItemAnswers ?? [])
         .filter(
             (result) =>
@@ -47,30 +49,6 @@
         (result) => result.plan_analysis_template_item_answers.status === null,
     );
 
-    // TODO: fix exportToCSV
-    // First define the functions
-    /* function exportToCSV(data: Array<any> = []) {
-        const headers = ['Compliance Status', 'Planning Code Section', 'Comments'];
-        const csvContent = [
-            headers.join(','),
-            ...Object.entries(filteredData).map(([section_id, result]) => [
-                getComplianceStatus(result),
-                section_id,
-                `"${getComments(result).replace(/"/g, '""')}"`
-            ].join(','))
-        ].join('\n');
-
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const link = document.createElement('a');
-        const url = URL.createObjectURL(blob);
-        link.setAttribute('href', url);
-        link.setAttribute('download', 'checklist_export.csv');
-        link.style.visibility = 'hidden';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-    } */
-
     function formatResult(result: PlanAnalysisTemplateItemAnswerType): any {
         if (result.status === "error") {
             return "(Model Error) " + result.answer;
@@ -78,60 +56,6 @@
 
         return `<b>Comment:</b> ${result.answer}<br><b>Recommendation:</b> ${result.recommendation}`;
     }
-
-    // TODO: fix exportToPDF
-    /* function exportToPDF(data: Array<any> = []) {
-        const doc = new jsPDF();
-        
-        const tableData = Object.entries(filteredData).map(([section_id, result]) => [
-            getComplianceStatus(result),
-            section_id,
-            formatCommentsForPDF(result)
-        ]);
-
-        doc.setFontSize(18);
-        doc.text('San Francisco Planning Code Checklist', 14, 22);
-
-        (doc as any).autoTable({
-            startY: 30,
-            head: [['Compliance Status', 'Planning Code Section', 'Comments']],
-            body: tableData,
-            theme: 'striped',
-            styles: {
-                cellPadding: 3,
-                fontSize: 10,
-                overflow: 'linebreak',
-                cellWidth: 'wrap'
-            },
-            columnStyles: {
-                0: { cellWidth: 40 },
-                1: { cellWidth: 40 },
-                2: { cellWidth: 'auto' }
-            },
-            didParseCell: function(data: any) {
-                if (data.column.index === 2 && data.row.index > 0) {
-                    // Split the text into lines
-                    const lines = data.cell.text.split('\n');
-                    // Process each line
-                    data.cell.text = lines.map((line: string) => {
-                        const colonIndex = line.indexOf(':');
-                        if (colonIndex !== -1) {
-                            return [
-                                { text: line.substring(0, colonIndex + 1), bold: true },
-                                { text: line.substring(colonIndex + 1) }
-                            ];
-                        }
-                        return line;
-                    }).flat();
-                }
-            }
-        });
-
-        doc.save('checklist_export.pdf');
-    } */
-
-    // Then export them
-    export { exportToCSV, exportToPDF };
 </script>
 
 <Table.Root>
@@ -172,7 +96,19 @@
         {#each filteredResults as result}
             <Table.Row>
                 <Table.Cell>
-                    {result.plan_analysis_template_item_answers.status}
+                    {@const status = result.plan_analysis_template_item_answers.status ?? ComplianceStatus.ERROR}
+                    <div class="flex items-center gap-2">
+                        {#if status === ComplianceStatus.APPROVED}
+                            <CircleCheck class="w-4 h-4" color="green" strokeWidth={3} />
+                        {:else if status === ComplianceStatus.REJECTED}
+                            <CircleX class="w-4 h-4" color="red" strokeWidth={3} />
+                        {:else if status === ComplianceStatus.NEEDS_MORE_INFORMATION}
+                            <CircleAlert class="w-8 h-8" color="orange" strokeWidth={3} />
+                        {:else if status === ComplianceStatus.ERROR}
+                            <CircleOff class="w-8 h-8" color="gray" strokeWidth={3} />
+                        {/if}
+                        {status.charAt(0).toUpperCase() + status.slice(1)}
+                    </div>
                 </Table.Cell>
                 <Table.Cell
                     >{result.plan_analysis_template_items.title}</Table.Cell
