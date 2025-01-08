@@ -83,149 +83,130 @@
     };
 </script>
 
-<Card.Root>
-    <Card.Header>
-        <Card.Title class="text-lg font-semibold">New Project</Card.Title>
-        <Card.Description class="text-sm text-gray-500"
-            >Fill out the details to create a new project.</Card.Description
-        >
-    </Card.Header>
-    <Card.Content>
-        <form
-            action="?/createProject"
-            method="POST"
-            enctype="multipart/form-data"
-            use:enhance={() => {
-                isLoading = true;
-                return async ({ update }) => {
-                    await update();
-                    isLoading = false;
-
-                    if ($page.status !== 200) {
-                        submitError = $page.form.error;
-                    } else {
-                        onSubmit();
-                    }
-                };
-            }}
-        >
-            <Form.Field form={formInfo} name="templateId">
-                <Form.Control let:attrs>
-                    <Form.Label>Template ID</Form.Label>
-                    <Input
-                        {...attrs}
-                        bind:value={$formData.templateId}
-                        class="border rounded w-full p-2"
-                    />
-                </Form.Control>
-                <Form.FieldErrors />
-            </Form.Field>
-
-            <Form.Field form={formInfo} name="name">
-                <Form.Control let:attrs>
-                    <Form.Label>Project Name</Form.Label>
-                    <Input
-                        {...attrs}
-                        bind:value={$formData.name}
-                        class="border rounded w-full p-2"
-                    />
-                </Form.Control>
-                <Form.FieldErrors />
-            </Form.Field>
-
-            <Form.Field form={formInfo} name="address">
-                <Form.Control let:attrs>
-                    <Form.Label>Address</Form.Label>
-                    <Command.Root>
-                        <Input
-                            placeholder="Type an address..."
-                            {...attrs}
-                            bind:value={$formData.address}
-                            class="border rounded w-full p-2"
-                            on:input={handleAddressChange}
-                            autocomplete="off"
-                        />
-                        {#if suggestions.length > 0 || loadingSuggestions}
-                            <Command.List>
-                                <Command.Group heading="Suggestions">
-                                    {#each suggestions as suggestion (suggestion.place_id)}
-                                        <Command.Item
-                                            onclick={() =>
-                                                handleSuggestionSelect(
-                                                    suggestion,
-                                                )}
-                                        >
-                                            {suggestion.display_name}
-                                        </Command.Item>
-                                    {/each}
-                                </Command.Group>
-                            </Command.List>
-                        {/if}
-                    </Command.Root>
-                </Form.Control>
-                <Form.FieldErrors />
-            </Form.Field>
-
-            <Form.Field form={formInfo} name="description">
-                <Form.Control let:attrs>
-                    <Form.Label>Description</Form.Label>
-                    <Textarea
-                        {...attrs}
-                        bind:value={$formData.description}
-                        class="border rounded w-full p-2"
-                    />
-                </Form.Control>
-                <Form.FieldErrors />
-            </Form.Field>
-
-            <Form.Field form={formInfo} name="files">
-                <Form.Control let:attrs>
-                    <Form.Label>Plans</Form.Label>
-                    <Input
-                        type="file"
-                        multiple
-                        accept="application/pdf"
-                        {...attrs}
-                        on:change={handleImageChange}
-                        class="border rounded w-full p-2"
-                    />
-                </Form.Control>
-                <Form.FieldErrors />
-            </Form.Field>
-
-            {#if $formData.files.length > 0}
-                <div class="mt-4 space-y-2">
-                    <div class="grid grid-cols-3 gap-4">
-                        {#each $formData.files as file (file)}
-                            {@const fileUrl = file.name.endsWith(".pdf")
-                                ? "/plans_5214DiamnondHts/plans_5214DiamnondHts-01.png"
-                                : URL.createObjectURL(file)}
-                            <div
-                                class="relative w-full h-24 rounded overflow-hidden border"
-                            >
-                                <img
-                                    src={fileUrl}
-                                    alt="Preview"
-                                    class="object-cover w-full h-full"
-                                />
-                            </div>
-                        {/each}
-                    </div>
-                </div>
-            {/if}
-
-            <Form.Button
-                class="mt-6 w-full bg-blue-600 text-white p-2 rounded"
-                disabled={isLoading}
+<div class="flex-grow h-full">
+    <Card.Root class="h-full flex flex-col">
+        <Card.Header>
+            <Card.Title class="text-lg font-semibold">New Project</Card.Title>
+            <Card.Description class="text-sm text-gray-500"
+                >Fill out the details to create a new project.</Card.Description
             >
-                {#if isLoading}
-                    <LoaderCircle class="mr-2 h-4 w-4 animate-spin" />
+        </Card.Header>
+        <Card.Content class="flex-grow">
+            <form
+                action="?/createProject"
+                method="POST"
+                enctype="multipart/form-data"
+                class="flex flex-col h-full"
+                use:enhance={() => {
+                    isLoading = true;
+                    return async ({ update }) => {
+                        await update();
+                        isLoading = false;
+
+                        if ($page.status !== 200) {
+                            submitError = $page.form.error;
+                        } else {
+                            onSubmit();
+                        }
+                    };
+                }}
+            >
+                <Form.Field form={formInfo} name="address">
+                    <Form.Control let:attrs>
+                        <Form.Label>Address</Form.Label>
+                        <Command.Root>
+                            <Input
+                                placeholder="Type an address..."
+                                {...attrs}
+                                bind:value={$formData.address}
+                                class="border w-full p-2"
+                                on:input={handleAddressChange}
+                                autocomplete="off"
+                            />
+                            {#if suggestions.length > 0 || loadingSuggestions}
+                                <Command.List>
+                                    <Command.Group heading="Suggestions">
+                                        {#each suggestions as suggestion (suggestion.place_id)}
+                                            <Command.Item
+                                                onclick={() =>
+                                                    handleSuggestionSelect(
+                                                        suggestion,
+                                                    )}
+                                            >
+                                                {suggestion.display_name}
+                                            </Command.Item>
+                                        {/each}
+                                    </Command.Group>
+                                </Command.List>
+                            {/if}
+                        </Command.Root>
+                    </Form.Control>
+                    <Form.FieldErrors />
+                </Form.Field>
+
+                <Form.Field form={formInfo} name="description">
+                    <Form.Control let:attrs>
+                        <Form.Label>Description</Form.Label>
+                        <Textarea
+                            {...attrs}
+                            bind:value={$formData.description}
+                            class="border rounded w-full p-2"
+                        />
+                    </Form.Control>
+                    <Form.FieldErrors />
+                </Form.Field>
+
+                <Form.Field form={formInfo} name="files">
+                    <Form.Control let:attrs>
+                        <Form.Label>Plans</Form.Label>
+                        <Input
+                            type="file"
+                            multiple
+                            accept="application/pdf"
+                            {...attrs}
+                            on:change={handleImageChange}
+                            class="border rounded w-full p-2"
+                        />
+                    </Form.Control>
+                    <Form.FieldErrors />
+                </Form.Field>
+
+                {#if $formData.files.length > 0}
+                    <div class="mt-4 space-y-2">
+                        <div class="grid grid-cols-3 gap-4">
+                            {#each $formData.files as file (file)}
+                                {@const fileUrl = file.name.endsWith(".pdf")
+                                    ? "/plans_5214DiamnondHts/plans_5214DiamnondHts-01.png"
+                                    : URL.createObjectURL(file)}
+                                <div
+                                    class="relative w-full h-24 rounded overflow-hidden border"
+                                >
+                                    <img
+                                        src={fileUrl}
+                                        alt="Preview"
+                                        class="object-cover w-full h-full"
+                                    />
+                                </div>
+                            {/each}
+                        </div>
+                    </div>
                 {/if}
-                Submit
-            </Form.Button>
-            {#if submitError}
-                <p class="mt-4 text-red-500">Error: {submitError}</p>
-            {/if}
-        </form>
-    </Card.Content>
-</Card.Root>
+
+                <div class="flex-grow"></div>
+
+                <Form.Button
+                    class="mt-6 w-full bg-blue-600 text-white p-2 rounded end"
+                    disabled={isLoading}
+                >
+                    {#if isLoading}
+                        <LoaderCircle class="mr-2 h-4 w-4 animate-spin" />
+                    {/if}
+                    Submit
+                </Form.Button>
+                {#if submitError}
+                    <p class="mt-4 text-red-500">Error: {submitError}</p>
+                {/if}
+            </form>
+        </Card.Content>
+    </Card.Root>
+</div>

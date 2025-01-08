@@ -28,7 +28,7 @@
     tabindex="0"
   >
     <div
-      class="bg-white p-6 rounded-lg shadow-lg max-w-lg w-full h-[80vh] overflow-y-auto relative flex flex-col"
+      class="bg-white rounded-lg shadow-lg max-w-lg w-full h-[80vh] overflow-y-auto relative flex flex-col"
     >
       <!-- Close Button -->
       <button
@@ -44,7 +44,7 @@
       </div>
 
       <!-- Main Content Slot -->
-      <div class="flex-grow overflow-auto">
+      <div class="flex-grow overflow-auto flex">
         <slot></slot>
       </div>
 
