@@ -67,6 +67,7 @@
         action="?/createTemplateItem"
         method="POST"
         enctype="multipart/form-data"
+        class="flex flex-col gap-4 w-full m-4"
     >
         <Form.Field form={formInfo} name="type">
             <Form.Control let:attrs>
