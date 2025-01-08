@@ -45,18 +45,15 @@
         on:click={() => goto(`/project/${project.project.id}`)}
       >
         <Table.Cell class="hidden sm:table-cell px-4 py-3">
-          {@const isPDF = project.project.fileUrls?.every((url) =>
-            url.endsWith(".pdf"),
-          )}
-          <img
-            alt="Project"
-            class="aspect-square rounded-md object-cover shadow-sm"
-            height="64"
-            src={!isPDF && project.project.fileUrls
-              ? project.project.fileUrls[0]
-              : "/plans_5214DiamnondHts/plans_5214DiamnondHts-01.png"}
-            width="64"
-          />
+          {#if project.project.fileUrls?.[0]?.endsWith(".pdf")}
+            <iframe
+              src={`${project.project.fileUrls[0]}#page=1`}
+              class="aspect-square rounded-md shadow-sm"
+              height="64"
+              width="64"
+              title="PDF Preview"
+            ></iframe>
+          {/if}
         </Table.Cell>
 
         <Table.Cell class="px-4 py-3 font-medium text-foreground">
