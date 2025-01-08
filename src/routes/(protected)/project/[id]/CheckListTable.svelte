@@ -26,6 +26,22 @@
         ERROR = "error",
     }
 
+    // Define the ordering of statuses
+    const ComplianceStatusOrder: Record<ComplianceStatus, number> = {
+        [ComplianceStatus.REJECTED]: 1,
+        [ComplianceStatus.NEEDS_MORE_INFORMATION]: 2,
+        [ComplianceStatus.ERROR]: 3,
+        [ComplianceStatus.APPROVED]: 4,
+    };
+
+    // Function to compare statuses based on their rank
+    function compareComplianceStatus(
+        a: ComplianceStatus,
+        b: ComplianceStatus,
+    ): number {
+        return ComplianceStatusOrder[a] - ComplianceStatusOrder[b];
+    }
+
     let selectedStatuses: ComplianceStatus[] = Object.values(ComplianceStatus);
     function addStatus(status: ComplianceStatus) {
         selectedStatuses = [...selectedStatuses, status];
@@ -44,7 +60,16 @@
                 result.plan_analysis_template_item_answers
                     .status as ComplianceStatus,
             ),
+        )
+        .sort((a, b) =>
+            compareComplianceStatus(
+                a.plan_analysis_template_item_answers
+                    .status as ComplianceStatus,
+                b.plan_analysis_template_item_answers
+                    .status as ComplianceStatus,
+            ),
         );
+
     $: pendingResults = (data.planAnalysisTemplateItemAnswers ?? []).filter(
         (result) => result.plan_analysis_template_item_answers.status === null,
     );

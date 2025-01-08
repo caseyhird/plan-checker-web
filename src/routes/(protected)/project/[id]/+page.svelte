@@ -64,6 +64,5 @@
       </DropdownMenu.Root>
     </div>
   </div>
-  <!-- Checklist Table -->
-  <CheckListTable bind:this={tableExports} {data} />
+  <CheckListTable {data} />
 </div>
