@@ -13,6 +13,7 @@
     import { CircleX } from "lucide-svelte";
     import { CircleAlert } from "lucide-svelte";
     import { CircleOff } from "lucide-svelte";
+    import { CircleSlash } from "lucide-svelte";
     import { Bot } from "lucide-svelte";
 
     export const accessors = true;
@@ -23,6 +24,7 @@
         APPROVED = "approved",
         REJECTED = "rejected",
         NEEDS_MORE_INFORMATION = "needs more information",
+        NOT_APPLICABLE = "not applicable",
         ERROR = "error",
     }
 
@@ -32,6 +34,7 @@
         [ComplianceStatus.NEEDS_MORE_INFORMATION]: 2,
         [ComplianceStatus.ERROR]: 3,
         [ComplianceStatus.APPROVED]: 4,
+        [ComplianceStatus.NOT_APPLICABLE]: 5,
     };
 
     // Function to compare statuses based on their rank
@@ -144,6 +147,13 @@
                         {:else if status === ComplianceStatus.ERROR}
                             <CircleOff
                                 class="w-8 h-8"
+                                color="red"
+                                strokeWidth={3}
+                            />
+                        {/if}
+                        {#if status === ComplianceStatus.NOT_APPLICABLE}
+                            <CircleSlash
+                                class="w-4 h-4"
                                 color="gray"
                                 strokeWidth={3}
                             />

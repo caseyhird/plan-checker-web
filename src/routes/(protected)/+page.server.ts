@@ -70,6 +70,7 @@ export const actions = {
 
 		// TODO: remove this once we have templates set up
 		const templateID = "99f9a18e-a518-4b22-8716-49dbc6c5bec1";
+		// const templateID = "a6199824-32c2-47b4-a4a7-3650deaadb37";
 
 		const useMLAPI = import.meta.env.VITE_ML_API_USE_API === 'true';
 		if (useMLAPI) {
