@@ -27,7 +27,7 @@
       <Table.Head class="hidden sm:table-cell px-4 py-3">
         <span class="sr-only">Image</span>
       </Table.Head>
-      <Table.Head class="px-4 py-3">Name</Table.Head>
+      <Table.Head class="px-4 py-3">Address</Table.Head>
       <Table.Head class="px-4 py-3">Owner</Table.Head>
       <Table.Head class="hidden md:table-cell px-4 py-3">Created</Table.Head>
       <Table.Head class="px-4 py-3 text-right">
@@ -60,7 +60,7 @@
         </Table.Cell>
 
         <Table.Cell class="px-4 py-3 font-medium text-foreground">
-          {project.project.name}
+          {(project.project.address ?? "").split(",")[0]}
         </Table.Cell>
 
         <Table.Cell class="px-4 py-3 text-muted-foreground">
