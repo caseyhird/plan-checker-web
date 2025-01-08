@@ -4,7 +4,6 @@
     import * as Form from "$lib/components/ui/form/index.js";
     import { Input } from "$lib/components/ui/input/index.js";
     import { Textarea } from "$lib/components/ui/textarea/index.js";
-    import * as Command from "$lib/components/ui/command/index.js"; // Import ShadCN components
 
     import {
         type SuperValidated,
@@ -22,9 +21,11 @@
     let isLoading: boolean = false;
     let submitError: string | null = null;
 
-    let suggestions: Array<any> = []; // stores address suggestions
-    let loadingSuggestions: boolean = false; // loading state for suggestions
     let debounceTimeout: any = null; // reference for the debounce timeout
+    let loadingZoningInfo: boolean = false;
+    let zoningDistricts: string[] = [];
+    let heightBulkDistricts: string[] = [];
+    let specialUseDistricts: string[] = [];
 
     // form setup
     const formInfo = superForm(data, {
@@ -33,53 +34,44 @@
     const { form: formData } = formInfo; // TODO: use enhance from here
 
     // Convert FileList to list of files since zod can't handle FileList
-    const handleImageChange = (event: Event) => {
+    const updateFiles = (event: Event) => {
         const files = (event.target as HTMLInputElement).files;
         if (files) {
             $formData.files = [...$formData.files, ...files];
         }
     };
 
-    const fetchSuggestions = async (query: string) => {
-        console.log("Fetching suggestions for query:", query);
-        if (!query) {
-            suggestions = [];
-            return;
-        }
-        loadingSuggestions = true;
-        try {
-            // TODO: probably move to google api for higher quality / more granular results
-            // TODO: maybe use currently locatino to narrow down results?
-            const response = await fetch(
-                `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&addressdetails=1&limit=5`,
-            );
-            const data = await response.json();
-            console.log("Suggestions:", data);
-            suggestions = data; // store results
-        } catch (error) {
-            console.error("Error fetching suggestions:", error);
-        } finally {
-            loadingSuggestions = false;
-        }
+    function removeFile(index: number) {
+        formData.update((current) => {
+            const newFiles = [...current.files];
+            newFiles.splice(index, 1);
+            return { ...current, files: newFiles };
+        });
+    }
+
+    // TODO: replace with actual API call
+    const getZoningInfo = async () => {
+        console.log("Fetching zoning info for query:");
+
+        zoningDistricts = ["NC-S - neighborhood commercial, shopping center"];
+        heightBulkDistricts = ["40-X"];
+        specialUseDistricts = [
+            "Central Neighborhoods Large Residence",
+            "Family and Senior Housing Opportunity SUD",
+        ];
     };
 
-    const handleAddressChange = (event: Event) => {
-        const input = event.target as HTMLInputElement;
-        const address = input.value;
+    const handleAddressChange = () => {
         // Clear any existing debounce timeout
         if (debounceTimeout) {
             clearTimeout(debounceTimeout);
         }
         // Set a new debounce timeout to delay the API call
+        loadingZoningInfo = true;
         debounceTimeout = setTimeout(() => {
-            fetchSuggestions(address);
-        }, 500); // Delay of 500ms before making the API call
-    };
-
-    // Handle suggestion selection
-    const handleSuggestionSelect = (suggestion: any) => {
-        $formData.address = suggestion.display_name; // Set the input value to the selected suggestion
-        suggestions = []; // Clear suggestions to hide dropdown
+            getZoningInfo();
+            loadingZoningInfo = false;
+        }, 1000); // Delay of 500ms before making the API call
     };
 </script>
 
@@ -114,47 +106,77 @@
                 <Form.Field form={formInfo} name="address">
                     <Form.Control let:attrs>
                         <Form.Label>Address</Form.Label>
-                        <Command.Root>
-                            <Input
-                                placeholder="Type an address..."
-                                {...attrs}
-                                bind:value={$formData.address}
-                                class="border w-full p-2"
-                                on:input={handleAddressChange}
-                                autocomplete="off"
-                            />
-                            {#if suggestions.length > 0 || loadingSuggestions}
-                                <Command.List>
-                                    <Command.Group heading="Suggestions">
-                                        {#each suggestions as suggestion (suggestion.place_id)}
-                                            <Command.Item
-                                                onclick={() =>
-                                                    handleSuggestionSelect(
-                                                        suggestion,
-                                                    )}
-                                            >
-                                                {suggestion.display_name}
-                                            </Command.Item>
-                                        {/each}
-                                    </Command.Group>
-                                </Command.List>
-                            {/if}
-                        </Command.Root>
-                    </Form.Control>
-                    <Form.FieldErrors />
-                </Form.Field>
-
-                <Form.Field form={formInfo} name="description">
-                    <Form.Control let:attrs>
-                        <Form.Label>Description</Form.Label>
-                        <Textarea
+                        <Input
+                            placeholder="Type an address..."
                             {...attrs}
-                            bind:value={$formData.description}
-                            class="border rounded w-full p-2"
+                            bind:value={$formData.address}
+                            class="border rounded w-full"
+                            on:input={handleAddressChange}
+                            autocomplete="off"
                         />
                     </Form.Control>
                     <Form.FieldErrors />
                 </Form.Field>
+
+                {#if loadingZoningInfo}
+                    <p class="mt-2 text-blue-500">
+                        Loading zoning information...
+                    </p>
+                {:else if zoningDistricts.length || heightBulkDistricts.length || specialUseDistricts.length}
+                    <div class="mt-2 space-y-2">
+                        {#if zoningDistricts.length}
+                            <div>
+                                <h3 class="text-sm font-semibold">
+                                    Zoning Districts
+                                </h3>
+                                <ul class="list-disc text-sm ml-6">
+                                    {#each zoningDistricts as district}
+                                        <li>{district}</li>
+                                    {/each}
+                                </ul>
+                            </div>
+                        {/if}
+
+                        {#if heightBulkDistricts.length}
+                            <div>
+                                <h3 class="text-sm font-semibold">
+                                    Height & Bulk Districts
+                                </h3>
+                                <ul class="list-disc text-sm ml-6">
+                                    {#each heightBulkDistricts as district}
+                                        <li>{district}</li>
+                                    {/each}
+                                </ul>
+                            </div>
+                        {/if}
+
+                        {#if specialUseDistricts.length}
+                            <div>
+                                <h3 class="text-sm font-semibold">
+                                    Special Use Districts
+                                </h3>
+                                <ul class="list-disc text-sm ml-6">
+                                    {#each specialUseDistricts as district}
+                                        <li>{district}</li>
+                                    {/each}
+                                </ul>
+                            </div>
+                        {/if}
+                    </div>
+                {/if}
+                <div class="mt-2">
+                    <Form.Field form={formInfo} name="description">
+                        <Form.Control let:attrs>
+                            <Form.Label>Description</Form.Label>
+                            <Textarea
+                                {...attrs}
+                                bind:value={$formData.description}
+                                class="border rounded w-full p-2"
+                            />
+                        </Form.Control>
+                        <Form.FieldErrors />
+                    </Form.Field>
+                </div>
 
                 <Form.Field form={formInfo} name="files">
                     <Form.Control let:attrs>
@@ -164,7 +186,7 @@
                             multiple
                             accept="application/pdf"
                             {...attrs}
-                            on:change={handleImageChange}
+                            on:change={updateFiles}
                             class="border rounded w-full p-2"
                         />
                     </Form.Control>
@@ -172,23 +194,21 @@
                 </Form.Field>
 
                 {#if $formData.files.length > 0}
-                    <div class="mt-4 space-y-2">
-                        <div class="grid grid-cols-3 gap-4">
-                            {#each $formData.files as file (file)}
-                                {@const fileUrl = file.name.endsWith(".pdf")
-                                    ? "/plans_5214DiamnondHts/plans_5214DiamnondHts-01.png"
-                                    : URL.createObjectURL(file)}
-                                <div
-                                    class="relative w-full h-24 rounded overflow-hidden border"
-                                >
-                                    <img
-                                        src={fileUrl}
-                                        alt="Preview"
-                                        class="object-cover w-full h-full"
-                                    />
-                                </div>
+                    <div class="mt-2 space-y-2">
+                        <ul class="list-disc pl-5">
+                            {#each $formData.files as file, index (file.name)}
+                                <li class="flex justify-between items-center">
+                                    <span>{file.name}</span>
+                                    <button
+                                        type="button"
+                                        class="text-red-500 hover:underline"
+                                        on:click={() => removeFile(index)}
+                                    >
+                                        x
+                                    </button>
+                                </li>
                             {/each}
-                        </div>
+                        </ul>
                     </div>
                 {/if}
 
