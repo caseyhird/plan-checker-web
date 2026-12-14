@@ -28,6 +28,21 @@
         ERROR = "error",
     }
 
+    function getComplianceStatusDisplay(status: ComplianceStatus): string {
+        switch (status) {
+            case ComplianceStatus.APPROVED:
+                return "Complies";
+            case ComplianceStatus.REJECTED:
+                return "Does not comply";
+            case ComplianceStatus.NEEDS_MORE_INFORMATION:
+                return "Needs info";
+            case ComplianceStatus.NOT_APPLICABLE:
+                return "N/A";
+            case ComplianceStatus.ERROR:
+                return "Error";
+        }
+    }
+
     // Define the ordering of statuses
     const ComplianceStatusOrder: Record<ComplianceStatus, number> = {
         [ComplianceStatus.REJECTED]: 1,
@@ -123,8 +138,8 @@
             <Table.Row>
                 <Table.Cell>
                     {@const status =
-                        result.plan_analysis_template_item_answers.status ??
-                        ComplianceStatus.ERROR}
+                        (result.plan_analysis_template_item_answers.status ??
+                        ComplianceStatus.ERROR) as ComplianceStatus}
                     <div class="flex items-center gap-2">
                         {#if status === ComplianceStatus.APPROVED}
                             <CircleCheck
@@ -140,7 +155,7 @@
                             />
                         {:else if status === ComplianceStatus.NEEDS_MORE_INFORMATION}
                             <CircleAlert
-                                class="w-8 h-8"
+                                class="w-4 h-4"
                                 color="orange"
                                 strokeWidth={3}
                             />
@@ -158,7 +173,7 @@
                                 strokeWidth={3}
                             />
                         {/if}
-                        {status.charAt(0).toUpperCase() + status.slice(1)}
+                        {getComplianceStatusDisplay(status)}
                     </div>
                 </Table.Cell>
                 <Table.Cell

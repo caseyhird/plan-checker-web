@@ -69,20 +69,18 @@ export const actions = {
 		}
 
 		// TODO: remove this once we have templates set up
-		const templateID = "99f9a18e-a518-4b22-8716-49dbc6c5bec1";
+		// const templateID = "99f9a18e-a518-4b22-8716-49dbc6c5bec1";
 		// const templateID = "a6199824-32c2-47b4-a4a7-3650deaadb37";
+		// const templateID = "1faa09bc-5561-40ba-b5ec-824b487e0106";
+		const templateID = "e917b36b-f90d-49d0-a1e8-1ba30c7cb6ac";
 
 		const useMLAPI = import.meta.env.VITE_ML_API_USE_API === 'true';
 		if (useMLAPI) {
-			console.log("starting analysis task for project", new_project.id);
 			const analysisTask = await startAnalysisTask(new_project.id, templateID);
-			console.log("analysis task started for project", new_project.id);
 			if (analysisTask?.error) {
 				return fail(500, { error: analysisTask.error });
 			}
 		}
-
-		console.log("redirecting to project", new_project.id);
 
 		throw redirect(303, `/project/${new_project.id}`);
     }
